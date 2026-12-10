@@ -92,7 +92,7 @@
         <!-- Tableau -->
         <div class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm overflow-hidden">
             <div class="overflow-x-auto">
-                <table class="w-full text-sm">
+                <AppTableShell>
                     <thead>
                         <tr class="border-b border-gray-100 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50">
                             <th class="px-5 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">École</th>
@@ -207,7 +207,7 @@
                             </td>
                         </tr>
                     </tbody>
-                </table>
+                </AppTableShell>
             </div>
 
             <!-- Pagination -->
@@ -328,7 +328,7 @@
 import { fmtDate } from '@/Utils/dateFormat';
 import { ref, reactive } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
-import { PageHeader, AppInput, AppSelect, AppModal, AppAlert, AppFileInput } from '@/Components/UI';
+import { PageHeader, AppInput, AppSelect, AppModal, AppAlert, AppFileInput, AppTableShell } from '@/Components/UI';
 
 interface School {
     id: number;

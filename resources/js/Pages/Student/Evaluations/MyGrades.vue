@@ -49,7 +49,7 @@
 
                 <!-- Liste évaluations -->
                 <div class="overflow-x-auto">
-                    <table class="min-w-full divide-y divide-gray-100 dark:divide-gray-700">
+                    <AppTableShell>
                         <thead>
                             <tr class="bg-white dark:bg-gray-800">
                                 <th class="px-4 py-2 text-left text-xs font-semibold text-gray-400 uppercase">Type</th>
@@ -103,7 +103,7 @@
                                 <td class="px-4 py-2"/>
                             </tr>
                         </tfoot>
-                    </table>
+                    </AppTableShell>
                 </div>
             </div>
         </div>
@@ -125,7 +125,7 @@
 import { fmtDate } from '@/Utils/dateFormat';
 import { computed, ref } from 'vue';
 import { router } from '@inertiajs/vue3';
-import { PageHeader, AppSelect, AppBadge } from '@/Components/UI';
+import { PageHeader, AppSelect, AppBadge, AppTableShell } from '@/Components/UI';
 
 const props = defineProps<{
     grades:              any[];

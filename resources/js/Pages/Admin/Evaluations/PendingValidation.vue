@@ -75,7 +75,7 @@
 
                 <!-- ── Liste des notes ── -->
                 <div class="overflow-x-auto">
-                    <table class="min-w-full divide-y divide-gray-100 dark:divide-gray-700">
+                    <AppTableShell>
                         <thead class="bg-gray-50 dark:bg-gray-800/60">
                             <tr>
                                 <th class="px-4 py-2.5 text-left text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase">apprenant</th>
@@ -134,7 +134,7 @@
                                 </td>
                             </tr>
                         </tbody>
-                    </table>
+                    </AppTableShell>
                 </div>
             </div>
         </div>
@@ -193,7 +193,7 @@
 import { fmtDate } from '@/Utils/dateFormat';
 import { computed, ref } from 'vue';
 import { router } from '@inertiajs/vue3';
-import { PageHeader, AppButton, AppModal } from '@/Components/UI';
+import { PageHeader, AppButton, AppModal, AppTableShell } from '@/Components/UI';
 import { useCan } from '@/Composables/useCan';
 import { useToast } from '@/Composables/useToast';
 import axios from 'axios';

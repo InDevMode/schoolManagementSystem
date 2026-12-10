@@ -68,7 +68,7 @@
                 <h3 class="font-semibold text-gray-900 dark:text-white">Aperçu des moyennes</h3>
             </div>
             <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-gray-100 dark:divide-gray-700">
+                <AppTableShell>
                     <thead class="bg-gray-50 dark:bg-gray-800/60">
                         <tr>
                             <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Rang</th>
@@ -91,7 +91,7 @@
                             </td>
                         </tr>
                     </tbody>
-                </table>
+                </AppTableShell>
             </div>
         </div>
 
@@ -177,7 +177,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import { router, Link } from '@inertiajs/vue3';
-import { PageHeader, AppButton, AppSelect, AppBadge, DataTable } from '@/Components/UI';
+import { PageHeader, AppButton, AppSelect, AppBadge, DataTable, AppTableShell } from '@/Components/UI';
 import { useCan } from '@/Composables/useCan';
 import { useToast } from '@/Composables/useToast';
 import axios from 'axios';

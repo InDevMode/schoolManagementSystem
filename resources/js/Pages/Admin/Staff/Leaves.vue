@@ -43,16 +43,15 @@
         <!-- Table -->
         <div class="card overflow-hidden">
             <div class="overflow-x-auto">
-                <table class="w-full text-sm">
+                <AppTableShell>
                     <thead class="sticky top-0 z-10">
-                        <tr class="border-b-2 border-primary-700/40"
-                            style="background: linear-gradient(135deg, #7B74F0, #9189f5);">
-                            <th class="px-4 py-2.5 text-left text-[12px] font-bold uppercase tracking-wider whitespace-nowrap text-white">Membre</th>
-                            <th class="px-4 py-2.5 text-left text-[12px] font-bold uppercase tracking-wider whitespace-nowrap text-white">Type de congé</th>
-                            <th class="px-4 py-2.5 text-left text-[12px] font-bold uppercase tracking-wider whitespace-nowrap text-white">Période</th>
-                            <th class="px-4 py-2.5 text-center text-[12px] font-bold uppercase tracking-wider whitespace-nowrap text-white">Durée</th>
-                            <th class="px-4 py-2.5 text-center text-[12px] font-bold uppercase tracking-wider whitespace-nowrap text-white">Statut</th>
-                            <th class="px-4 py-2.5 text-right text-[12px] font-bold uppercase tracking-wider whitespace-nowrap text-white pr-5">Actions</th>
+                        <tr>
+                            <th class="px-4 py-2.5 text-left text-[12px] font-bold uppercase tracking-wider whitespace-nowrap">Membre</th>
+                            <th class="px-4 py-2.5 text-left text-[12px] font-bold uppercase tracking-wider whitespace-nowrap">Type de congé</th>
+                            <th class="px-4 py-2.5 text-left text-[12px] font-bold uppercase tracking-wider whitespace-nowrap">Période</th>
+                            <th class="px-4 py-2.5 text-center text-[12px] font-bold uppercase tracking-wider whitespace-nowrap">Durée</th>
+                            <th class="px-4 py-2.5 text-center text-[12px] font-bold uppercase tracking-wider whitespace-nowrap">Statut</th>
+                            <th class="px-4 py-2.5 text-right text-[12px] font-bold uppercase tracking-wider whitespace-nowrap pr-5">Actions</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100 dark:divide-gray-700/60">
@@ -200,7 +199,7 @@
                             </td>
                         </tr>
                     </tbody>
-                </table>
+                </AppTableShell>
             </div>
 
             <!-- Pagination -->
@@ -413,7 +412,7 @@
 import { fmtDate } from '@/Utils/dateFormat';
 import { ref, computed } from 'vue';
 import { useForm, router } from '@inertiajs/vue3';
-import { PageHeader, AppButton, AppInput, AppSelect, AppModal } from '@/Components/UI';
+import { PageHeader, AppButton, AppInput, AppSelect, AppModal, AppTableShell } from '@/Components/UI';
 import { useToast } from '@/Composables/useToast';
 
 const toast = useToast();

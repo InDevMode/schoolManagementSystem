@@ -146,71 +146,9 @@
         </AppModal>
 
         <!-- Drawer Voir détails -->
-        <Teleport to="body">
-            <Transition
-                enter-active-class="transition-all duration-300 ease-out"
-                leave-active-class="transition-all duration-200 ease-in"
-                enter-from-class="opacity-0"
-                enter-to-class="opacity-100"
-                leave-from-class="opacity-100"
-                leave-to-class="opacity-0"
-            >
-                <div v-if="showDetails" class="fixed inset-0 z-50 flex justify-end" @click.self="showDetails = false">
-                    <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" @click="showDetails = false" />
-
-                    <Transition
-                        enter-active-class="transition-transform duration-300 ease-out"
-                        leave-active-class="transition-transform duration-200 ease-in"
-                        enter-from-class="translate-x-full"
-                        enter-to-class="translate-x-0"
-                        leave-from-class="translate-x-0"
-                        leave-to-class="translate-x-full"
-                    >
-                        <div v-if="showDetails" class="relative w-full max-w-sm bg-white dark:bg-gray-900 h-full shadow-2xl flex flex-col">
-
-                            <!-- ── Header illustré ───────────────────────────── -->
-                            <div class="relative flex-shrink-0 overflow-hidden bg-gradient-to-br from-emerald-500 via-emerald-600 to-teal-700" style="min-height:120px;">
-                                <!-- Pattern géométrique décoratif -->
-                                <div class="pointer-events-none absolute inset-0" aria-hidden="true">
-                                    <svg class="absolute inset-0 w-full h-full opacity-[0.12]" xmlns="http://www.w3.org/2000/svg">
-                                        <defs>
-                                            <pattern id="ac-diamond" x="0" y="0" width="24" height="24" patternUnits="userSpaceOnUse">
-                                                <path d="M12 0 L24 12 L12 24 L0 12 Z" fill="none" stroke="white" stroke-width="1"/>
-                                            </pattern>
-                                        </defs>
-                                        <rect width="100%" height="100%" fill="url(#ac-diamond)"/>
-                                    </svg>
-                                    <!-- Cercles décoratifs -->
-                                    <div class="absolute -top-6 -right-6 w-32 h-32 rounded-full bg-white/10 blur-2xl"/>
-                                    <div class="absolute -bottom-4 -left-4 w-24 h-24 rounded-full bg-teal-400/20 blur-xl"/>
-                                    <!-- Fade bas -->
-                                    <div class="absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-black/10 to-transparent"/>
-                                </div>
-
-                                <!-- Bouton fermer -->
-                                <button @click="showDetails = false"
-                                    class="absolute top-3 right-3 z-20 p-1.5 rounded-xl bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white transition-colors shadow-sm">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/>
-                                    </svg>
-                                </button>
-
-                                <!-- Avatar initiales + titre -->
-                                <div class="relative z-10 flex items-center gap-4 px-6 pt-5 pb-5">
-                                    <div v-if="detailsTarget" class="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-sm ring-4 ring-white/25 flex items-center justify-center flex-shrink-0 shadow-lg">
-                                        <span class="text-xl font-bold text-white uppercase">
-                                            {{ (detailsTarget.teacher_last_name?.[0] ?? '') + (detailsTarget.teacher_name?.[0] ?? '') }}
-                                        </span>
-                                    </div>
-                                    <div class="flex-1 min-w-0">
-                                        <h2 class="text-lg font-bold text-white truncate leading-tight">Détails de l'assignation</h2>
-                                        <p class="text-white/70 text-sm mt-0.5">Professeur à Classe</p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- ── Body ──────────────────────────────────────── -->
-                            <div v-if="detailsTarget" class="flex-1 overflow-y-auto px-6 py-5 space-y-4">
+        <AppDrawer v-model="showDetails" title="Détails de l'assignation" subtitle="Professeur à Classe">
+            
+            <div v-if="detailsTarget" class="space-y-5">
 
                                 <!-- Professeur -->
                                 <div class="rounded-xl bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-800/40 p-4 space-y-4">
@@ -296,10 +234,8 @@
                                         </div>
                                     </div>
                                 </div>
-                            </div>
-
-                            <!-- ── Footer ────────────────────────────────────── -->
-                            <div class="px-6 py-4 border-t border-gray-200 dark:border-gray-700 flex gap-2 bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm">
+            </div>
+            <template #footer>
                                 <AppButton variant="close" class="flex-1" @click="showDetails = false">Fermer</AppButton>
                                 <AppButton v-if="canEdit" class="flex-1" @click="() => { showDetails = false; openEdit(detailsTarget!) }">
                                     <template #icon>
@@ -307,19 +243,15 @@
                                     </template>
                                     Modifier
                                 </AppButton>
-                            </div>
-                        </div>
-                    </Transition>
-                </div>
-            </Transition>
-        </Teleport>
+            </template>
+        </AppDrawer>
     </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import { useForm, router } from '@inertiajs/vue3';
-import { PageHeader, AppButton, AppSelect, AppModal, DataTable, AppBadge } from '@/Components/UI';
+import { PageHeader, AppButton, AppSelect, AppModal, DataTable, AppBadge, AppDrawer } from '@/Components/UI';
 import AppMultiSelect from '@/Components/UI/AppMultiSelect.vue';
 import { useCan } from '@/Composables/useCan';
 import { useToast } from '@/Composables/useToast';
