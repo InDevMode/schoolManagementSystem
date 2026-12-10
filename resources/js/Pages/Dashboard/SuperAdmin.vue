@@ -1,22 +1,10 @@
 <template>
     <div class="space-y-5">
 
-        <!-- ══ HEADER ═══════════════════════════════════════════════════════ -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-                <h1 class="text-2xl font-black text-gray-900 dark:text-white tracking-tight">Tableau de bord de l'ensemble du système</h1>
-                <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
-                    {{ today.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) }}
-                </p>
-            </div>
-            <div class="flex items-center gap-2">
-                <span class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold shadow-lg shadow-primary-500/30"
-                      style="background: linear-gradient(135deg, #7B74F0, #9189f5);">
-                    <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse inline-block flex-shrink-0"/>
-                    <span class="text-white">Super Admin</span>
-                </span>
-            </div>
-        </div>
+        <!-- HEADER -->
+
+        <DashHeader role="Super Admin" color="primary" subtitle="Vue d'ensemble de la plateforme ·" />
+
 
         <!-- ══ TABS ══════════════════════════════════════════════════════════ -->
         <DashTabs :tabs="tabs">
@@ -32,12 +20,12 @@
                         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
 
                             <!-- Super Admin -->
-                            <div class="relative overflow-hidden rounded-2xl p-4 bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700/60 shadow-sm">
+                            <div class="relative overflow-hidden rounded-3xl p-5 bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700/60 shadow-sm">
                                 <div class="absolute -top-4 -right-4 w-24 h-24 rounded-full opacity-10 dark:opacity-5 pointer-events-none bg-slate-400"/>
-                                <div class="w-10 h-10 rounded-xl flex items-center justify-center shadow-md bg-gradient-to-br from-slate-500 to-slate-700 mb-2">
-                                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                <div class="w-11 h-11 rounded-2xl flex items-center justify-center bg-slate-100 text-slate-600 dark:bg-slate-700/50 dark:text-slate-300 mb-2">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                 </div>
-                                <p class="text-xl font-black text-gray-900 dark:text-white leading-none tabular-nums">{{ totalSuperAdmin }}</p>
+                                <p class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white leading-none tabular-nums">{{ totalSuperAdmin }}</p>
                                 <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 font-medium">Super Admins</p>
                                 <div class="mt-1.5 space-y-0.5">
                                     <div class="flex items-center justify-between text-[10px]">
@@ -51,12 +39,12 @@
                             </div>
 
                             <!-- Admins -->
-                            <a href="/admin/admin/list" class="relative overflow-hidden rounded-2xl p-4 bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700/60 shadow-sm cursor-pointer hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+                            <a href="/admin/admin/list" class="relative overflow-hidden rounded-3xl p-5 bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700/60 shadow-sm cursor-pointer hover:shadow-xl hover:shadow-gray-900/[0.06] hover:-translate-y-0.5 transition-all duration-300">
                                 <div class="absolute -top-4 -right-4 w-24 h-24 rounded-full opacity-10 dark:opacity-5 pointer-events-none bg-red-400"/>
-                                <div class="w-10 h-10 rounded-xl flex items-center justify-center shadow-md bg-gradient-to-br from-red-400 to-red-600 mb-2">
-                                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                                <div class="w-11 h-11 rounded-2xl flex items-center justify-center bg-red-50 text-red-600 dark:bg-red-900/30 dark:text-red-300 mb-2">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
                                 </div>
-                                <p class="text-xl font-black text-gray-900 dark:text-white leading-none tabular-nums">{{ totalAdmin }}</p>
+                                <p class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white leading-none tabular-nums">{{ totalAdmin }}</p>
                                 <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 font-medium">Admins</p>
                                 <div class="mt-1.5 space-y-0.5">
                                     <div class="text-[10px] text-blue-600 font-semibold">{{ totalAdminMale ?? 0 }}H · {{ safePercent(totalAdminMale, totalAdmin) }}%</div>
@@ -66,12 +54,12 @@
                             </a>
 
                             <!-- Professeurs -->
-                            <a href="/admin/teacher/list" class="relative overflow-hidden rounded-2xl p-4 bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700/60 shadow-sm cursor-pointer hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+                            <a href="/admin/teacher/list" class="relative overflow-hidden rounded-3xl p-5 bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700/60 shadow-sm cursor-pointer hover:shadow-xl hover:shadow-gray-900/[0.06] hover:-translate-y-0.5 transition-all duration-300">
                                 <div class="absolute -top-4 -right-4 w-24 h-24 rounded-full opacity-10 dark:opacity-5 pointer-events-none bg-blue-400"/>
-                                <div class="w-10 h-10 rounded-xl flex items-center justify-center shadow-md bg-gradient-to-br from-blue-400 to-blue-600 mb-2">
-                                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0112 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
+                                <div class="w-11 h-11 rounded-2xl flex items-center justify-center bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-300 mb-2">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0112 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
                                 </div>
-                                <p class="text-xl font-black text-gray-900 dark:text-white leading-none tabular-nums">{{ totalTeacher }}</p>
+                                <p class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white leading-none tabular-nums">{{ totalTeacher }}</p>
                                 <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 font-medium">Professeurs</p>
                                 <div class="mt-1.5 space-y-0.5">
                                     <div class="text-[10px] text-blue-600 font-semibold">{{ totalTeacherMale ?? 0 }}H · {{ safePercent(totalTeacherMale, totalTeacher) }}%</div>
@@ -81,12 +69,12 @@
                             </a>
 
                             <!-- Apprenants -->
-                            <a href="/admin/student/list" class="relative overflow-hidden rounded-2xl p-4 bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700/60 shadow-sm cursor-pointer hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+                            <a href="/admin/student/list" class="relative overflow-hidden rounded-3xl p-5 bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700/60 shadow-sm cursor-pointer hover:shadow-xl hover:shadow-gray-900/[0.06] hover:-translate-y-0.5 transition-all duration-300">
                                 <div class="absolute -top-4 -right-4 w-24 h-24 rounded-full opacity-10 dark:opacity-5 pointer-events-none bg-violet-400"/>
-                                <div class="w-10 h-10 rounded-xl flex items-center justify-center shadow-md bg-gradient-to-br from-violet-400 to-violet-600 mb-2">
-                                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                <div class="w-11 h-11 rounded-2xl flex items-center justify-center bg-violet-50 text-violet-600 dark:bg-violet-900/30 dark:text-violet-300 mb-2">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                                 </div>
-                                <p class="text-xl font-black text-gray-900 dark:text-white leading-none tabular-nums">{{ totalStudent }}</p>
+                                <p class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white leading-none tabular-nums">{{ totalStudent }}</p>
                                 <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 font-medium">Apprenants</p>
                                 <div class="mt-1.5 space-y-0.5">
                                     <div class="text-[10px] text-blue-600 font-semibold">{{ totalStudentMale ?? 0 }}H · {{ safePercent(totalStudentMale, totalStudent) }}%</div>
@@ -96,12 +84,12 @@
                             </a>
 
                             <!-- Parents -->
-                            <a href="/admin/parent/list" class="relative overflow-hidden rounded-2xl p-4 bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700/60 shadow-sm cursor-pointer hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+                            <a href="/admin/parent/list" class="relative overflow-hidden rounded-3xl p-5 bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700/60 shadow-sm cursor-pointer hover:shadow-xl hover:shadow-gray-900/[0.06] hover:-translate-y-0.5 transition-all duration-300">
                                 <div class="absolute -top-4 -right-4 w-24 h-24 rounded-full opacity-10 dark:opacity-5 pointer-events-none bg-amber-400"/>
-                                <div class="w-10 h-10 rounded-xl flex items-center justify-center shadow-md bg-gradient-to-br from-amber-400 to-orange-500 mb-2">
-                                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                                <div class="w-11 h-11 rounded-2xl flex items-center justify-center bg-amber-50 text-amber-600 dark:bg-amber-900/30 dark:text-amber-300 mb-2">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
                                 </div>
-                                <p class="text-xl font-black text-gray-900 dark:text-white leading-none tabular-nums">{{ totalParent }}</p>
+                                <p class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white leading-none tabular-nums">{{ totalParent }}</p>
                                 <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 font-medium">Parents</p>
                                 <div class="mt-1.5 space-y-0.5">
                                     <div class="text-[10px] text-blue-600 font-semibold">{{ totalParentMale ?? 0 }}H · {{ safePercent(totalParentMale, totalParent) }}%</div>
@@ -111,12 +99,12 @@
                             </a>
 
                             <!-- Personnel -->
-                            <a href="/admin/staff/list" class="relative overflow-hidden rounded-2xl p-4 bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700/60 shadow-sm cursor-pointer hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+                            <a href="/admin/staff/list" class="relative overflow-hidden rounded-3xl p-5 bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700/60 shadow-sm cursor-pointer hover:shadow-xl hover:shadow-gray-900/[0.06] hover:-translate-y-0.5 transition-all duration-300">
                                 <div class="absolute -top-4 -right-4 w-24 h-24 rounded-full opacity-10 dark:opacity-5 pointer-events-none bg-emerald-400"/>
-                                <div class="w-10 h-10 rounded-xl flex items-center justify-center shadow-md bg-gradient-to-br from-emerald-400 to-emerald-600 mb-2">
-                                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                                <div class="w-11 h-11 rounded-2xl flex items-center justify-center bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-300 mb-2">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
                                 </div>
-                                <p class="text-xl font-black text-gray-900 dark:text-white leading-none tabular-nums">{{ totalStaff ?? 0 }}</p>
+                                <p class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white leading-none tabular-nums">{{ totalStaff ?? 0 }}</p>
                                 <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 font-medium">Personnel</p>
                                 <div class="mt-1.5 space-y-0.5">
                                     <div class="text-[10px] text-gray-400 font-medium">Staff RH actif</div>
@@ -132,7 +120,7 @@
                         <h3 class="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-3 px-0.5">Écoles</h3>
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
                             <div v-for="school in schoolsStats" :key="school.school_id"
-                                class="relative overflow-hidden rounded-2xl p-4 bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700/60 shadow-sm hover:shadow-md transition-all">
+                                class="relative overflow-hidden rounded-3xl p-5 bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700/60 shadow-sm hover:shadow-md transition-all">
                                 <div class="absolute -top-3 -right-3 w-16 h-16 rounded-full opacity-10 bg-violet-400 pointer-events-none"/>
                                 <!-- Nom de l'école -->
                                 <div class="flex items-start gap-2 mb-3">
@@ -347,7 +335,7 @@
                                         <td class="px-3 py-2.5 text-right text-xs font-bold text-red-700">{{ totalAttendanceStudentAbsent.toLocaleString('fr-FR') }}</td>
                                         <td class="px-4 py-2.5 text-right text-xs font-bold text-blue-700">{{ totalAttendanceStudentHalfDay.toLocaleString('fr-FR') }}</td>
                                         <td class="px-4 py-2.5 text-right">
-                                            <span class="text-xs font-black text-gray-700 dark:text-gray-200 bg-gray-200 dark:bg-gray-600 px-2 py-0.5 rounded-full">
+                                            <span class="text-xs font-bold text-gray-700 dark:text-gray-200 bg-gray-200 dark:bg-gray-600 px-2 py-0.5 rounded-full">
                                                 {{ (totalAttendanceStudentPresent + totalAttendanceStudentLate + totalAttendanceStudentAbsent + totalAttendanceStudentHalfDay).toLocaleString('fr-FR') }}
                                             </span>
                                         </td>
@@ -427,15 +415,15 @@
                             <div class="space-y-3">
                                 <div class="flex items-center justify-between p-3 rounded-xl bg-emerald-50 dark:bg-emerald-900/20">
                                     <span class="text-sm text-gray-700 dark:text-gray-300">Meilleure moyenne</span>
-                                    <span class="text-lg font-black text-emerald-600 dark:text-emerald-400">{{ topAverage ?? '—' }}/20</span>
+                                    <span class="text-lg font-bold text-emerald-600 dark:text-emerald-400">{{ topAverage ?? '—' }}/20</span>
                                 </div>
                                 <div class="flex items-center justify-between p-3 rounded-xl bg-red-50 dark:bg-red-900/20">
                                     <span class="text-sm text-gray-700 dark:text-gray-300">Moyenne la plus faible</span>
-                                    <span class="text-lg font-black text-red-600 dark:text-red-400">{{ lowAverage ?? '—' }}/20</span>
+                                    <span class="text-lg font-bold text-red-600 dark:text-red-400">{{ lowAverage ?? '—' }}/20</span>
                                 </div>
                                 <div class="flex items-center justify-between p-3 rounded-xl bg-violet-50 dark:bg-violet-900/20">
                                     <span class="text-sm text-gray-700 dark:text-gray-300">Taux de réussite</span>
-                                    <span class="text-lg font-black text-violet-600 dark:text-violet-400">{{ successRate ?? '—' }}%</span>
+                                    <span class="text-lg font-bold text-violet-600 dark:text-violet-400">{{ successRate ?? '—' }}%</span>
                                 </div>
                             </div>
                         </div>
@@ -763,6 +751,7 @@ import MiniCard        from '@/Components/Dashboard/MiniCard.vue';
 import AlertCard       from '@/Components/Dashboard/AlertCard.vue';
 import KpiCard         from '@/Components/Dashboard/KpiCard.vue';
 import DashTabs        from '@/Components/Dashboard/DashTabs.vue';
+import DashHeader from '@/Components/Dashboard/DashHeader.vue';
 import PeriodFilter    from '@/Components/Dashboard/PeriodFilter.vue';
 import ProgressBar     from '@/Components/Dashboard/ProgressBar.vue';
 import ApexDonut       from '@/Components/Dashboard/ApexDonut.vue';

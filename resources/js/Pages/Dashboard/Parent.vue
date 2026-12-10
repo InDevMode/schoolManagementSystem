@@ -1,22 +1,10 @@
 <template>
     <div class="space-y-5">
 
-        <!-- ══ HEADER ═══════════════════════════════════════════════════════ -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-                <h1 class="text-2xl font-black text-gray-900 dark:text-white">Mon espace parent</h1>
-                <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
-                    <span class="font-semibold text-gray-700 dark:text-gray-200">{{ $page.props.auth.user?.last_name }} {{ $page.props.auth.user?.name }}</span>
-                    <span v-if="currentPeriod" class="ml-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-orange-50 dark:bg-orange-900/20 text-orange-600 dark:text-orange-400 text-xs font-semibold">
-                        <svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                        {{ currentPeriod.name }}
-                    </span>
-                </p>
-            </div>
-            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-orange-600 text-white text-xs font-semibold shadow w-fit">
-                <span class="w-2 h-2 rounded-full bg-green-300 animate-pulse inline-block"/>Parent
-            </span>
-        </div>
+        <!-- HEADER -->
+
+        <DashHeader role="Parent" color="orange" :period="currentPeriod?.name" />
+
 
         <!-- ══ KPI ═══════════════════════════════════════════════════════════ -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -67,7 +55,7 @@
                                         class="flex items-center gap-3 p-3 rounded-xl border border-gray-100 dark:border-gray-700 hover:border-primary-300 dark:hover:border-primary-700 hover:shadow-sm transition-all">
                                         <div class="w-14 h-14 rounded-xl flex flex-col items-center justify-center flex-shrink-0"
                                             :class="Number(b.average) >= 10 ? 'bg-gradient-to-br from-emerald-400 to-emerald-600' : 'bg-gradient-to-br from-red-400 to-red-600'">
-                                            <span class="text-base font-black text-white">{{ b.average ? Number(b.average).toFixed(1) : '—' }}</span>
+                                            <span class="text-base font-bold text-white">{{ b.average ? Number(b.average).toFixed(1) : '—' }}</span>
                                             <span class="text-[9px] text-white/80">/20</span>
                                         </div>
                                         <div class="flex-1 min-w-0">
@@ -204,7 +192,7 @@
                                         :class="Number(b.average) >= 10
                                             ? 'bg-gradient-to-br from-emerald-400 to-emerald-600'
                                             : 'bg-gradient-to-br from-red-400 to-red-600'">
-                                        <span class="text-base font-black text-white">{{ b.average ? Number(b.average).toFixed(1) : '—' }}</span>
+                                        <span class="text-base font-bold text-white">{{ b.average ? Number(b.average).toFixed(1) : '—' }}</span>
                                         <span class="text-[9px] text-white/80">/20</span>
                                     </div>
                                     <div class="flex-1 min-w-0">
@@ -240,6 +228,7 @@ import type { PageProps } from '@/types';
 import KpiCard         from '@/Components/Dashboard/KpiCard.vue';
 import AttendanceBadge from '@/Components/Dashboard/AttendanceBadge.vue';
 import DashTabs        from '@/Components/Dashboard/DashTabs.vue';
+import DashHeader from '@/Components/Dashboard/DashHeader.vue';
 import PeriodFilter    from '@/Components/Dashboard/PeriodFilter.vue';
 import ProgressBar     from '@/Components/Dashboard/ProgressBar.vue';
 import ApexBar         from '@/Components/Dashboard/ApexBar.vue';
