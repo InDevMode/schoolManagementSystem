@@ -29,12 +29,15 @@ defineOptions({ inheritAttrs: false });
 }
 .app-table :deep(thead tr) { border-bottom: 1px solid rgb(243 244 246); }
 .app-table :deep(tbody tr) { transition: background-color 0.15s; }
-.app-table :deep(tbody tr:hover) { background-color: rgb(249 250 251 / 0.8); }
 .app-table :deep(tbody tr + tr) { border-top: 1px solid rgb(243 244 246); }
 .app-table :deep(tbody td) { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+.app-table :deep(tbody tr:hover) { background-color: rgb(139 74 227 / 0.05); }
+</style>
 
-:global(.dark) .app-table :deep(thead th) { background: rgb(31 41 55 / 0.6); color: rgb(156 163 175); }
-:global(.dark) .app-table :deep(thead tr) { border-bottom-color: rgb(55 65 81); }
-:global(.dark) .app-table :deep(tbody tr:hover) { background-color: rgb(55 65 81 / 0.3); }
-:global(.dark) .app-table :deep(tbody tr + tr) { border-top-color: rgb(55 65 81 / 0.6); }
+<!-- Mode sombre : bloc global (le sélecteur :global() ne s'applique pas dans le bloc scoped) -->
+<style>
+.dark table.app-table.app-table thead th { background: rgb(255 255 255 / 0.04); color: rgb(156 163 175); }
+.dark table.app-table.app-table thead tr { border-bottom-color: rgb(55 65 81); }
+.dark table.app-table.app-table tbody tr:hover { background-color: rgb(139 74 227 / 0.12); }
+.dark table.app-table.app-table tbody tr + tr { border-top-color: rgb(55 65 81 / 0.6); }
 </style>

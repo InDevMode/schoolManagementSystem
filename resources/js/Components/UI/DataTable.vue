@@ -9,6 +9,7 @@ import * as XLSX from 'xlsx';
 import AppCheckbox from '@/Components/UI/AppCheckbox.vue';
 import AppSelect from '@/Components/UI/AppSelect.vue';
 import ConfirmDialog from '@/Components/UI/ConfirmDialog.vue';
+import BulkActionBar from '@/Components/UI/BulkActionBar.vue';
 
 export interface DtColumn {
   key: string; label: string;
@@ -853,42 +854,22 @@ defineExpose({ clearSelection, selected, filteredRows, confirmDelete, confirmRes
     <!-- /TOOLBAR -->
 
     <!-- Barre flottante d'actions groupées -->
-    <Teleport to="body">
-      <Transition enter-active-class="transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                  enter-from-class="opacity-0 translate-y-6" enter-to-class="opacity-100 translate-y-0"
-                  leave-active-class="transition duration-300 ease-in"
-                  leave-from-class="opacity-100 translate-y-0" leave-to-class="opacity-0 translate-y-6">
-        <div v-if="selected.length > 0"
-             class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[10001] max-w-[calc(100vw-1.5rem)] overflow-x-auto
-                    flex items-center gap-2 pl-4 pr-3 py-3 rounded-full text-white
-                    bg-[#190B2E] dark:bg-gray-950 border border-white/10 shadow-2xl shadow-black/40">
-          <button type="button" @click="clearSelection" aria-label="Annuler la sélection"
-                  class="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-100 dark:text-white/50 dark:hover:text-white dark:hover:bg-white/10 transition-colors">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-          </button>
-          <span class="min-w-[1.75rem] h-7 px-2 shrink-0 inline-flex items-center justify-center rounded-full bg-primary-50 text-primary-700 dark:bg-white/15 dark:text-white text-xs font-bold tabular-nums">{{ selected.length }}</span>
-          <span class="text-sm font-medium whitespace-nowrap pr-2">élément{{ selected.length > 1 ? 's' : '' }} sélectionné{{ selected.length > 1 ? 's' : '' }}</span>
-          <button v-for="action in bulkActions" :key="action.key" type="button"
-                  class="inline-flex items-center gap-2 h-10 px-4 shrink-0 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white text-sm font-semibold whitespace-nowrap transition-colors"
-                  @click="handleBulkAction(action)">
-            <span v-if="action.icon" class="[&_svg]:w-4 [&_svg]:h-4" v-html="action.icon"/>
-            {{ action.label }}
-          </button>
-          <button v-if="showResetPassword" type="button"
-                  class="inline-flex items-center gap-2 h-10 px-4 shrink-0 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white text-sm font-semibold whitespace-nowrap transition-colors"
-                  @click="handleResetPasswordBulk">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
-            Réinit. MDP
-          </button>
-          <button type="button"
-                  class="inline-flex items-center gap-2 h-10 px-5 shrink-0 rounded-full bg-rose-500 hover:bg-rose-600 text-white text-sm font-semibold shadow-lg shadow-rose-500/30 whitespace-nowrap transition-colors"
-                  @click="handleBulkDelete">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-            Supprimer
-          </button>
-        </div>
-      </Transition>
-    </Teleport>
+    <BulkActionBar :count="selected.length" @clear="clearSelection">
+      <template #default="{ btn, danger }">
+        <button v-for="action in bulkActions" :key="action.key" type="button" :class="btn" @click="handleBulkAction(action)">
+          <span v-if="action.icon" class="[&_svg]:w-4 [&_svg]:h-4" v-html="action.icon"/>
+          {{ action.label }}
+        </button>
+        <button v-if="showResetPassword" type="button" :class="btn" @click="handleResetPasswordBulk">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+          Réinit. MDP
+        </button>
+        <button type="button" :class="danger" @click="handleBulkDelete">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          Supprimer
+        </button>
+      </template>
+    </BulkActionBar>
 
 
 

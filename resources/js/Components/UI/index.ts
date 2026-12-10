@@ -25,3 +25,4 @@ export { default as ConfirmDialog }  from './ConfirmDialog.vue';
 export { default as ToastContainer } from './ToastContainer.vue';
 export { default as FileTypeIcon }    from './FileTypeIcon.vue';
 export { default as PageHeader }     from './PageHeader.vue';
+export { default as BulkActionBar } from './BulkActionBar.vue';
