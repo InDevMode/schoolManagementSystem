@@ -2,19 +2,19 @@
     <div class="space-y-5">
         <!-- Tab bar — centré, bien aligné, dégradé sur actif -->
         <div class="flex justify-center">
-            <div class="inline-flex items-center gap-1 p-1 rounded-2xl
-                        bg-gray-100 dark:bg-gray-800/90
-                        border border-gray-200 dark:border-gray-700
-                        shadow-md overflow-x-auto scrollbar-none max-w-full">
+            <div class="inline-flex items-center gap-1 p-1.5 rounded-full
+                        bg-white/80 dark:bg-gray-800/80 backdrop-blur
+                        border border-gray-100 dark:border-gray-700
+                        shadow-sm overflow-x-auto scrollbar-none max-w-full">
                 <button
                     v-for="tab in tabs"
                     :key="tab.key"
                     @click="active = tab.key"
                     :class="[
-                        'relative flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold',
+                        'relative flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium',
                         'transition-all duration-300 ease-in-out whitespace-nowrap select-none',
                         active === tab.key
-                            ? 'text-white shadow-lg shadow-primary-500/30'
+                            ? 'text-white shadow-md shadow-primary-500/30'
                             : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200',
                     ]"
                     :style="active === tab.key

@@ -1,24 +1,10 @@
 <template>
     <div class="space-y-5">
 
-        <!-- ══ HEADER ═══════════════════════════════════════════════════════ -->
-        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-            <div>
-                <h1 class="text-2xl font-black text-gray-900 dark:text-white tracking-tight">Tableau de bord administrateur</h1>
-                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1 flex items-center gap-2 flex-wrap">
-                    <span>{{ today.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) }}</span>
-                    <span v-if="currentPeriod" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-violet-50 dark:bg-violet-900/20 text-violet-600 dark:text-violet-400 text-xs font-semibold border border-violet-100 dark:border-violet-800">
-                        <svg class="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                        {{ currentPeriod.name }}
-                    </span>
-                </p>
-            </div>
-            <span class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold shadow-lg shadow-blue-500/20 w-fit self-start"
-                  style="background: linear-gradient(135deg, #3B82F6, #60A5FA);">
-                <span class="w-2 h-2 rounded-full bg-green-300 animate-pulse inline-block flex-shrink-0"/>
-                <span class="text-white">Administrateur</span>
-            </span>
-        </div>
+        <!-- HEADER -->
+
+        <DashHeader role="Administrateur" color="primary" :period="currentPeriod?.name" />
+
 
         <!-- ══ TABS ══════════════════════════════════════════════════════════ -->
         <DashTabs :tabs="tabs">
@@ -574,6 +560,7 @@ import MiniCard        from '@/Components/Dashboard/MiniCard.vue';
 import AlertCard       from '@/Components/Dashboard/AlertCard.vue';
 import KpiCard         from '@/Components/Dashboard/KpiCard.vue';
 import DashTabs        from '@/Components/Dashboard/DashTabs.vue';
+import DashHeader from '@/Components/Dashboard/DashHeader.vue';
 import PeriodFilter    from '@/Components/Dashboard/PeriodFilter.vue';
 import ProgressBar     from '@/Components/Dashboard/ProgressBar.vue';
 import ApexDonut       from '@/Components/Dashboard/ApexDonut.vue';
