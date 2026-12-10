@@ -1,25 +1,78 @@
 <template>
-    <label class="inline-flex items-center gap-2.5 cursor-pointer group">
-        <input
-            type="checkbox"
-            :checked="modelValue"
-            :disabled="disabled"
-            class="w-4 h-4 rounded border-4 border-gray-200 dark:border-gray-500 text-primary-600 focus:ring-primary-500 focus:ring-offset-0 bg-white dark:bg-gray-800 checked:bg-primary-600 dark:checked:bg-primary-500 checked:border-primary-600 dark:checked:border-primary-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            @change="$emit('update:modelValue', ($event.target as HTMLInputElement).checked)"
-        />
-        <span v-if="label" class="text-sm text-gray-700 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-white transition-colors">
-            {{ label }}
+    <component :is="bare ? 'span' : 'label'" :class="['inline-flex items-center gap-2.5 group select-none', disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer']">
+        <span class="relative inline-flex flex-shrink-0">
+            <input
+                ref="inputRef"
+                type="checkbox"
+                class="peer sr-only"
+                :checked="checked"
+                :disabled="disabled"
+                @change="onChange"
+            />
+            <span
+                :class="[
+                    size === 'sm' ? 'w-3.5 h-3.5 rounded' : 'w-[18px] h-[18px] rounded-md',
+                    'border flex items-center justify-center transition-all duration-150',
+                    'border-gray-300 dark:border-gray-500 bg-white dark:bg-gray-800',
+                    'group-hover:border-primary-400',
+                    'peer-focus-visible:ring-2 peer-focus-visible:ring-primary-500 peer-focus-visible:ring-offset-1 dark:peer-focus-visible:ring-offset-gray-900',
+                    (checked || indeterminate)
+                        ? (tone === 'success' ? '!bg-emerald-500 !border-emerald-500' : '!bg-primary-600 !border-primary-600 shadow-sm shadow-primary-600/30')
+                        : '',
+                ]"
+            >
+                <svg v-if="indeterminate" class="text-white" :style="{ width: size === 'sm' ? '10px' : '12px', height: size === 'sm' ? '10px' : '12px' }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round">
+                    <path d="M6 12h12" />
+                </svg>
+                <svg v-else-if="checked" class="text-white" :style="{ width: size === 'sm' ? '10px' : '12px', height: size === 'sm' ? '10px' : '12px' }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 13l4 4L19 7" />
+                </svg>
+            </span>
         </span>
-        <slot />
-    </label>
+        <span v-if="label || $slots.default" class="text-sm text-gray-700 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-white transition-colors">
+            <template v-if="label">{{ label }}</template>
+            <slot />
+        </span>
+    </component>
 </template>
 
 <script setup lang="ts">
+import { computed, ref, watchEffect } from 'vue';
+
 interface Props {
-    modelValue?: boolean;
+    /** boolean, ou tableau de valeurs quand `value` est fourni */
+    modelValue?: boolean | (string | number)[];
+    value?: string | number;
     label?: string;
     disabled?: boolean;
+    indeterminate?: boolean;
+    size?: 'sm' | 'md';
+    tone?: 'primary' | 'success';
+    /** Rendu sans <label> (quand un <label> parent gère déjà le clic) */
+    bare?: boolean;
 }
-withDefaults(defineProps<Props>(), { disabled: false });
-defineEmits<{ 'update:modelValue': [value: boolean] }>();
+const props = withDefaults(defineProps<Props>(), { disabled: false, indeterminate: false, size: 'md', tone: 'primary', bare: false });
+const emit  = defineEmits<{ 'update:modelValue': [value: any]; change: [checked: boolean] }>();
+
+const inputRef = ref<HTMLInputElement>();
+
+const checked = computed(() =>
+    Array.isArray(props.modelValue) && props.value !== undefined
+        ? props.modelValue.includes(props.value)
+        : !!props.modelValue,
+);
+
+watchEffect(() => { if (inputRef.value) inputRef.value.indeterminate = props.indeterminate; }, { flush: 'post' });
+
+function onChange(e: Event) {
+    const isOn = (e.target as HTMLInputElement).checked;
+    if (Array.isArray(props.modelValue) && props.value !== undefined) {
+        const next = props.modelValue.filter(v => v !== props.value);
+        if (isOn) next.push(props.value);
+        emit('update:modelValue', next);
+    } else {
+        emit('update:modelValue', isOn);
+    }
+    emit('change', isOn);
+}
 </script>

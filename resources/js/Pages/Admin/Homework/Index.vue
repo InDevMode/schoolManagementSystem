@@ -116,14 +116,7 @@
                     <AppInput v-model="createForm.work_date" label="Date du travail" type="date" required />
                     <AppInput v-model="createForm.submission_date" label="Date de remise" type="date" required />
                 </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Description</label>
-                    <textarea
-                        v-model="createForm.description"
-                        rows="3"
-                        class="w-full rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
-                    />
-                </div>
+                <AppTextarea v-model="createForm.description" label="Description" :rows="3"/>
                 <!-- Pièces jointes multiples -->
                 <div>
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
@@ -197,14 +190,7 @@
                     <AppInput v-model="editForm.work_date" label="Date du travail" type="date" required />
                     <AppInput v-model="editForm.submission_date" label="Date de remise" type="date" required />
                 </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Description</label>
-                    <textarea
-                        v-model="editForm.description"
-                        rows="3"
-                        class="w-full rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
-                    />
-                </div>
+                <AppTextarea v-model="editForm.description" label="Description" :rows="3"/>
                 <!-- Pièces jointes existantes -->
                 <div v-if="editWork.attachments?.length">
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Fichiers existants</label>
@@ -492,7 +478,7 @@
 import { fmtDate } from '@/Utils/dateFormat';
 import { ref, computed, watch } from 'vue';
 import { router } from '@inertiajs/vue3';
-import { PageHeader, AppButton, AppInput, AppSelect, AppModal, DataTable, ConfirmDialog, FileTypeIcon } from '@/Components/UI';
+import { PageHeader, AppButton, AppInput, AppSelect, AppModal, DataTable, ConfirmDialog, FileTypeIcon, AppTextarea } from '@/Components/UI';
 import { stripHtml } from '@/Utils/html';
 import { useToast } from '@/Composables/useToast';
 

@@ -206,8 +206,7 @@
                         </button>
                     </div>
                     <div v-else class="flex gap-2">
-                        <textarea v-model="comment" rows="2"
-                            class="flex-1 text-sm rounded-xl border border-gray-200 dark:border-gray-600 bg-transparent px-3 py-2 dark:text-gray-300"/>
+                        <AppTextarea v-model="comment" :rows="2" class="flex-1"/>
                         <div class="flex flex-col gap-1">
                             <AppButton size="sm" :loading="savingComment" @click="saveComment">OK</AppButton>
                             <AppButton size="sm" variant="ghost" @click="editingComment = false">Annuler</AppButton>
@@ -245,7 +244,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import { router } from '@inertiajs/vue3';
-import { AppButton, AppBadge } from '@/Components/UI';
+import { AppButton, AppBadge, AppTextarea } from '@/Components/UI';
 import { useToast } from '@/Composables/useToast';
 import axios from 'axios';
 

@@ -24,7 +24,7 @@
                 >
                     <div
                         v-if="modelValue"
-                        :class="['relative bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full flex flex-col max-h-[90vh] origin-center overflow-hidden', sizeClass]"
+                        :class="['relative bg-white dark:bg-gray-800 rounded-3xl shadow-2xl shadow-gray-900/20 w-full flex flex-col max-h-[90vh] origin-center overflow-hidden', sizeClass]"
                         role="dialog"
                         :aria-label="title"
                     >
@@ -32,14 +32,14 @@
                         <div class="pointer-events-none absolute inset-0 modal-bg-illustration" aria-hidden="true" />
 
                         <!-- Header -->
-                        <div class="relative z-10 flex items-center justify-between px-6 py-4 border-b border-gray-100 dark:border-gray-700 flex-shrink-0">
+                        <div class="relative z-10 flex items-center justify-between px-7 py-5 border-b border-gray-100 dark:border-gray-700 flex-shrink-0">
                             <div>
-                                <h3 class="text-base font-semibold text-gray-900 dark:text-white">{{ title }}</h3>
+                                <h3 class="text-lg font-semibold tracking-tight text-gray-900 dark:text-white">{{ title }}</h3>
                                 <p v-if="subtitle" class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{{ subtitle }}</p>
                             </div>
                             <button
                                 type="button"
-                                class="p-1.5 rounded-xl bg-red-500 hover:bg-red-600 text-white transition-colors flex-shrink-0 shadow-sm"
+                                class="p-2 rounded-full bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-500 hover:text-gray-800 dark:text-gray-300 dark:hover:text-white transition-colors flex-shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
                                 @click="$emit('update:modelValue', false)"
                             >
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -49,12 +49,12 @@
                         </div>
 
                         <!-- Body -->
-                        <div class="relative z-10 flex-1 overflow-y-auto px-6 py-5">
+                        <div class="relative z-10 flex-1 overflow-y-auto px-7 py-6">
                             <slot />
                         </div>
 
                         <!-- Footer -->
-                        <div v-if="$slots.footer || $slots['footer-left']" class="relative z-10 px-6 py-4 border-t border-gray-100 dark:border-gray-700 flex-shrink-0 flex items-center justify-between gap-3">
+                        <div v-if="$slots.footer || $slots['footer-left']" class="relative z-10 px-7 py-4 border-t border-gray-100 dark:border-gray-700 flex-shrink-0 flex items-center justify-between gap-3">
                             <!-- Gauche -->
                             <div class="flex items-center gap-2">
                                 <slot name="footer-left" />

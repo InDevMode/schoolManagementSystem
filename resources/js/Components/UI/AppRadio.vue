@@ -1,17 +1,18 @@
 <template>
-    <label class="inline-flex items-center gap-2.5 cursor-pointer group">
-        <input
-            type="radio"
-            :value="value"
-            :checked="modelValue === value"
-            :disabled="disabled"
-            class="w-4 h-4 border-gray-300 dark:border-gray-600 text-primary-600 focus:ring-primary-500 focus:ring-offset-0 dark:bg-gray-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            @change="$emit('update:modelValue', value)"
-        />
-        <span v-if="label" class="text-sm text-gray-700 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-white transition-colors">
-            {{ label }}
+    <label :class="['inline-flex items-center gap-2.5 group select-none', disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer']">
+        <span class="relative inline-flex flex-shrink-0">
+            <input type="radio" class="peer sr-only" :value="value" :checked="modelValue === value"
+                   :disabled="disabled" @change="$emit('update:modelValue', value)" />
+            <span :class="[
+                'w-[18px] h-[18px] rounded-full border flex items-center justify-center transition-all duration-150 bg-white dark:bg-gray-800',
+                'peer-focus-visible:ring-2 peer-focus-visible:ring-primary-500 peer-focus-visible:ring-offset-1 dark:peer-focus-visible:ring-offset-gray-900',
+                modelValue === value ? 'border-primary-600 border-[5px]' : 'border-gray-300 dark:border-gray-500 group-hover:border-primary-400',
+            ]" />
         </span>
-        <slot />
+        <span v-if="label || $slots.default" class="text-sm text-gray-700 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-white transition-colors">
+            <template v-if="label">{{ label }}</template>
+            <slot />
+        </span>
     </label>
 </template>
 

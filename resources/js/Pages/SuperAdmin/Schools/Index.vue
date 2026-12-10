@@ -277,20 +277,8 @@
                         Logo & Favicon
                     </h3>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Logo</label>
-                            <input type="file" accept="image/*" @change="onLogoChange"
-                                   class="text-sm text-gray-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl
-                                          file:border-0 file:text-xs file:font-medium file:bg-violet-50 file:text-violet-700
-                                          hover:file:bg-violet-100" />
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Favicon</label>
-                            <input type="file" accept="image/*,.ico" @change="onFaviconChange"
-                                   class="text-sm text-gray-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl
-                                          file:border-0 file:text-xs file:font-medium file:bg-violet-50 file:text-violet-700
-                                          hover:file:bg-violet-100" />
-                        </div>
+                        <AppFileInput label="Logo" accept="image/*" hint="PNG, JPG, SVG" @change="onLogoChange"/>
+                        <AppFileInput label="Favicon" accept="image/*,.ico" hint="PNG, ICO, SVG" @change="onFaviconChange"/>
                     </div>
                 </div>
             </form>
@@ -340,7 +328,7 @@
 import { fmtDate } from '@/Utils/dateFormat';
 import { ref, reactive } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
-import { PageHeader, AppInput, AppSelect, AppModal, AppAlert } from '@/Components/UI';
+import { PageHeader, AppInput, AppSelect, AppModal, AppAlert, AppFileInput } from '@/Components/UI';
 
 interface School {
     id: number;
@@ -415,12 +403,12 @@ const goToPage = (url: string) => {
     router.get(url, {}, { preserveState: true });
 };
 
-const onLogoChange = (e: Event) => {
-    logoFile.value = (e.target as HTMLInputElement).files?.[0] ?? null;
+const onLogoChange = (files: File[]) => {
+    logoFile.value = files[0] ?? null;
 };
 
-const onFaviconChange = (e: Event) => {
-    faviconFile.value = (e.target as HTMLInputElement).files?.[0] ?? null;
+const onFaviconChange = (files: File[]) => {
+    faviconFile.value = files[0] ?? null;
 };
 
 // ── CRUD ─────────────────────────────────────────────────────────────────────

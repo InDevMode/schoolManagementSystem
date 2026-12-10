@@ -296,3 +296,38 @@
 .animate-spin {
     animation: loaderSpin 0.9s linear infinite;
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   Flatpickr — thème aligné sur la couleur principale (#7B74F0)
+   ═══════════════════════════════════════════════════════════════ */
+.flatpickr-calendar {
+    border-radius: 1.25rem;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 20px 45px -12px rgba(17, 24, 39, 0.25);
+    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    padding: 6px;
+    z-index: 30000 !important;
+}
+.flatpickr-calendar:before, .flatpickr-calendar:after { display: none; }
+.flatpickr-day { border-radius: 0.75rem; }
+.flatpickr-day:hover { background: #f0efff; border-color: #f0efff; }
+.flatpickr-day.today { border-color: #7B74F0; }
+.flatpickr-day.selected, .flatpickr-day.startRange, .flatpickr-day.endRange {
+    background: #7B74F0; border-color: #7B74F0; color: #fff;
+}
+.flatpickr-months .flatpickr-month, .flatpickr-current-month { color: #1e1b4b; font-weight: 600; }
+.flatpickr-weekday { color: #8880f2; font-weight: 600; }
+.flatpickr-months .flatpickr-prev-month:hover svg, .flatpickr-months .flatpickr-next-month:hover svg { fill: #7B74F0; }
+.numInputWrapper:hover { background: transparent; }
+
+.dark .flatpickr-calendar { background: #1f2937; border-color: #374151; }
+.dark .flatpickr-day { color: #e5e7eb; }
+.dark .flatpickr-day:hover { background: #374151; border-color: #374151; }
+.dark .flatpickr-day.prevMonthDay, .dark .flatpickr-day.nextMonthDay, .dark .flatpickr-day.flatpickr-disabled { color: #6b7280; }
+.dark .flatpickr-day.selected { background: #7B74F0; color: #fff; }
+.dark .flatpickr-months .flatpickr-month, .dark .flatpickr-current-month,
+.dark .flatpickr-current-month input.cur-year, .dark .flatpickr-current-month .flatpickr-monthDropdown-months { color: #f3f4f6; background: transparent; }
+.dark .flatpickr-weekday { color: #9189f5; }
+.dark .flatpickr-months .flatpickr-prev-month svg, .dark .flatpickr-months .flatpickr-next-month svg { fill: #d1d5db; }
+.dark .flatpickr-time input, .dark .flatpickr-time .flatpickr-time-separator, .dark .flatpickr-time .flatpickr-am-pm { color: #f3f4f6; background: transparent; }
+.dark .flatpickr-time { border-top-color: #374151 !important; }
