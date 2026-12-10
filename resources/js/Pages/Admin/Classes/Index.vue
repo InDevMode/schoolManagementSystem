@@ -1,7 +1,7 @@
 <template>
     <div class="space-y-6">
         <!-- Header -->
-        <PageHeader title="Classes" :subtitle="`${classes.total} classe(s) enregistr�e(s)`" color="primary">
+        <PageHeader title="Classes" :subtitle="`${classes.total} classe(s) enregistrée(s)`" color="primary">
             <template #icon>
                 <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
@@ -121,7 +121,7 @@
         </AppModal>
 
         <!-- Drawer Voir détails -->
-        <AppDrawer v-model="showDetails" title="détails de la classe" subtitle="Informations compl�tes">
+        <AppDrawer v-model="showDetails" title="Détails de la classe" subtitle="Informations complètes">
             <template #icon><svg class="w-5 h-5 text-primary-600 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                                         </svg></template>
@@ -140,27 +140,27 @@
                                     </AppBadge>
                                 </div>
 
-                                <!-- Frais de scolarit� -->
+                                <!-- Frais de scolarité -->
                                 <div class="rounded-xl bg-gray-50 dark:bg-gray-800 p-4">
-                                    <p class="text-xs font-medium text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-1">Frais de scolarit�</p>
+                                    <p class="text-xs font-medium text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-1">Frais de scolarité</p>
                                     <p class="text-2xl font-bold text-primary-600 dark:text-primary-400">
                                         {{ Number(detailsTarget.amount).toLocaleString('fr-FR') }}
                                         <span class="text-sm font-medium text-gray-500"> FCFA</span>
                                     </p>
                                 </div>
 
-                                <!-- M�tadonn�es -->
+                                <!-- Métadonnées -->
                                 <div class="space-y-3 pt-2 border-t border-gray-100 dark:border-gray-700">
                                     <div v-if="detailsTarget.created_by_name">
-                                        <p class="text-xs font-medium text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-1">Cr�� par</p>
+                                        <p class="text-xs font-medium text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-1">Créé par</p>
                                         <p class="text-sm text-gray-700 dark:text-gray-300">{{ detailsTarget.created_by_name }}</p>
                                     </div>
                                     <div v-if="detailsTarget.created_at">
-                                        <p class="text-xs font-medium text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-1">Date de cr�ation</p>
+                                        <p class="text-xs font-medium text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-1">Date de création</p>
                                         <p class="text-sm text-gray-700 dark:text-gray-300">{{ formatDate(detailsTarget.created_at) }}</p>
                                     </div>
                                     <div v-if="detailsTarget.updated_at">
-                                        <p class="text-xs font-medium text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-1">Derni�re modification</p>
+                                        <p class="text-xs font-medium text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-1">Dernière modification</p>
                                         <p class="text-sm text-gray-700 dark:text-gray-300">{{ formatDate(detailsTarget.updated_at) }}</p>
                                     </div>
                                 </div>
@@ -231,8 +231,8 @@ const columns = [
     { key: 'name',            label: 'Nom de la classe', sortable: true  },
     { key: 'amount',          label: 'Frais (FCFA)',      sortable: true  },
     { key: 'status',          label: 'Statut',            sortable: true, exportFormat: (v: unknown) => (v == 1 ? 'Actif' : 'Inactif')  },
-    { key: 'created_by_name', label: 'Cr�� par',          sortable: false },
-    { key: 'created_at',      label: 'Date cr�ation',     sortable: true,
+    { key: 'created_by_name', label: 'Créé par',          sortable: false },
+    { key: 'created_at',      label: 'Date création',     sortable: true,
       format: (v: unknown) => fmtDate(v as string) },
 ];
 
@@ -288,7 +288,7 @@ const confirmDelete = () => {
 const handleDelete = (ids: (string | number)[]) => {
     ids.forEach(id => {
         router.get(`/admin/class/delete/${id}`, {}, {
-            onSuccess: () => toast.success('Classe supprim�e avec succ�s.'),
+            onSuccess: () => toast.success('Classe supprimée avec succès.'),
             onError: () => toast.error('Erreur lors de la suppression.'),
         });
     });

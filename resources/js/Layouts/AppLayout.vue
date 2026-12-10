@@ -49,7 +49,7 @@
         <!-- ── Zone principale (décalée selon la sidebar) ── -->
         <div
             :class="[
-                'flex flex-col flex-1 min-w-0 transition-all duration-300 ease-in-out',
+                'flex flex-col flex-1 min-w-0 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]',
                 sidebarCollapsed ? 'lg:ml-[6rem]' : 'lg:ml-[17.5rem]',
             ]"
         >
@@ -59,8 +59,10 @@
             <!-- Contenu de la page avec transition douce -->
             <main class="flex-1 px-4 sm:px-6 pt-5 pb-8 overflow-auto">
                 <Transition
-                    enter-active-class="transition-all duration-500 ease-out"
-                    enter-from-class="opacity-0 translate-y-3"
+                    enter-active-class="transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                    leave-active-class="transition-all duration-200 ease-in"
+                    leave-to-class="opacity-0"
+                    enter-from-class="opacity-0 translate-y-5 scale-[0.99]"
                     enter-to-class="opacity-100 translate-y-0"
                     mode="out-in"
                 >

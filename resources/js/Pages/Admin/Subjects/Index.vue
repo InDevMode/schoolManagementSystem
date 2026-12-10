@@ -1,7 +1,7 @@
 <template>
     <div class="space-y-6">
         <!-- Header -->
-        <PageHeader title="Matières" :subtitle="`${subjects.total} matière(s) enregistrée(s)`" color="violet">
+        <PageHeader title="MatiÃ¨res" :subtitle="`${subjects.total} matiÃ¨re(s) enregistrÃ©e(s)`" color="violet">
             <template #icon>
                 <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
@@ -12,7 +12,7 @@
                     <template #icon>
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
                     </template>
-                    Nouvelle matière
+                    Nouvelle matiÃ¨re
                 </AppButton>
             </template>
         </PageHeader>
@@ -39,7 +39,7 @@
             </template>
             <template #actions="{ row }">
                 <div class="flex items-center justify-end gap-1.5">
-                    <button title="Voir les détails" @click="openDetails(row as any)"
+                    <button title="Voir les dÃ©tails" @click="openDetails(row as any)"
                             class="p-1.5 rounded-xl transition-all duration-150
                                    text-white bg-violet-500 hover:bg-violet-600 active:bg-violet-700
                                    shadow-sm shadow-violet-200 dark:shadow-violet-900/40">
@@ -71,7 +71,7 @@
                     <svg class="w-4 h-4 text-violet-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0zM2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
                     </svg>
-                    Voir les détails
+                    Voir les dÃ©tails
                 </button>
                 <button v-if="canEdit" @click="openEdit(row as any)"
                         class="flex w-full items-center gap-2.5 px-3.5 py-2.5 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-emerald-50 dark:hover:bg-gray-700/60 hover:text-emerald-700 transition-colors">
@@ -93,26 +93,26 @@
             </template>
         </DataTable>
 
-        <!-- Modal Créer / Modifier -->
-        <AppModal v-model="showForm" :title="editTarget ? 'Modifier la matière' : 'Nouvelle matière'" size="md">
+        <!-- Modal CrÃ©er / Modifier -->
+        <AppModal v-model="showForm" :title="editTarget ? 'Modifier la matiÃ¨re' : 'Nouvelle matiÃ¨re'" size="md">
             <form :id="formId" @submit.prevent="submitForm" class="space-y-4">
-                <AppInput v-model="form.name" label="Nom de la matière" required :error="form.errors.name" />
+                <AppInput v-model="form.name" label="Nom de la matiÃ¨re" required :error="form.errors.name" />
                 <AppSelect v-model="form.type" label="Type" :options="typeOptions" required :error="form.errors.type" />
                 <AppSelect v-model="form.status" label="Statut" :options="statusOptions" required :error="form.errors.status" />
             </form>
             <template #footer>
                 <AppButton variant="ghost" @click="showForm = false">Annuler</AppButton>
                 <AppButton type="submit" :form="formId" :loading="form.processing">
-                    {{ editTarget ? 'Enregistrer' : 'Créer' }}
+                    {{ editTarget ? 'Enregistrer' : 'CrÃ©er' }}
                 </AppButton>
             </template>
         </AppModal>
 
         <!-- Modal Supprimer -->
-        <AppModal v-model="showDelete" title="Supprimer la matière" size="sm" persistent>
+        <AppModal v-model="showDelete" title="Supprimer la matiÃ¨re" size="sm" persistent>
             <p class="text-sm text-gray-600 dark:text-gray-400">
-                Voulez-vous vraiment supprimer la matière <strong class="text-gray-900 dark:text-white">{{ deleteTarget?.name }}</strong> ?
-                Elle sera masquée de l'affichage. Le super administrateur peut la retrouver dans l'historique.
+                Voulez-vous vraiment supprimer la matiÃ¨re <strong class="text-gray-900 dark:text-white">{{ deleteTarget?.name }}</strong> ?
+                Elle sera masquÃ©e de l'affichage. Le super administrateur peut la retrouver dans l'historique.
             </p>
             <template #footer>
                 <AppButton variant="ghost" @click="showDelete = false">Annuler</AppButton>
@@ -120,14 +120,14 @@
             </template>
         </AppModal>
 
-        <!-- Drawer Voir détails -->
-        <AppDrawer v-model="showDetails" title="Détails de la matière" subtitle="Informations complètes">
+        <!-- Drawer Voir dÃ©tails -->
+        <AppDrawer v-model="showDetails" title="DÃ©tails de la matiÃ¨re" subtitle="Informations complÃ¨tes">
             <template #icon><svg class="w-5 h-5 text-violet-600 dark:text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                                         </svg></template>
             <div v-if="detailsTarget" class="space-y-5">
                                 <div>
-                                    <p class="text-xs font-medium text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-1">Nom de la matière</p>
+                                    <p class="text-xs font-medium text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-1">Nom de la matiÃ¨re</p>
                                     <p class="text-lg font-semibold text-gray-900 dark:text-white">{{ detailsTarget.name }}</p>
                                 </div>
 
@@ -147,15 +147,15 @@
 
                                 <div class="space-y-3 pt-2 border-t border-gray-100 dark:border-gray-700">
                                     <div v-if="detailsTarget.created_by_name">
-                                        <p class="text-xs font-medium text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-1">Créé par</p>
+                                        <p class="text-xs font-medium text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-1">CrÃ©Ã© par</p>
                                         <p class="text-sm text-gray-700 dark:text-gray-300">{{ detailsTarget.created_by_name }}</p>
                                     </div>
                                     <div v-if="detailsTarget.created_at">
-                                        <p class="text-xs font-medium text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-1">Date de création</p>
+                                        <p class="text-xs font-medium text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-1">Date de crÃ©ation</p>
                                         <p class="text-sm text-gray-700 dark:text-gray-300">{{ formatDate(detailsTarget.created_at) }}</p>
                                     </div>
                                     <div v-if="detailsTarget.updated_at">
-                                        <p class="text-xs font-medium text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-1">Dernière modification</p>
+                                        <p class="text-xs font-medium text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-1">DerniÃ¨re modification</p>
                                         <p class="text-sm text-gray-700 dark:text-gray-300">{{ formatDate(detailsTarget.updated_at) }}</p>
                                     </div>
                                 </div>
@@ -223,7 +223,7 @@ const statusOptions = [
 ];
 
 const typeOptions = [
-    { value: 'theoretical', label: 'Théorique' },
+    { value: 'theoretical', label: 'ThÃ©orique' },
     { value: 'practical',   label: 'Pratique' },
     { value: 'technical',   label: 'Technique' },
     { value: 'sport',       label: 'Sport / EPS' },
@@ -232,7 +232,7 @@ const typeOptions = [
 ];
 
 const typeMap: Record<string, { label: string; variant: string }> = {
-    theoretical: { label: 'Théorique',   variant: 'info'    },
+    theoretical: { label: 'ThÃ©orique',   variant: 'info'    },
     practical:   { label: 'Pratique',    variant: 'purple'  },
     technical:   { label: 'Technique',   variant: 'cyan'    },
     sport:       { label: 'Sport / EPS', variant: 'success' },
@@ -244,11 +244,11 @@ const typeLabel   = (type: string) => typeMap[type]?.label   ?? type;
 const typeVariant = (type: string) => typeMap[type]?.variant ?? 'info';
 
 const columns = [
-    { key: 'name',            label: 'Nom de la matière', sortable: true  },
+    { key: 'name',            label: 'Nom de la matiÃ¨re', sortable: true  },
     { key: 'type',            label: 'Type',              sortable: true  },
     { key: 'status',          label: 'Statut',            sortable: true, exportFormat: (v: unknown) => (v == 1 ? 'Actif' : 'Inactif')  },
-    { key: 'created_by_name', label: 'Créé par',          sortable: false },
-    { key: 'created_at',      label: 'Date création',     sortable: true,
+    { key: 'created_by_name', label: 'CrÃ©Ã© par',          sortable: false },
+    { key: 'created_at',      label: 'Date crÃ©ation',     sortable: true,
       format: (v: unknown) => fmtDate(v as string) },
 ];
 
@@ -305,7 +305,7 @@ const confirmDelete = () => {
 const handleDelete = (ids: (string | number)[]) => {
     ids.forEach(id => {
         router.get(`/admin/subject/delete/${id}`, {}, {
-            onSuccess: () => toast.success('Matière supprimée avec succès.'),
+            onSuccess: () => toast.success('MatiÃ¨re supprimÃ©e avec succÃ¨s.'),
             onError: () => toast.error('Erreur lors de la suppression.'),
         });
     });
