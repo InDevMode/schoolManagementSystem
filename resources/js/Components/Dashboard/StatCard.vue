@@ -3,10 +3,10 @@
         :is="href ? 'a' : 'div'"
         :href="href"
         :class="[
-            'relative overflow-hidden rounded-2xl p-4 bg-white dark:bg-gray-800',
-            'border border-gray-100 dark:border-gray-700/60 shadow-sm',
+            'relative overflow-hidden rounded-3xl p-5 bg-white dark:bg-gray-800',
+            'border border-gray-100 dark:border-gray-700/60 shadow-sm shadow-gray-900/[0.03]',
             'transition-all duration-300 ease-out',
-            href ? 'cursor-pointer hover:shadow-lg hover:-translate-y-1' : '',
+            href ? 'cursor-pointer hover:shadow-xl hover:shadow-gray-900/[0.06] hover:-translate-y-0.5' : '',
         ]"
     >
         <!-- Déco fond -->
@@ -14,15 +14,15 @@
 
         <!-- Icône + label + valeur -->
         <div class="relative flex items-start justify-between mb-2">
-            <div :class="['w-11 h-11 rounded-xl flex items-center justify-center shadow-md flex-shrink-0', iconContainerBg]">
-                <NavIcon :name="icon" class="w-5 h-5 text-white drop-shadow"/>
+            <div :class="['w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0', iconContainerBg]">
+                <NavIcon :name="icon" class="w-5 h-5 "/>
             </div>
             <svg v-if="href" class="w-4 h-4 text-gray-300 dark:text-gray-600 mt-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
             </svg>
         </div>
 
-        <p class="text-xl font-black text-gray-900 dark:text-white leading-none tabular-nums">
+        <p class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white leading-none tabular-nums">
             {{ typeof value === 'number' ? (value ?? 0).toLocaleString('fr-FR') : (value ?? 0) }}
         </p>
         <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 font-medium truncate">{{ label }}</p>
@@ -31,6 +31,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import { tileFromGradient } from '@/Utils/tile';
 import NavIcon from '@/Components/Layout/NavIcon.vue';
 
 interface Props {
@@ -53,6 +54,6 @@ const colorMap: Record<string, { gradient: string; bubble: string }> = {
 };
 
 const c               = computed(() => colorMap[props.color]);
-const iconContainerBg = computed(() => c.value.gradient);
+const iconContainerBg = computed(() => tileFromGradient(c.value.gradient));
 const bubbleBg        = computed(() => c.value.bubble);
 </script>
