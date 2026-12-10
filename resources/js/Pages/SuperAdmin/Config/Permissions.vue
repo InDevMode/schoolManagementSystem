@@ -3,7 +3,7 @@ import { ref, computed } from 'vue';
 import { router } from '@inertiajs/vue3';
 import DataTable from '@/Components/UI/DataTable.vue';
 import type { DtColumn, DtAction } from '@/Components/UI/DataTable.vue';
-import { PageHeader } from '@/Components/UI';
+import { PageHeader, AppModal, AppInput, AppButton } from '@/Components/UI';
 
 interface Permission {
     id: number; name: string; module: string;
@@ -316,93 +316,23 @@ const handleAction = (key: string, row: Record<string, unknown>) => {
     </div>
 
     <!-- Modal création/édition -->
-    <Teleport to="body">
-        <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0"
-                    enter-to-class="opacity-100" leave-to-class="opacity-0">
-            <div v-if="showModal" class="fixed inset-0 z-[10000] flex items-center justify-center p-4"
-                 @click.self="closeModal">
-                <div class="absolute inset-0 bg-black/40 backdrop-blur-sm"/>
-                <div class="relative w-full max-w-md bg-white dark:bg-gray-900 rounded-2xl shadow-2xl
-                             border border-gray-200 dark:border-gray-700 overflow-hidden">
-                    <!-- Illustration background subtile -->
-                    <div class="pointer-events-none absolute inset-0 modal-bg-illustration" aria-hidden="true" />
-                    <div class="relative z-10 h-1 bg-gradient-to-r from-primary-500 to-primary-700"/>
-                    <div class="relative z-10 p-6 space-y-4">
-                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
-                            {{ isEdit ? 'Modifier la permission' : 'Nouvelle permission' }}
-                        </h3>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
-                                Nom <span class="text-red-500">*</span>
-                                <span class="ml-1 text-xs font-normal text-gray-400">format : module.action</span>
-                            </label>
-                            <input v-model="form.name" type="text" placeholder="ex: reports.export"
-                                   class="w-full px-3 py-2.5 text-sm rounded-xl border font-mono
-                                          bg-white dark:bg-gray-800 text-gray-900 dark:text-white
-                                          focus:outline-none focus:ring-2 focus:ring-primary-500/40 focus:border-primary-400
-                                          transition-colors"
-                                   :class="formErrors.name ? 'border-red-400' : 'border-gray-200 dark:border-gray-600'"
-                                   @keyup.enter="submit"/>
-                            <p v-if="formErrors.name" class="mt-1 text-xs text-red-600">{{ formErrors.name }}</p>
-                        </div>
-                        <div class="flex justify-end gap-2.5 pt-2 border-t border-gray-100 dark:border-gray-700">
-                            <button @click="closeModal"
-                                    class="px-4 py-2 text-sm font-medium rounded-xl border border-gray-200 dark:border-gray-600
-                                           text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
-                                Annuler
-                            </button>
-                            <button @click="submit" :disabled="submitting"
-                                    class="px-4 py-2 text-sm font-semibold rounded-xl bg-primary-600 hover:bg-primary-700
-                                           text-white disabled:opacity-50 transition-colors">
-                                {{ isEdit ? 'Enregistrer' : 'Créer' }}
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </Transition>
-    </Teleport>
+    <AppModal :model-value="showModal" @update:model-value="v => !v && closeModal()"
+              :title="isEdit ? 'Modifier la permission' : 'Nouvelle permission'" size="sm">
+        <AppInput v-model="form.name" label="Nom (format : module.action)" required placeholder="ex: reports.export"
+                  :error="formErrors.name" class="font-mono" @keyup.enter="submit" />
+        <template #footer>
+            <AppButton variant="close" @click="closeModal">Annuler</AppButton>
+            <AppButton :loading="submitting" @click="submit">{{ isEdit ? 'Enregistrer' : 'Créer' }}</AppButton>
+        </template>
+    </AppModal>
 
     <!-- Dialog de confirmation suppression -->
-    <Teleport to="body">
-        <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0"
-                    enter-to-class="opacity-100" leave-to-class="opacity-0">
-            <div v-if="confirm.show" class="fixed inset-0 z-[10001] flex items-center justify-center p-4"
-                 @click.self="confirm.show = false">
-                <div class="absolute inset-0 bg-black/40 backdrop-blur-sm"/>
-                <div class="relative w-full max-w-sm bg-white dark:bg-gray-900 rounded-2xl shadow-2xl
-                             border border-gray-200 dark:border-gray-700 overflow-hidden">
-                    <!-- Illustration background subtile -->
-                    <div class="pointer-events-none absolute inset-0 modal-bg-illustration" aria-hidden="true" />
-                    <div class="relative z-10 h-1 bg-red-500"/>
-                    <div class="relative z-10 p-6">
-                        <div class="flex items-start gap-3 mb-4">
-                            <div class="w-10 h-10 rounded-xl bg-red-100 dark:bg-red-900/30 flex items-center justify-center flex-shrink-0">
-                                <svg class="w-5 h-5 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                          d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
-                                </svg>
-                            </div>
-                            <div>
-                                <h3 class="font-semibold text-gray-900 dark:text-white">{{ confirm.title }}</h3>
-                                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1 whitespace-pre-line">{{ confirm.message }}</p>
-                            </div>
-                        </div>
-                        <div class="flex justify-end gap-2">
-                            <button @click="confirm.show = false"
-                                    class="px-4 py-2 text-sm font-medium rounded-xl border border-gray-200 dark:border-gray-600
-                                           text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
-                                Annuler
-                            </button>
-                            <button @click="doConfirm"
-                                    class="px-4 py-2 text-sm font-semibold rounded-xl bg-red-600 hover:bg-red-700 text-white transition-colors">
-                                Supprimer
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </Transition>
-    </Teleport>
+    <AppModal :model-value="confirm.show" @update:model-value="v => !v && (confirm.show = false)" :title="confirm.title" size="sm">
+        <p class="text-sm text-gray-600 dark:text-gray-300 whitespace-pre-line">{{ confirm.message }}</p>
+        <template #footer>
+            <AppButton variant="close" @click="confirm.show = false">Annuler</AppButton>
+            <AppButton variant="danger" @click="doConfirm">Supprimer</AppButton>
+        </template>
+    </AppModal>
 </div>
 </template>

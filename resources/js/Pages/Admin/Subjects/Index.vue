@@ -121,47 +121,11 @@
         </AppModal>
 
         <!-- Drawer Voir détails -->
-        <Teleport to="body">
-            <Transition
-                enter-active-class="transition-all duration-300 ease-out"
-                leave-active-class="transition-all duration-200 ease-in"
-                enter-from-class="opacity-0"
-                enter-to-class="opacity-100"
-                leave-from-class="opacity-100"
-                leave-to-class="opacity-0"
-            >
-                <div v-if="showDetails" class="fixed inset-0 z-50 flex justify-end" @click.self="showDetails = false">
-                    <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" @click="showDetails = false" />
-
-                    <Transition
-                        enter-active-class="transition-transform duration-300 ease-out"
-                        leave-active-class="transition-transform duration-200 ease-in"
-                        enter-from-class="translate-x-full"
-                        enter-to-class="translate-x-0"
-                        leave-from-class="translate-x-0"
-                        leave-to-class="translate-x-full"
-                    >
-                        <div v-if="showDetails" class="relative w-full max-w-sm bg-white dark:bg-gray-900 h-full shadow-2xl flex flex-col">
-                            <!-- Header -->
-                            <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-                                <div class="flex items-center gap-3">
-                                    <div class="w-9 h-9 rounded-xl bg-violet-100 dark:bg-violet-900/30 flex items-center justify-center flex-shrink-0">
-                                        <svg class="w-5 h-5 text-violet-600 dark:text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <AppDrawer v-model="showDetails" title="Détails de la matière" subtitle="Informations complètes">
+            <template #icon><svg class="w-5 h-5 text-violet-600 dark:text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                                        </svg>
-                                    </div>
-                                    <div>
-                                        <h2 class="text-base font-semibold text-gray-900 dark:text-white">Détails de la matière</h2>
-                                        <p class="text-xs text-gray-500 dark:text-gray-400">Informations complètes</p>
-                                    </div>
-                                </div>
-                                <button @click="showDetails = false" class="p-1.5 rounded-xl bg-red-500 hover:bg-red-600 text-white transition-colors flex-shrink-0 shadow-sm">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" /></svg>
-                                </button>
-                            </div>
-
-                            <!-- Body -->
-                            <div v-if="detailsTarget" class="flex-1 overflow-y-auto px-6 py-5 space-y-5">
+                                        </svg></template>
+            <div v-if="detailsTarget" class="space-y-5">
                                 <div>
                                     <p class="text-xs font-medium text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-1">Nom de la matière</p>
                                     <p class="text-lg font-semibold text-gray-900 dark:text-white">{{ detailsTarget.name }}</p>
@@ -195,10 +159,8 @@
                                         <p class="text-sm text-gray-700 dark:text-gray-300">{{ formatDate(detailsTarget.updated_at) }}</p>
                                     </div>
                                 </div>
-                            </div>
-
-                            <!-- Footer -->
-                            <div class="px-6 py-4 border-t border-gray-200 dark:border-gray-700 flex gap-2">
+            </div>
+            <template #footer>
                                 <AppButton variant="close" class="flex-1" @click="showDetails = false">Fermer</AppButton>
                                 <AppButton v-if="canEdit" class="flex-1" @click="() => { showDetails = false; openEdit(detailsTarget!) }">
                                     <template #icon>
@@ -206,19 +168,15 @@
                                     </template>
                                     Modifier
                                 </AppButton>
-                            </div>
-                        </div>
-                    </Transition>
-                </div>
-            </Transition>
-        </Teleport>
+            </template>
+        </AppDrawer>
     </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import { useForm, router } from '@inertiajs/vue3';
-import { PageHeader, AppButton, AppInput, AppSelect, AppModal, DataTable, AppBadge } from '@/Components/UI';
+import { PageHeader, AppButton, AppInput, AppSelect, AppModal, DataTable, AppBadge, AppDrawer } from '@/Components/UI';
 import { useCan } from '@/Composables/useCan';
 import { useToast } from '@/Composables/useToast';
 import { fmtDate } from '@/Utils/dateFormat';

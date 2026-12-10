@@ -95,7 +95,7 @@
             </div>
 
             <div class="overflow-x-auto">
-                <table class="w-full text-sm">
+                <AppTableShell>
                     <thead>
                         <tr class="border-b border-gray-100 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50">
                             <th class="px-4 py-1.5 text-left w-10">
@@ -314,7 +314,7 @@
                             </td>
                         </tr>
                     </tbody>
-                </table>
+                </AppTableShell>
             </div>
 
             <!-- Pagination -->
@@ -428,23 +428,10 @@
         <!-- ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
              MODAL VOIR DÉTAILS
         ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ -->
-        <Teleport to="body">
-            <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0" enter-to-class="opacity-100"
-                        leave-active-class="transition duration-150 ease-in" leave-from-class="opacity-100" leave-to-class="opacity-0">
-                <div v-if="viewTarget" class="fixed inset-0 z-[10000] flex items-center justify-center p-4">
-                    <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" @click="viewTarget = null"/>
-                    <div class="relative w-full max-w-md bg-white dark:bg-gray-800 rounded-2xl shadow-2xl overflow-hidden">
-                        <!-- Illustration background subtile -->
-                        <div class="pointer-events-none absolute inset-0 modal-bg-illustration" aria-hidden="true" />
-                        <!-- Header -->
-                        <div class="relative p-6 bg-gradient-to-br from-violet-600 to-purple-700">
+        <AppModal :model-value="!!viewTarget" @update:model-value="v => !v && (viewTarget = null)" title="Détails de l'utilisateur" size="md">
+            <div v-if="viewTarget" class="space-y-4">
+                <div class="relative p-6 rounded-2xl overflow-hidden bg-gradient-to-br from-violet-600 to-purple-700">
                             <div class="absolute inset-0 opacity-10" style="background-image:radial-gradient(circle at 80% 20%, white 0%, transparent 60%)"/>
-                            <button @click="viewTarget = null"
-                                    class="absolute top-3 right-3 w-7 h-7 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                                </svg>
-                            </button>
                             <div class="relative flex items-center gap-4">
                                 <div class="relative">
                                     <img v-if="viewTarget.profile_picture" :src="`/upload/profile/${viewTarget.profile_picture}`"
@@ -471,34 +458,20 @@
                                 </div>
                             </div>
                         </div>
-                        <!-- Corps -->
-                        <div class="p-5 grid grid-cols-2 gap-3">
+                <div class="grid grid-cols-2 gap-3">
                             <div class="info-card"><p class="info-label">Rôle</p><p class="text-sm font-semibold text-violet-700 dark:text-violet-400">{{ viewTarget.role_label }}</p></div>
                             <div class="info-card"><p class="info-label">Permissions</p><p class="text-sm font-bold text-gray-800 dark:text-gray-200">{{ viewTarget.permissions_count }}</p></div>
                             <div class="info-card"><p class="info-label">Téléphone</p><p class="text-sm font-mono text-gray-700 dark:text-gray-300">{{ viewTarget.mobile_number ?? '' }}</p></div>
                             <div class="info-card"><p class="info-label">Créé le</p><p class="text-sm text-gray-700 dark:text-gray-300">{{ formatDate(viewTarget.created_at) }}</p></div>
                             <div class="info-card col-span-2"><p class="info-label">École</p><p class="text-sm text-gray-700 dark:text-gray-300">{{ viewTarget.school_name ?? '' }}</p></div>
                         </div>
-                        <!-- Footer -->
-                        <div class="flex gap-2 px-5 pb-5">
-                            <button @click="viewTarget = null"
-                                    class="flex-1 px-3 py-2 rounded-xl text-sm font-medium bg-gray-300 dark:bg-gray-600
-                                           text-gray-700 dark:text-gray-200 hover:bg-gray-400 dark:hover:bg-gray-500 transition-colors shadow-sm">
-                                Fermer
-                            </button>
-                            <button v-if="canEdit" @click="openEdit(viewTarget!); viewTarget = null"
-                                    class="flex-1 px-3 py-2 rounded-xl text-sm font-medium bg-emerald-500 hover:bg-emerald-600 text-white transition-colors">
-                                Modifier
-                            </button>
-                            <button v-if="viewTarget && canResetUser(viewTarget)" @click="openResetConfirm(viewTarget!); viewTarget = null"
-                                    class="flex-1 px-3 py-2 rounded-xl text-sm font-medium bg-amber-500 hover:bg-amber-600 text-white transition-colors">
-                                Réinit. MDP
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </Transition>
-        </Teleport>
+            </div>
+            <template #footer>
+                <AppButton variant="close" @click="viewTarget = null">Fermer</AppButton>
+                <AppButton v-if="canEdit" variant="success" @click="openEdit(viewTarget!); viewTarget = null">Modifier</AppButton>
+                <AppButton v-if="viewTarget && canResetUser(viewTarget)" variant="warning" @click="openResetConfirm(viewTarget!); viewTarget = null">Réinit. MDP</AppButton>
+            </template>
+        </AppModal>
 
         <!-- ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
              MODAL MODIFICATION
@@ -577,7 +550,7 @@ import { fmtDate } from '@/Utils/dateFormat';
 import { ref, reactive, computed, onMounted, onUnmounted } from 'vue';
 import { router, Link, usePage } from '@inertiajs/vue3';
 import { useToast } from '@/Composables/useToast';
-import { PageHeader, AppInput, AppSelect, AppCheckbox, AppModal, AppButton } from '@/Components/UI';
+import { PageHeader, AppInput, AppSelect, AppCheckbox, AppModal, AppButton, AppTableShell } from '@/Components/UI';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import type { PageProps } from '@/types';
 

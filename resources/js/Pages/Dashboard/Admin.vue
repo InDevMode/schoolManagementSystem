@@ -353,7 +353,7 @@
                     <div class="card p-4" v-if="feesStats?.byClass?.length">
                         <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Récapitulatif par classe</h3>
                         <div class="overflow-x-auto">
-                            <table class="w-full text-sm">
+                            <AppTableShell>
                                 <thead>
                                     <tr class="border-b border-gray-100 dark:border-gray-700">
                                         <th class="text-left py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">Classe</th>
@@ -422,7 +422,7 @@
                                         </td>
                                     </tr>
                                 </tbody>
-                            </table>
+                            </AppTableShell>
                         </div>
                     </div>
 
@@ -430,7 +430,7 @@
                     <div class="card p-4" v-if="feesStats?.paymentTypes?.length">
                         <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Détail par mode de paiement</h3>
                         <div class="overflow-x-auto">
-                            <table class="w-full text-sm">
+                            <AppTableShell>
                                 <thead>
                                     <tr class="border-b border-gray-100 dark:border-gray-700">
                                         <th class="text-left py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">Mode</th>
@@ -455,7 +455,7 @@
                                         </td>
                                     </tr>
                                 </tbody>
-                            </table>
+                            </AppTableShell>
                         </div>
                     </div>
 
@@ -568,7 +568,7 @@ import ApexBar         from '@/Components/Dashboard/ApexBar.vue';
 import ApexArea        from '@/Components/Dashboard/ApexArea.vue';
 import ApexRadial      from '@/Components/Dashboard/ApexRadial.vue';
 import NavIcon         from '@/Components/Layout/NavIcon.vue';
-import { AppCalendar } from '@/Components/UI';
+import { AppCalendar, AppTableShell } from '@/Components/UI';
 import type { CalEvent } from '@/Components/UI';
 
 const isDark = useDark();

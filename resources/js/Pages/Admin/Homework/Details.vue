@@ -51,7 +51,7 @@
                 <h2 class="text-base font-semibold text-gray-900 dark:text-white">Soumissions ({{ work.homeworks.length }})</h2>
             </div>
             <div class="overflow-x-auto">
-                <table class="w-full text-sm">
+                <AppTableShell>
                     <thead class="bg-gray-50 dark:bg-gray-800">
                         <tr>
                             <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Apprenant</th>
@@ -103,14 +103,14 @@
                             </td>
                         </tr>
                     </tbody>
-                </table>
+                </AppTableShell>
             </div>
         </div>
     </div>
 </template>
 
 <script setup lang="ts">
-import { PageHeader, AppBadge } from '@/Components/UI';
+import { PageHeader, AppBadge, AppTableShell } from '@/Components/UI';
 import { Link } from '@inertiajs/vue3';
 
 interface Homework {

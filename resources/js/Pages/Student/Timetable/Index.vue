@@ -23,7 +23,7 @@
                     <span class="text-xs text-gray-400">{{ timetable.length }} matière{{ timetable.length > 1 ? 's' : '' }}</span>
                 </div>
                 <div class="overflow-x-auto">
-                    <table class="w-full text-sm border-collapse">
+                    <AppTableShell>
                         <thead>
                             <tr class="bg-gray-50 dark:bg-gray-800/60">
                                 <th class="px-4 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider border-b border-r border-gray-200 dark:border-gray-700 w-32">
@@ -100,7 +100,7 @@
                                 </td>
                             </tr>
                         </tbody>
-                    </table>
+                    </AppTableShell>
                 </div>
             </div>
 
@@ -173,7 +173,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import { PageHeader } from '@/Components/UI';
+import { PageHeader, AppTableShell } from '@/Components/UI';
 
 interface WeekDay {
     week_id: number;

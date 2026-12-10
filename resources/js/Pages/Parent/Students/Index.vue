@@ -153,7 +153,7 @@
             <div v-else-if="timetableData.length" class="space-y-5">
                 <!-- Grille matricielle : jours en colonnes, matières en lignes -->
                 <div class="overflow-x-auto rounded-xl border border-gray-100 dark:border-gray-700">
-                    <table class="min-w-full text-xs">
+                    <AppTableShell class="text-xs">
                         <thead>
                             <tr class="bg-gray-50 dark:bg-gray-800/80">
                                 <th class="px-4 py-3 text-left text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider min-w-[130px]">
@@ -196,7 +196,7 @@
                                 </td>
                             </tr>
                         </tbody>
-                    </table>
+                    </AppTableShell>
                 </div>
 
                 <!-- Légende -->
@@ -226,7 +226,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import { Link } from '@inertiajs/vue3';
-import { PageHeader, AppModal, AppButton } from '@/Components/UI';
+import { PageHeader, AppModal, AppButton, AppTableShell } from '@/Components/UI';
 
 interface Student {
     id: number;

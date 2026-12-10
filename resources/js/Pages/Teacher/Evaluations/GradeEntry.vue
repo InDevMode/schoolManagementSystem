@@ -186,7 +186,7 @@
             </div>
 
             <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-gray-100 dark:divide-gray-700">
+                <AppTableShell>
                     <thead class="bg-white dark:bg-gray-800">
                         <tr>
                             <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase w-8">#</th>
@@ -267,7 +267,7 @@
                             </td>
                         </tr>
                     </tbody>
-                </table>
+                </AppTableShell>
             </div>
 
             <!-- Actions bas de tableau -->
@@ -307,7 +307,7 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue';
 import { router } from '@inertiajs/vue3';
-import { PageHeader, AppButton, AppSelect, AppBadge } from '@/Components/UI';
+import { PageHeader, AppButton, AppSelect, AppBadge, AppTableShell } from '@/Components/UI';
 import { useToast } from '@/Composables/useToast';
 import axios from 'axios';
 

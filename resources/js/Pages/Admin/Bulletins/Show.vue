@@ -99,7 +99,7 @@
 
             <!-- Tableau des matières -->
             <div class="px-8 py-4">
-                <table class="w-full text-sm">
+                <AppTableShell>
                     <thead>
                         <tr class="bg-primary-600 text-white">
                             <th class="px-4 py-2.5 text-left rounded-tl-lg">Matières</th>
@@ -161,7 +161,7 @@
                             <td/>
                         </tr>
                     </tfoot>
-                </table>
+                </AppTableShell>
             </div>
 
             <!-- Résumé général -->
@@ -244,7 +244,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import { router } from '@inertiajs/vue3';
-import { AppButton, AppBadge, AppTextarea } from '@/Components/UI';
+import { AppButton, AppBadge, AppTextarea, AppTableShell } from '@/Components/UI';
 import { useToast } from '@/Composables/useToast';
 import axios from 'axios';
 

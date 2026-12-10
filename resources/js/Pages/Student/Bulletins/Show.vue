@@ -72,7 +72,7 @@
                 <h3 class="font-semibold text-gray-900 dark:text-white">Résultats par matière</h3>
             </div>
             <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-gray-100 dark:divide-gray-700">
+                <AppTableShell>
                     <thead class="bg-gray-50 dark:bg-gray-800/60">
                         <tr>
                             <th class="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Matière</th>
@@ -100,7 +100,7 @@
                             <td class="px-4 py-3 text-sm italic text-gray-500 dark:text-gray-400">{{ sub.appreciation ?? '—' }}</td>
                         </tr>
                     </tbody>
-                </table>
+                </AppTableShell>
             </div>
         </div>
 
@@ -115,7 +115,7 @@
 </template>
 
 <script setup lang="ts">
-import { AppButton } from '@/Components/UI';
+import { AppButton, AppTableShell } from '@/Components/UI';
 
 defineProps<{
     detail:   { bulletin: any; subjects: any[] };

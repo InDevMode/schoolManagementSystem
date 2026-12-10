@@ -35,48 +35,17 @@
         </div>
 
         <!-- Modal de confirmation de suppression -->
-        <Teleport to="body">
-            <Transition enter-active-class="transition duration-150 ease-out" enter-from-class="opacity-0"
-                        enter-to-class="opacity-100" leave-active-class="transition duration-100 ease-in"
-                        leave-from-class="opacity-100" leave-to-class="opacity-0">
-                <div v-if="confirmDelete.show" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-                    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl w-full max-w-md p-6 space-y-4">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center shrink-0">
-                                <svg class="w-5 h-5 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                          d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
-                                </svg>
-                            </div>
-                            <div>
-                                <h3 class="font-semibold text-gray-900 dark:text-white">Supprimer la présence</h3>
-                                <p class="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
-                                    Cette action supprimera la présence de <strong>{{ confirmDelete.studentName }}</strong>
-                                    du <strong>{{ confirmDelete.date }}</strong>.
-                                    Vous pourrez ensuite la recréer depuis la saisie.
-                                </p>
-                            </div>
-                        </div>
-                        <div class="flex gap-2 justify-end pt-2">
-                            <button @click="confirmDelete.show = false"
-                                    class="px-4 py-2 text-sm font-medium rounded-xl border border-gray-200 dark:border-gray-600
-                                           text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
-                                Annuler
-                            </button>
-                            <button @click="doDelete" :disabled="deleting"
-                                    class="px-4 py-2 text-sm font-medium rounded-xl bg-red-600 hover:bg-red-700 text-white
-                                           disabled:opacity-60 transition-colors flex items-center gap-2">
-                                <svg v-if="deleting" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
-                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
-                                </svg>
-                                Supprimer
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </Transition>
-        </Teleport>
+        <AppModal :model-value="confirmDelete.show" @update:model-value="v => !v && (confirmDelete.show = false)" title="Supprimer la présence" size="sm">
+            <p class="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+                Cette action supprimera la présence de <strong>{{ confirmDelete.studentName }}</strong>
+                du <strong>{{ confirmDelete.date }}</strong>.
+                Vous pourrez ensuite la recréer depuis la saisie.
+            </p>
+            <template #footer>
+                <AppButton variant="close" @click="confirmDelete.show = false">Annuler</AppButton>
+                <AppButton variant="danger" :loading="deleting" @click="doDelete">Supprimer</AppButton>
+            </template>
+        </AppModal>
     </div>
 </template>
 
@@ -84,7 +53,7 @@
 import { fmtDate } from '@/Utils/dateFormat';
 import { ref, computed, reactive } from 'vue';
 import { router } from '@inertiajs/vue3';
-import { PageHeader, AppBadge, DataTable } from '@/Components/UI';
+import { PageHeader, AppBadge, DataTable, AppModal, AppButton } from '@/Components/UI';
 import { useCan } from '@/Composables/useCan';
 
 const { can } = useCan();

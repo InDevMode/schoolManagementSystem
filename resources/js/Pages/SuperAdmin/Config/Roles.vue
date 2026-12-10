@@ -3,7 +3,7 @@ import { ref, computed } from 'vue';
 import { router } from '@inertiajs/vue3';
 import DataTable from '@/Components/UI/DataTable.vue';
 import type { DtColumn, DtAction } from '@/Components/UI/DataTable.vue';
-import { PageHeader } from '@/Components/UI';
+import { PageHeader, AppModal, AppInput, AppButton } from '@/Components/UI';
 
 interface Role {
     id: number; name: string; guard_name: string;
@@ -329,63 +329,21 @@ const handleAction = (key: string, row: Record<string, unknown>) => {
     </DataTable>
 
     <!-- -------------- MODAL CRÉATION / ÉDITION -------------- -->
-    <Teleport to="body">
-        <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0"
-                    enter-to-class="opacity-100" leave-to-class="opacity-0">
-            <div v-if="showModal" class="fixed inset-0 z-[10000] flex items-center justify-center p-4"
-                 @click.self="closeModal">
-                <div class="absolute inset-0 bg-black/40 backdrop-blur-sm"/>
-                <div class="relative w-full max-w-lg bg-white dark:bg-gray-900 rounded-2xl shadow-2xl
-                             border border-gray-200 dark:border-gray-700 overflow-hidden">
-                    <!-- Illustration background subtile -->
-                    <div class="pointer-events-none absolute inset-0 modal-bg-illustration" aria-hidden="true" />
-                    <div class="relative z-10 h-1 bg-gradient-to-r from-primary-500 to-primary-700"/>
-                    <div class="relative z-10 p-6 space-y-5">
-                        <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
-                            {{ isEdit ? 'Modifier le rôle' : 'Créer un rôle custom' }}
-                        </h3>
+    <AppModal :model-value="showModal" @update:model-value="v => !v && closeModal()"
+              :title="isEdit ? 'Modifier le rôle' : 'Créer un rôle custom'" size="md">
+        <div class="space-y-5">
+            <AppInput v-model="form.name" label="Nom du rôle" required placeholder="ex: comptable, délégué, coordinateur..."
+                      :error="errors.name" @keyup.enter="submit" />
 
-                        <!-- Nom -->
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
-                                Nom du rôle <span class="text-red-500">*</span>
-                            </label>
-                            <input v-model="form.name" type="text"
-                                   placeholder="ex: comptable, délégué, coordinateur..."
-                                   class="w-full px-3 py-2.5 text-sm rounded-xl border bg-white dark:bg-gray-800
-                                          text-gray-900 dark:text-white focus:outline-none focus:ring-2
-                                          focus:ring-primary-500/40 focus:border-primary-400 transition-colors"
-                                   :class="errors.name ? 'border-red-400' : 'border-gray-200 dark:border-gray-600'"
-                                   @keyup.enter="submit"/>
-                            <p v-if="errors.name" class="mt-1 text-xs text-red-600">{{ errors.name }}</p>
-                        </div>
-
-                        <!-- user_type -->
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
-                                user_type <span class="text-red-500">*</span>
-                                <span class="ml-1 text-xs font-normal text-gray-400">(= 5, unique par rôle)</span>
-                            </label>
-                            <div class="flex gap-2">
-                                <input v-model="form.user_type" type="number" min="5"
-                                       :placeholder="`ex: ${nextAvailableUserType}`"
-                                       class="flex-1 px-3 py-2.5 text-sm rounded-xl border font-mono
-                                              bg-white dark:bg-gray-800 text-gray-900 dark:text-white
-                                              focus:outline-none focus:ring-2 focus:ring-primary-500/40
-                                              focus:border-primary-400 transition-colors"
-                                       :class="errors.user_type ? 'border-red-400' : 'border-gray-200 dark:border-gray-600'"/>
-                                <button type="button"
-                                        @click="form.user_type = String(nextAvailableUserType)"
-                                        class="px-3 py-2 text-xs rounded-xl border border-gray-200 dark:border-gray-600
-                                               bg-gray-50 dark:bg-gray-800 text-gray-600 dark:text-gray-400
-                                               hover:bg-primary-50 dark:hover:bg-primary-900/20
-                                               hover:border-primary-300 hover:text-primary-700 transition-colors whitespace-nowrap">
-                                    Suggérer ({{ nextAvailableUserType }})
-                                </button>
-                            </div>
-                            <p v-if="errors.user_type" class="mt-1 text-xs text-red-600">{{ errors.user_type }}</p>
-                            <!-- user_types déjà pris -->
-                            <div v-if="usedUserTypes.length" class="mt-2 flex flex-wrap gap-1.5 items-center">
+            <div>
+                <div class="flex items-end gap-2">
+                    <AppInput v-model="form.user_type" type="number" min="5" label="user_type (>= 5, unique par rôle)" required
+                              :placeholder="`ex: ${nextAvailableUserType}`" :error="errors.user_type" class="flex-1 font-mono" />
+                    <AppButton variant="outline" size="md" type="button" @click="form.user_type = String(nextAvailableUserType)">
+                        Suggérer ({{ nextAvailableUserType }})
+                    </AppButton>
+                </div>
+                <div v-if="usedUserTypes.length" class="mt-2 flex flex-wrap gap-1.5 items-center">
                                 <span class="text-xs text-gray-400 dark:text-gray-500">Déjà utilisés :</span>
                                 <span v-for="ut in [...usedUserTypes].sort((a,b) => a-b)" :key="ut"
                                       class="inline-flex items-center px-2 py-0.5 rounded text-xs font-mono
@@ -393,23 +351,12 @@ const handleAction = (key: string, row: Record<string, unknown>) => {
                                     {{ ut }}
                                 </span>
                             </div>
-                        </div>
+            </div>
 
-                        <!-- Description -->
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
-                                Description <span class="text-xs font-normal text-gray-400">(optionnelle)</span>
-                            </label>
-                            <input v-model="form.description" type="text"
-                                   placeholder="ex: Gestion de la comptabilité, accès limité aux frais..."
-                                   class="w-full px-3 py-2.5 text-sm rounded-xl border border-gray-200 dark:border-gray-600
-                                          bg-white dark:bg-gray-800 text-gray-900 dark:text-white
-                                          focus:outline-none focus:ring-2 focus:ring-primary-500/40
-                                          focus:border-primary-400 transition-colors"/>
-                        </div>
+            <AppInput v-model="form.description" label="Description (optionnelle)"
+                      placeholder="ex: Gestion de la comptabilité, accès limité aux frais..." />
 
-                        <!-- Aperçu -->
-                        <div v-if="form.name && form.user_type"
+            <div v-if="form.name && form.user_type"
                              class="flex items-start gap-3 p-3 rounded-xl bg-primary-50 dark:bg-primary-900/10
                                     border border-primary-200 dark:border-primary-700/40">
                             <svg class="w-4 h-4 text-primary-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -423,70 +370,20 @@ const handleAction = (key: string, row: Record<string, unknown>) => {
                                 et accéderont à <code class="font-mono">/admin/dashboard</code>.
                             </p>
                         </div>
-
-                        <!-- Boutons -->
-                        <div class="flex justify-end gap-2.5 pt-2 border-t border-gray-100 dark:border-gray-700">
-                            <button @click="closeModal"
-                                    class="px-4 py-2 text-sm font-medium rounded-xl bg-gray-300 dark:bg-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-400 dark:hover:bg-gray-500 transition-colors shadow-sm">
-                                Annuler
-                            </button>
-                            <button @click="submit" :disabled="submitting"
-                                    class="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-xl
-                                           bg-primary-600 hover:bg-primary-700 disabled:opacity-50 text-white transition-colors">
-                                <svg v-if="submitting" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
-                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
-                                </svg>
-                                {{ isEdit ? 'Enregistrer' : 'Créer le rôle' }}
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </Transition>
-    </Teleport>
+        </div>
+        <template #footer>
+            <AppButton variant="close" @click="closeModal">Annuler</AppButton>
+            <AppButton :loading="submitting" @click="submit">{{ isEdit ? 'Enregistrer' : 'Créer le rôle' }}</AppButton>
+        </template>
+    </AppModal>
 
     <!-- -------------- CONFIRM DIALOG -------------- -->
-    <Teleport to="body">
-        <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0"
-                    enter-to-class="opacity-100" leave-to-class="opacity-0">
-            <div v-if="confirm.show" class="fixed inset-0 z-[10001] flex items-center justify-center p-4"
-                 @click.self="confirm.show = false">
-                <div class="absolute inset-0 bg-black/40 backdrop-blur-sm"/>
-                <div class="relative w-full max-w-sm bg-white dark:bg-gray-900 rounded-2xl shadow-2xl
-                             border border-gray-200 dark:border-gray-700 overflow-hidden">
-                    <!-- Illustration background subtile -->
-                    <div class="pointer-events-none absolute inset-0 modal-bg-illustration" aria-hidden="true" />
-                    <div class="relative z-10 h-1 bg-red-500"/>
-                    <div class="relative z-10 p-6">
-                        <div class="flex items-start gap-3 mb-5">
-                            <div class="w-10 h-10 rounded-xl bg-red-100 dark:bg-red-900/30
-                                        flex items-center justify-center flex-shrink-0">
-                                <svg class="w-5 h-5 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                          d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
-                                </svg>
-                            </div>
-                            <div>
-                                <h3 class="font-semibold text-gray-900 dark:text-white">{{ confirm.title }}</h3>
-                                <p class="text-sm text-gray-500 dark:text-gray-400 mt-1 whitespace-pre-line">{{ confirm.message }}</p>
-                            </div>
-                        </div>
-                        <div class="flex justify-end gap-2">
-                            <button @click="confirm.show = false"
-                                    class="px-4 py-2 text-sm font-medium rounded-xl bg-gray-300 dark:bg-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-400 dark:hover:bg-gray-500 transition-colors shadow-sm">
-                                Annuler
-                            </button>
-                            <button @click="doConfirm"
-                                    class="px-4 py-2 text-sm font-semibold rounded-xl bg-red-600 hover:bg-red-700
-                                           text-white transition-colors">
-                                Supprimer
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </Transition>
-    </Teleport>
+    <AppModal :model-value="confirm.show" @update:model-value="v => !v && (confirm.show = false)" :title="confirm.title" size="sm">
+        <p class="text-sm text-gray-600 dark:text-gray-300 whitespace-pre-line">{{ confirm.message }}</p>
+        <template #footer>
+            <AppButton variant="close" @click="confirm.show = false">Annuler</AppButton>
+            <AppButton variant="danger" @click="doConfirm">Supprimer</AppButton>
+        </template>
+    </AppModal>
 </div>
 </template>
