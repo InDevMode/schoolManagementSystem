@@ -1,5 +1,5 @@
 <template>
-    <GuestLayout>
+    <GuestLayout illustration="/images/login1.png">
         <!-- Alerte forcé -->
         <div class="mb-6 flex items-start gap-3 px-4 py-3.5 rounded-xl border"
              :style="alertStyle">
@@ -21,7 +21,7 @@
         <div class="mb-6 flex items-center gap-3 px-4 py-3 rounded-xl"
              :style="{ background: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.03)', border: isDark ? '1px solid rgba(255,255,255,0.07)' : '1px solid rgba(0,0,0,0.07)' }">
             <div class="w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold text-white flex-shrink-0"
-                 style="background: linear-gradient(135deg,#2563eb,#7B74F0)">
+                 style="background: linear-gradient(135deg,#7B74F0,#7B74F0)">
                 {{ initials }}
             </div>
             <div>
@@ -35,9 +35,9 @@
         </div>
 
         <!-- Titre -->
-        <div class="mb-6">
-            <div class="w-14 h-14 rounded-2xl flex items-center justify-center mb-4" :style="iconBoxStyle">
-                <svg class="w-7 h-7" style="color:#2563eb" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div class="mb-8 text-center">
+            <div class="w-14 h-14 rounded-2xl flex items-center justify-center mb-5 mx-auto" :style="iconBoxStyle">
+                <svg class="w-7 h-7" style="color:#7B74F0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                           d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
                 </svg>
@@ -62,7 +62,7 @@
                     Nouveau mot de passe
                 </label>
                 <div class="relative">
-                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                         <svg class="w-4 h-4" :style="{ color: isDark ? '#6b7280' : '#9ca3af' }"
                              fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -73,7 +73,7 @@
                            :type="showPwd ? 'text' : 'password'"
                            placeholder="••••••••••"
                            required
-                           class="w-full pl-10 pr-12 py-3 rounded-xl text-sm outline-none transition-all focus:ring-2 focus:ring-violet-500"
+                           class="w-full pl-10 pr-12 py-3 rounded-full text-sm outline-none transition-all focus:ring-2 focus:ring-violet-500"
                            :class="form.errors.password ? 'ring-2 ring-red-500' : ''"
                            :style="inputStyle"/>
                     <button type="button" @click="showPwd = !showPwd"
@@ -106,7 +106,7 @@
                     Confirmer le mot de passe
                 </label>
                 <div class="relative">
-                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                         <svg class="w-4 h-4" :style="{ color: isDark ? '#6b7280' : '#9ca3af' }"
                              fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -117,7 +117,7 @@
                            :type="showConf ? 'text' : 'password'"
                            placeholder="••••••••••"
                            required
-                           class="w-full pl-10 pr-12 py-3 rounded-xl text-sm outline-none transition-all focus:ring-2 focus:ring-violet-500"
+                           class="w-full pl-10 pr-12 py-3 rounded-full text-sm outline-none transition-all focus:ring-2 focus:ring-violet-500"
                            :class="confirmRing"
                            :style="inputStyle"/>
                     <button type="button" @click="showConf = !showConf"
@@ -153,9 +153,9 @@
             <!-- Submit -->
             <button type="submit"
                     :disabled="form.processing || !canSubmit"
-                    class="w-full py-3.5 px-4 rounded-xl font-semibold text-sm text-white transition-all flex items-center justify-center gap-2
+                    class="w-full py-3.5 px-4 rounded-full font-semibold text-sm text-white transition-all flex items-center justify-center gap-2
                            hover:opacity-90 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
-                    style="background:#7B74F0;box-shadow:0 4px 20px rgba(123,116,240,0.45)">
+                    style="background: linear-gradient(135deg,#8f89f6 0%,#7B74F0 45%,#5b4fd4 100%); box-shadow: 0 8px 24px rgba(123,116,240,0.40);">
                 <svg v-if="form.processing" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>

@@ -39,6 +39,46 @@ class AuthTest extends TestCase
         }
     }
 
+    public function test_login_succeeds_when_selected_role_matches(): void
+    {
+        $map = ['super_admin' => [0, '/superadmin/dashboard'], 'admin' => [1, '/admin/dashboard'],
+                'teacher' => [2, '/teacher/dashboard'], 'student' => [3, '/student/dashboard'],
+                'parent' => [4, '/parent/dashboard']];
+
+        foreach ($map as $role => [$type, $target]) {
+            $user = User::factory()->create(['user_type' => $type]);
+            $this->post('/login', ['email' => $user->email, 'password' => 'password', 'role' => $role])
+                 ->assertRedirect($target);
+            auth()->logout();
+        }
+    }
+
+    public function test_login_is_refused_when_selected_role_does_not_match(): void
+    {
+        $teacher = User::factory()->teacher()->create();
+
+        $this->post('/login', ['email' => $teacher->email, 'password' => 'password', 'role' => 'admin'])
+             ->assertSessionHas('error');
+
+        $this->assertGuest();
+    }
+
+    public function test_login_rejects_unknown_role(): void
+    {
+        $user = User::factory()->create();
+
+        $this->post('/login', ['email' => $user->email, 'password' => 'password', 'role' => 'hacker'])
+             ->assertSessionHasErrors('role');
+    }
+
+    public function test_custom_roles_log_in_through_administration_tab(): void
+    {
+        $user = User::factory()->create(['user_type' => 6]);
+
+        $this->post('/login', ['email' => $user->email, 'password' => 'password', 'role' => 'admin'])
+             ->assertRedirect('/admin/dashboard');
+    }
+
     public function test_login_updates_last_login(): void
     {
         $user = User::factory()->create();
