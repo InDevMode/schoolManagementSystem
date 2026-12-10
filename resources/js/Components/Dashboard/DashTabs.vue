@@ -2,27 +2,27 @@
     <div class="space-y-5">
         <!-- Tab bar — centré, bien aligné, dégradé sur actif -->
         <div class="flex justify-center">
-            <div class="inline-flex items-center gap-1 p-1.5 rounded-full
-                        bg-white/80 dark:bg-gray-800/80 backdrop-blur
+            <div class="inline-flex items-center gap-2 p-2 rounded-full
+                        bg-white dark:bg-gray-800
                         border border-gray-100 dark:border-gray-700
-                        shadow-sm overflow-x-auto scrollbar-none max-w-full">
+                        shadow-lg shadow-gray-900/[0.06] overflow-x-auto scrollbar-none max-w-full">
                 <button
                     v-for="tab in tabs"
                     :key="tab.key"
                     @click="active = tab.key"
                     :class="[
-                        'relative flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium',
-                        'transition-all duration-300 ease-in-out whitespace-nowrap select-none',
+                        'relative flex items-center gap-2.5 px-6 py-3 rounded-full text-sm font-semibold',
+                        'transition-[box-shadow,transform,opacity,background-color,border-color] duration-300 ease-in-out whitespace-nowrap select-none',
                         active === tab.key
-                            ? 'text-white shadow-md shadow-primary-500/30'
-                            : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200',
+                            ? 'text-white shadow-lg shadow-primary-500/40'
+                            : 'text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-100 hover:bg-gray-50 dark:hover:bg-gray-700/50',
                     ]"
                     :style="active === tab.key
-                        ? 'background: linear-gradient(135deg, #7B74F0, #9189f5)'
+                        ? 'background: linear-gradient(135deg, #8B4AE3, #A874EC)'
                         : ''"
                 >
                     <!-- Icône -->
-                    <NavIcon v-if="tab.icon" :name="tab.icon" class="w-3.5 h-3.5 flex-shrink-0" />
+                    <NavIcon v-if="tab.icon" :name="tab.icon" class="w-4 h-4 flex-shrink-0" />
                     <span>{{ tab.label }}</span>
                     <!-- Badge -->
                     <span v-if="tab.badge !== undefined && tab.badge > 0"

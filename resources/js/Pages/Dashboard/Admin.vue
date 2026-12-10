@@ -107,7 +107,7 @@
                                 <div v-for="ev in (upcomingEvents ?? []).slice(0,5)" :key="ev.id"
                                     class="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors">
                                     <div class="flex-shrink-0 w-10 h-10 rounded-xl flex flex-col items-center justify-center text-white font-bold text-xs shadow-sm"
-                                        :style="{ background: typeColors[ev.event_type ?? ev.extendedProps?.type] ?? '#7B74F0' }">
+                                        :style="{ background: typeColors[ev.event_type ?? ev.extendedProps?.type] ?? '#8B4AE3' }">
                                         <span class="text-base leading-none">{{ fmtDay(ev.event_date ?? ev.start) }}</span>
                                         <span class="text-[9px] uppercase">{{ fmtMonth(ev.event_date ?? ev.start) }}</span>
                                     </div>
@@ -129,7 +129,7 @@
                                 <div v-for="leave in (currentLeaves ?? []).slice(0,5)" :key="leave.id"
                                     class="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors">
                                     <div class="w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center text-white text-xs font-bold shadow-sm"
-                                        :style="{ background: leave.color ?? '#7B74F0' }">
+                                        :style="{ background: leave.color ?? '#8B4AE3' }">
                                         {{ ((leave.last_name ?? leave.name ?? '?')[0]).toUpperCase() }}
                                     </div>
                                     <div class="flex-1 min-w-0">
@@ -500,7 +500,7 @@
                                 <div v-for="ev in (upcomingEvents ?? []).slice(0, 6)" :key="ev.id"
                                     class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700/30">
                                     <div class="flex-shrink-0 w-10 h-10 rounded-xl flex flex-col items-center justify-center text-white font-bold text-xs"
-                                        :style="{ background: typeColors[ev.event_type ?? ev.extendedProps?.type] ?? '#7B74F0' }">
+                                        :style="{ background: typeColors[ev.event_type ?? ev.extendedProps?.type] ?? '#8B4AE3' }">
                                         <span class="text-base leading-none">{{ fmtDay(ev.event_date ?? ev.start) }}</span>
                                         <span class="text-[9px] leading-none mt-0.5 uppercase">{{ fmtMonth(ev.event_date ?? ev.start) }}</span>
                                     </div>
@@ -722,7 +722,7 @@ const calendarEventsFormatted = computed<CalEvent[]>(() => {
     if (props.calendarEvents?.length) {
         return (props.calendarEvents as any[]).map(ev => ({
             id: ev.id, title: ev.title, start: ev.start ?? ev.event_date,
-            color: ev.color ?? typeColors[ev.extendedProps?.type ?? ev.event_type] ?? '#7B74F0',
+            color: ev.color ?? typeColors[ev.extendedProps?.type ?? ev.event_type] ?? '#8B4AE3',
             start_time: ev.start_time ?? '', end_time: ev.end_time ?? '',
             extendedProps: { type_label: typeLabels[ev.extendedProps?.type ?? ev.event_type] ?? 'Événement', description: ev.description ?? '', location: ev.location ?? '', start_time: ev.start_time ?? '', end_time: ev.end_time ?? '' },
         }));

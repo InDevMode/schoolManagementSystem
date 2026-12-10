@@ -269,7 +269,7 @@
                          :class="isDark ? 'dark' : ''">
                         <div class="relative z-10 flex flex-col items-center">
                             <div class="w-24 h-24 rounded-3xl flex items-center justify-center mb-4 shadow-lg"
-                                 style="background: linear-gradient(135deg, #9189f5, #6d28d9)">
+                                 style="background: linear-gradient(135deg, #A874EC, #6d28d9)">
                                 <svg class="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
                                 </svg>
@@ -371,7 +371,7 @@
                                         <!-- Bulle envoyée -->
                                         <div :class="['rounded-2xl rounded-br-sm overflow-hidden max-w-full shadow-md',
                                             chat.is_delete ? 'bg-gray-300 dark:bg-gray-600' : '']"
-                                             :style="!chat.is_delete ? 'background: linear-gradient(135deg, #7B74F0, #6d28d9)' : ''">
+                                             :style="!chat.is_delete ? 'background: linear-gradient(135deg, #8B4AE3, #6d28d9)' : ''">
                                             <template v-if="!chat.is_delete && chat.file && isImage(chat.file)">
                                                 <div class="relative group/img">
                                                     <img :src="chat.file_url" @click="openLightbox(chat.file_url, chat.file)"
@@ -559,7 +559,7 @@
                                 <button type="button"
                                     :class="['p-2.5 rounded-xl transition-all flex-shrink-0',
                                         canSend ? 'text-white shadow-md shadow-primary-200 dark:shadow-primary-900/40 hover:scale-105 active:scale-95' : 'text-gray-300 dark:text-gray-600 cursor-not-allowed']"
-                                    :style="canSend ? 'background: linear-gradient(135deg, #7B74F0, #6d28d9)' : ''"
+                                    :style="canSend ? 'background: linear-gradient(135deg, #8B4AE3, #6d28d9)' : ''"
                                     :disabled="!canSend || sending"
                                     @click="submitMessage">
                                     <svg v-if="!sending" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

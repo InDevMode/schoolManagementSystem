@@ -21,7 +21,7 @@
         <div class="mb-6 flex items-center gap-3 px-4 py-3 rounded-xl"
              :style="{ background: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.03)', border: isDark ? '1px solid rgba(255,255,255,0.07)' : '1px solid rgba(0,0,0,0.07)' }">
             <div class="w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold text-white flex-shrink-0"
-                 style="background: linear-gradient(135deg,#7B74F0,#7B74F0)">
+                 style="background: linear-gradient(135deg,#8B4AE3,#8B4AE3)">
                 {{ initials }}
             </div>
             <div>
@@ -37,7 +37,7 @@
         <!-- Titre -->
         <div class="mb-8 text-center">
             <div class="w-14 h-14 rounded-2xl flex items-center justify-center mb-5 mx-auto" :style="iconBoxStyle">
-                <svg class="w-7 h-7" style="color:#7B74F0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-7 h-7" style="color:#8B4AE3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                           d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
                 </svg>
@@ -155,7 +155,7 @@
                     :disabled="form.processing || !canSubmit"
                     class="w-full py-3.5 px-4 rounded-full font-semibold text-sm text-white transition-all flex items-center justify-center gap-2
                            hover:opacity-90 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
-                    style="background: linear-gradient(135deg,#8f89f6 0%,#7B74F0 45%,#5b4fd4 100%); box-shadow: 0 8px 24px rgba(123,116,240,0.40);">
+                    style="background: linear-gradient(135deg,#8f89f6 0%,#8B4AE3 45%,#5b4fd4 100%); box-shadow: 0 8px 24px rgba(139,74,227,0.40);">
                 <svg v-if="form.processing" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
@@ -237,14 +237,14 @@ const canSubmit = computed(() =>
 );
 
 const inputStyle = computed(() => ({
-    background: isDark.value ? 'rgba(123,116,240,0.35)' : '#f5f3ff',
+    background: isDark.value ? 'rgba(139,74,227,0.35)' : '#f5f3ff',
     color:      isDark.value ? '#f5f3ff'                : '#3b2fa0',
-    border:     isDark.value ? '1px solid rgba(123,116,240,0.25)' : '1px solid #ddd6fe',
+    border:     isDark.value ? '1px solid rgba(139,74,227,0.25)' : '1px solid #ddd6fe',
 }));
 
 const iconBoxStyle = computed(() => ({
-    background: isDark.value ? 'rgba(123,116,240,0.25)' : 'rgba(123,116,240,0.25)',
-    border:     isDark.value ? '1px solid rgba(123,116,240,0.25)' : '1px solid rgba(123,116,240,0.25)',
+    background: isDark.value ? 'rgba(139,74,227,0.25)' : 'rgba(139,74,227,0.25)',
+    border:     isDark.value ? '1px solid rgba(139,74,227,0.25)' : '1px solid rgba(139,74,227,0.25)',
 }));
 
 const alertStyle = computed(() => ({

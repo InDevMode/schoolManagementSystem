@@ -1,5 +1,5 @@
 <template>
-    <div :class="['min-h-screen flex bg-gray-50 dark:bg-gray-900 transition-colors duration-300 app-bg-pattern', isDark ? 'dark' : '']">
+    <div :class="['min-h-screen flex bg-[#F3F1FA] dark:bg-gray-900 transition-colors duration-300 app-bg-pattern', isDark ? 'dark' : '']">
 
         <!-- ── Page Loader ── -->
         <Transition
@@ -16,8 +16,8 @@
                     <svg class="w-16 h-16 animate-spin" viewBox="0 0 64 64" fill="none">
                         <defs>
                             <linearGradient id="loader-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                                <stop offset="0%" style="stop-color:#7B74F0;stop-opacity:1" />
-                                <stop offset="50%" style="stop-color:#9189f5;stop-opacity:0.8" />
+                                <stop offset="0%" style="stop-color:#8B4AE3;stop-opacity:1" />
+                                <stop offset="50%" style="stop-color:#A874EC;stop-opacity:0.8" />
                                 <stop offset="100%" style="stop-color:#c4b5fd;stop-opacity:0.1" />
                             </linearGradient>
                         </defs>
@@ -27,7 +27,7 @@
                     <!-- Logo centre -->
                     <div class="absolute inset-0 flex items-center justify-center">
                         <div class="w-8 h-8 rounded-xl flex items-center justify-center"
-                             style="background: linear-gradient(135deg, #7B74F0, #9189f5);">
+                             style="background: linear-gradient(135deg, #8B4AE3, #A874EC);">
                             <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"/>
                             </svg>

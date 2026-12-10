@@ -329,7 +329,7 @@ const roleBadgeClass = (role: string) => ({
 }[role] ?? 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400');
 
 const roleBannerStyle = (role: string): Record<string, string> => ({
-    teacher:    { background: 'linear-gradient(135deg, #7B74F0, #9189f5)' },
+    teacher:    { background: 'linear-gradient(135deg, #8B4AE3, #A874EC)' },
     director:   { background: 'linear-gradient(135deg, #7c3aed, #a855f7)' },
     accountant: { background: 'linear-gradient(135deg, #059669, #10b981)' },
     supervisor: { background: 'linear-gradient(135deg, #d97706, #f59e0b)' },

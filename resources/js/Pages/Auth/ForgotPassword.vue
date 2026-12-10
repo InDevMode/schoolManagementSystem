@@ -4,7 +4,7 @@
         <div class="mb-8 text-center">
             <div class="w-14 h-14 rounded-2xl flex items-center justify-center mb-5 mx-auto transition-colors duration-300"
                  :style="iconBoxStyle">
-                <svg class="w-7 h-7" style="color: #7B74F0;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-7 h-7" style="color: #8B4AE3;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                           d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
                 </svg>
@@ -27,13 +27,13 @@
         <form @submit.prevent="submit" class="space-y-4">
             <div>
                 <label class="block text-xs font-semibold mb-1.5 uppercase tracking-wider transition-colors duration-300"
-                       :style="{ color: isDark ? '#9d96f5' : '#7B74F0' }">
+                       :style="{ color: isDark ? '#9d96f5' : '#8B4AE3' }">
                     Adresse email
                 </label>
                 <div class="relative">
                     <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                         <svg class="w-4 h-4 transition-colors duration-300"
-                             :style="{ color: isDark ? '#9d96f5' : '#7B74F0' }"
+                             :style="{ color: isDark ? '#9d96f5' : '#8B4AE3' }"
                              fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                   d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
@@ -56,7 +56,7 @@
                 type="submit"
                 :disabled="form.processing"
                 class="w-full py-3.5 px-4 rounded-full font-semibold text-sm text-white transition-all duration-200 flex items-center justify-center gap-2 hover:opacity-90 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
-                style="background: linear-gradient(135deg,#8f89f6 0%,#7B74F0 45%,#5b4fd4 100%); box-shadow: 0 8px 24px rgba(123,116,240,0.40);"
+                style="background: linear-gradient(135deg,#8f89f6 0%,#8B4AE3 45%,#5b4fd4 100%); box-shadow: 0 8px 24px rgba(139,74,227,0.40);"
             >
                 <svg v-if="form.processing" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
@@ -73,7 +73,7 @@
         <div class="mt-6 text-center">
             <a href="/login"
                class="inline-flex items-center gap-2 text-sm font-medium transition-colors hover:opacity-80"
-               style="color: #7B74F0;">
+               style="color: #8B4AE3;">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                 </svg>
@@ -100,13 +100,13 @@ const form = useForm({ email: '' });
 const submit = () => form.post('/forgot_password');
 
 const inputStyle = computed(() => ({
-    background: isDark.value ? 'rgba(123,116,240,0.12)' : '#f5f3ff',
+    background: isDark.value ? 'rgba(139,74,227,0.12)' : '#f5f3ff',
     color:      isDark.value ? '#ede9fe'                 : '#1e1b4b',
-    border:     isDark.value ? '1px solid rgba(123,116,240,0.25)' : '1px solid #ddd6fe',
+    border:     isDark.value ? '1px solid rgba(139,74,227,0.25)' : '1px solid #ddd6fe',
 }));
 
 const iconBoxStyle = computed(() => ({
-    background: isDark.value ? 'rgba(123,116,240,0.15)' : 'rgba(123,116,240,0.08)',
-    border:     isDark.value ? '1px solid rgba(123,116,240,0.3)' : '1px solid rgba(123,116,240,0.20)',
+    background: isDark.value ? 'rgba(139,74,227,0.15)' : 'rgba(139,74,227,0.08)',
+    border:     isDark.value ? '1px solid rgba(139,74,227,0.3)' : '1px solid rgba(139,74,227,0.20)',
 }));
 </script>

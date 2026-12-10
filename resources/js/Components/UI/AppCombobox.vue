@@ -5,6 +5,7 @@
         </label>
         <div class="relative">
             <input
+                ref="inputRef"
                 :id="inputId" type="text" autocomplete="off" role="combobox" :aria-expanded="open"
                 :value="modelValue" :placeholder="placeholder" :disabled="disabled" :required="required"
                 :class="[
@@ -13,23 +14,25 @@
                     'disabled:opacity-50 disabled:cursor-not-allowed',
                     error ? 'border-danger-500' : 'border-gray-300 dark:border-gray-600',
                 ]"
-                @input="onInput" @focus="open = true" @keydown="onKey"
+                @input="onInput" @focus="openList" @keydown="onKey"
             />
             <svg class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
             </svg>
 
-            <ul v-if="open && suggestions.length"
-                class="absolute z-30 mt-1.5 w-full max-h-56 overflow-y-auto rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-xl p-1.5">
-                <li v-for="(s, i) in suggestions" :key="s">
-                    <button type="button"
-                            :class="['w-full text-left px-3 py-2 rounded-xl text-sm transition-colors',
-                                     i === active ? 'bg-primary-50 dark:bg-primary-900/25 text-primary-700 dark:text-primary-300' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700/60']"
-                            @mousedown.prevent="pick(s)" @mouseenter="active = i">
-                        {{ s }}
-                    </button>
-                </li>
-            </ul>
+            <Teleport to="body">
+                <ul v-if="open && suggestions.length" ref="listRef" :style="listStyle"
+                    class="fixed z-[20000] max-h-56 overflow-y-auto rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-xl shadow-gray-900/10 p-1.5">
+                    <li v-for="(s, i) in suggestions" :key="s">
+                        <button type="button"
+                                :class="['w-full text-left px-3 py-2 rounded-xl text-sm transition-colors',
+                                         i === active ? 'bg-primary-50 dark:bg-primary-900/25 text-primary-700 dark:text-primary-300' : 'text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700/60']"
+                                @mousedown.prevent="pick(s)" @mouseenter="active = i">
+                            {{ s }}
+                        </button>
+                    </li>
+                </ul>
+            </Teleport>
         </div>
         <p v-if="error" class="mt-1.5 text-xs text-danger-600 dark:text-danger-400">{{ error }}</p>
         <p v-else-if="hint" class="mt-1.5 text-xs text-gray-500 dark:text-gray-400">{{ hint }}</p>
@@ -37,7 +40,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 /** Remplace <input list> + <datalist> : saisie libre avec suggestions. */
 const props = withDefaults(defineProps<{
@@ -57,7 +60,30 @@ const suggestions = computed(() => {
     return props.options.filter(o => o.toLowerCase().includes(q) && o.toLowerCase() !== q).slice(0, 50);
 });
 
-function onInput(e: Event) { emit('update:modelValue', (e.target as HTMLInputElement).value); open.value = true; active.value = 0; }
+const inputRef = ref<HTMLInputElement>();
+const listRef  = ref<HTMLElement>();
+const listStyle = ref<Record<string, string>>({});
+
+/** Liste en position fixe : jamais coupée par une modale ou un conteneur à défilement. */
+function place() {
+    const el = inputRef.value;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const below = window.innerHeight - r.bottom;
+    const h = Math.min(224, suggestions.value.length * 40 + 12);
+    const up = below < h + 12 && r.top > below;
+    listStyle.value = {
+        left: `${r.left}px`, width: `${r.width}px`,
+        ...(up ? { bottom: `${window.innerHeight - r.top + 6}px` } : { top: `${r.bottom + 6}px` }),
+    };
+}
+async function openList() { place(); open.value = true; await nextTick(); place(); }
+watch(open, (v) => {
+    const fn = v ? 'addEventListener' : 'removeEventListener';
+    window[fn]('resize', place); window[fn]('scroll', place, true);
+});
+
+function onInput(e: Event) { emit('update:modelValue', (e.target as HTMLInputElement).value); openList(); active.value = 0; }
 function pick(s: string) { emit('update:modelValue', s); open.value = false; }
 function onKey(e: KeyboardEvent) {
     const n = suggestions.value.length;
@@ -66,7 +92,14 @@ function onKey(e: KeyboardEvent) {
     else if (e.key === 'Enter' && open.value && n) { e.preventDefault(); pick(suggestions.value[active.value]); }
     else if (e.key === 'Escape') open.value = false;
 }
-const outside = (e: MouseEvent) => { if (!root.value?.contains(e.target as Node)) open.value = false; };
+const outside = (e: MouseEvent) => {
+    const t = e.target as Node;
+    if (root.value?.contains(t) || listRef.value?.contains(t)) return;
+    open.value = false;
+};
 onMounted(() => document.addEventListener('mousedown', outside));
-onBeforeUnmount(() => document.removeEventListener('mousedown', outside));
+onBeforeUnmount(() => {
+    document.removeEventListener('mousedown', outside);
+    window.removeEventListener('resize', place); window.removeEventListener('scroll', place, true);
+});
 </script>

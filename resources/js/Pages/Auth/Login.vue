@@ -16,7 +16,7 @@
         <!-- Onglets de rôle -->
         <div role="tablist" aria-label="Rôle de connexion"
              class="flex gap-1 p-1 mb-6 rounded-full overflow-x-auto transition-colors duration-300"
-             :style="{ background: isDark ? 'rgba(123,116,240,0.12)' : '#f1f0fd' }">
+             :style="{ background: isDark ? 'rgba(139,74,227,0.12)' : '#f1f0fd' }">
             <button v-for="r in roles" :key="r.value" type="button" role="tab"
                     :aria-selected="form.role === r.value" :data-role="r.value"
                     @click="form.role = r.value"
@@ -36,7 +36,7 @@
             <div>
                 <div class="relative">
                     <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                        <svg class="w-4 h-4" :style="{ color: isDark ? '#7B74F0' : '#9d96f5' }"
+                        <svg class="w-4 h-4" :style="{ color: isDark ? '#8B4AE3' : '#9d96f5' }"
                              fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                   d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
@@ -60,7 +60,7 @@
             <div>
                 <div class="relative">
                     <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                        <svg class="w-4 h-4" :style="{ color: isDark ? '#7B74F0' : '#9d96f5' }"
+                        <svg class="w-4 h-4" :style="{ color: isDark ? '#8B4AE3' : '#9d96f5' }"
                              fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                   d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
@@ -79,7 +79,7 @@
                     <button type="button"
                             @click="showPassword = !showPassword"
                             class="absolute inset-y-0 right-0 pr-3.5 flex items-center transition-colors"
-                            :style="{ color: isDark ? '#9d96f5' : '#7B74F0' }">
+                            :style="{ color: isDark ? '#9d96f5' : '#8B4AE3' }">
                         <svg v-if="showPassword" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                   d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
@@ -92,7 +92,7 @@
                     </button>
                 </div>
                 <p v-if="form.errors.password" class="mt-1 text-xs text-red-500">{{ form.errors.password }}</p>
-                <a href="/forgot_password" class="block text-center mt-3 text-xs font-semibold hover:opacity-80" style="color:#7B74F0;">
+                <a href="/forgot_password" class="block text-center mt-3 text-xs font-semibold hover:opacity-80" style="color:#8B4AE3;">
                     Mot de passe oublié ?
                 </a>
             </div>
@@ -102,7 +102,7 @@
                 type="submit"
                 :disabled="form.processing"
                 class="w-full py-3.5 px-4 rounded-full font-bold text-sm text-white transition-all duration-200 mt-2 flex items-center justify-center gap-2 hover:opacity-90 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
-                style="background: linear-gradient(135deg,#8f89f6 0%,#7B74F0 45%,#5b4fd4 100%); box-shadow: 0 8px 24px rgba(123,116,240,0.40);"
+                style="background: linear-gradient(135deg,#8f89f6 0%,#8B4AE3 45%,#5b4fd4 100%); box-shadow: 0 8px 24px rgba(139,74,227,0.40);"
             >
                 <svg v-if="form.processing" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
@@ -122,7 +122,7 @@
             <div class="flex-1 h-px transition-colors duration-300"
                  :style="{ background: isDark ? '#4c1d95' : '#e0ddfc' }"/>
             <span class="text-xs font-medium px-2 transition-colors duration-300"
-                  :style="{ color: isDark ? '#9d96f5' : '#7B74F0' }">
+                  :style="{ color: isDark ? '#9d96f5' : '#8B4AE3' }">
                 ou continuer avec
             </span>
             <div class="flex-1 h-px transition-colors duration-300"
@@ -184,8 +184,8 @@ const form = useForm({ email: '', password: '', role: 'admin' });
 const currentRole = computed(() => roles.find(r => r.value === form.role) ?? roles[1]);
 
 const tabStyle = (active: boolean) => active
-    ? { background: isDark.value ? '#7B74F0' : '#ffffff', color: isDark.value ? '#ffffff' : '#1e1b4b',
-        boxShadow: '0 2px 8px rgba(123,116,240,0.25)' }
+    ? { background: isDark.value ? '#8B4AE3' : '#ffffff', color: isDark.value ? '#ffffff' : '#1e1b4b',
+        boxShadow: '0 2px 8px rgba(139,74,227,0.25)' }
     : { background: 'transparent', color: isDark.value ? '#a9a6d8' : '#6b6894' };
 const submit = () => {
     form.post('/login', { onFinish: () => form.reset('password') });
@@ -193,15 +193,15 @@ const submit = () => {
 
 // Input adaptatif — violet cohérent avec le reste de l'app
 const inputStyle = computed(() => ({
-    background: isDark.value ? 'rgba(123,116,240,0.10)' : '#f5f3ff',
+    background: isDark.value ? 'rgba(139,74,227,0.10)' : '#f5f3ff',
     color:      isDark.value ? '#ede9fe'                : '#1e1b4b',
-    border:     isDark.value ? '1px solid rgba(123,116,240,0.22)' : '1px solid #ddd6fe',
+    border:     isDark.value ? '1px solid rgba(139,74,227,0.22)' : '1px solid #ddd6fe',
 }));
 
 // Icônes sociales rondes — cercle subtil violet
 const socialIconStyle = computed(() => ({
-    background: isDark.value ? 'rgba(123,116,240,0.10)' : '#faf8ff',
-    border:     isDark.value ? '1px solid rgba(123,116,240,0.18)' : '1px solid #e9d5ff',
-    boxShadow:  isDark.value ? 'none' : '0 1px 4px rgba(123,116,240,0.07)',
+    background: isDark.value ? 'rgba(139,74,227,0.10)' : '#faf8ff',
+    border:     isDark.value ? '1px solid rgba(139,74,227,0.18)' : '1px solid #e9d5ff',
+    boxShadow:  isDark.value ? 'none' : '0 1px 4px rgba(139,74,227,0.07)',
 }));
 </script>

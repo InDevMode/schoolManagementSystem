@@ -3,7 +3,7 @@ import type { NavItem } from '@/types';
 // ─── Admin nav ────────────────────────────────────────────────────────────────
 export const adminNav: NavItem[] = [
     {
-        id: 'dashboard', label: 'Dashboard', icon: 'home',
+        id: 'dashboard', label: 'Tableau de bord', icon: 'home',
         href: '/admin/dashboard', permission: 'view.dashboard.admin',
     },
     {
@@ -85,7 +85,7 @@ export const adminNav: NavItem[] = [
 // ─── Super Admin nav ──────────────────────────────────────────────────────────
 export const superAdminNav: NavItem[] = [
     {
-        id: 'dashboard', label: 'Dashboard', icon: 'home',
+        id: 'dashboard', label: 'Tableau de bord', icon: 'home',
         href: '/superadmin/dashboard',
     },
     {
@@ -175,7 +175,7 @@ export const superAdminNav: NavItem[] = [
 
 // ─── Student nav ──────────────────────────────────────────────────────────────
 export const studentNav: NavItem[] = [
-    { id: 'dashboard',   label: 'Dashboard',       icon: 'home',                    href: '/student/dashboard' },
+    { id: 'dashboard',   label: 'Tableau de bord',       icon: 'home',                    href: '/student/dashboard' },
     { id: 'subjects',    label: 'Mes Matières',    icon: 'book-open',     href: '/student/my_subject' },
     { id: 'timetable',   label: 'Emploi du temps', icon: 'calendar',      href: '/student/my_timetable' },
     { id: 'grades',      label: 'Mes Notes',       icon: 'pencil-square', href: '/student/my_grades' },
@@ -189,14 +189,14 @@ export const studentNav: NavItem[] = [
 
 // ─── Parent nav ───────────────────────────────────────────────────────────────
 export const parentNav: NavItem[] = [
-    { id: 'dashboard',   label: 'Dashboard',     icon: 'home',       href: '/parent/dashboard' },
+    { id: 'dashboard',   label: 'Tableau de bord',     icon: 'home',       href: '/parent/dashboard' },
     { id: 'my-students', label: 'Mes Enfants',   icon: 'user-group', href: '/parent/my_student' },
     { id: 'noticeboard', label: 'Notifications', icon: 'bell',       href: '/parent/my_noticeboard' },
 ];
 
 // ─── Teacher nav (mis à jour) ─────────────────────────────────────────────────
 export const teacherNav: NavItem[] = [
-    { id: 'dashboard',      label: 'Dashboard',          icon: 'home',                    href: '/teacher/dashboard' },
+    { id: 'dashboard',      label: 'Tableau de bord',          icon: 'home',                    href: '/teacher/dashboard' },
     { id: 'my-students',    label: 'Mes Apprenants',     icon: 'user-group',              href: '/teacher/my_student' },
     { id: 'class-subject',  label: 'Matières & Classes', icon: 'book-open',               href: '/teacher/class_subject' },
     { id: 'evaluations',    label: 'Évaluations',        icon: 'pencil-square',           href: '/teacher/evaluations' },

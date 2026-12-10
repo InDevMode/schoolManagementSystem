@@ -37,9 +37,9 @@
                 <div class="relative z-10 mt-auto flex justify-center items-end flex-1 min-h-0 pb-0">
                     <!-- halo -->
                     <div class="absolute bottom-0 w-[420px] h-[420px] rounded-full blur-3xl opacity-60 pointer-events-none"
-                         style="background: radial-gradient(circle, rgba(123,116,240,0.55), transparent 70%);" />
+                         style="background: radial-gradient(circle, rgba(139,74,227,0.55), transparent 70%);" />
                     <div class="absolute bottom-10 w-[300px] h-[300px] rounded-full pointer-events-none"
-                         style="background: linear-gradient(180deg, rgba(123,116,240,0.35), rgba(91,79,212,0.10)); border:1px solid rgba(255,255,255,0.10);" />
+                         style="background: linear-gradient(180deg, rgba(139,74,227,0.35), rgba(91,79,212,0.10)); border:1px solid rgba(255,255,255,0.10);" />
                     <img :src="illustration" alt="" draggable="false"
                          class="relative max-h-[430px] w-auto max-w-[78%] object-contain select-none drop-shadow-[0_25px_40px_rgba(0,0,0,0.45)]" />
 
@@ -59,13 +59,13 @@
 
             <!-- ═════════ PANNEAU DROIT (formulaire) ═════════ -->
             <main class="relative flex flex-col w-full lg:w-[54%] lg:flex-none lg:rounded-l-[2.5rem] transition-colors duration-300"
-                  :style="{ background: isDark ? '#1c1a3d' : '#ffffff', boxShadow: isDark ? '-1px 0 0 rgba(123,116,240,0.25)' : 'none' }">
+                  :style="{ background: isDark ? '#2A1450' : '#ffffff', boxShadow: isDark ? '-1px 0 0 rgba(139,74,227,0.25)' : 'none' }">
 
                 <!-- En-tête : logo + bascule thème -->
                 <header class="flex items-center justify-between px-8 sm:px-12 pt-8">
                     <div class="flex items-center gap-2.5">
                         <img v-if="logoUrl" :src="logoUrl" alt="Logo" class="w-9 h-9 object-contain" />
-                        <span v-else class="w-8 h-8 rounded-full" style="border:5px solid #7B74F0;border-right-color:#c9c5fb;" />
+                        <span v-else class="w-8 h-8 rounded-full" style="border:5px solid #8B4AE3;border-right-color:#c9c5fb;" />
                         <span class="text-lg font-semibold tracking-tight" :style="{ color: isDark ? '#f3f2ff' : '#1e1b4b' }">
                             {{ appName }}
                         </span>
@@ -122,15 +122,15 @@ const bgLabel   = computed(() => authBg.value?.label   ?? null);
 const bgOverlay = computed(() => authBg.value?.overlay ?? 'rgba(0,0,0,0.45)');
 const hasCustomBg = computed(() => ['image', 'video'].includes(bgType.value) && !!bgValue.value);
 
-// Panneau sombre teinté de la couleur principale (#7B74F0)
-const leftBg = '#12102a';
+// Panneau sombre teinté de la couleur principale (#8B4AE3)
+const leftBg = '#190B2E';
 const defaultOverlay =
-    'radial-gradient(circle at 30% 20%, rgba(123,116,240,0.28), transparent 55%), ' +
+    'radial-gradient(circle at 30% 20%, rgba(139,74,227,0.28), transparent 55%), ' +
     'radial-gradient(circle at 80% 90%, rgba(91,79,212,0.30), transparent 50%)';
 
 
 const toggleBtnStyle = computed(() => ({
-    background: isDark.value ? 'rgba(123,116,240,0.15)' : 'rgba(123,116,240,0.08)',
-    border:     isDark.value ? '1px solid rgba(123,116,240,0.30)' : '1px solid rgba(123,116,240,0.18)',
+    background: isDark.value ? 'rgba(139,74,227,0.15)' : 'rgba(139,74,227,0.08)',
+    border:     isDark.value ? '1px solid rgba(139,74,227,0.30)' : '1px solid rgba(139,74,227,0.18)',
 }));
 </script>

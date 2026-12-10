@@ -21,19 +21,19 @@ export default {
                 sans: ['Inter', ...defaultTheme.fontFamily.sans],
             },
             colors: {
-                // Couleur primaire : Violet periwinkle (bouton "Goals" — #7B74F0)
+                // Couleur primaire : Violet #8B4AE3 (palette ByZagid)
                 primary: {
-                    50:  '#f0efff',
-                    100: '#e3e1fe',
-                    200: '#cbc8fc',
-                    300: '#aca4fa',
-                    400: '#9189f5',
-                    500: '#8880f2',
-                    600: '#7B74F0', // principale — periwinkle doux
-                    700: '#6660d4',
-                    800: '#534fb2',
-                    900: '#403d8c',
-                    950: '#252360',
+                    50:  '#f6f1ff',
+                    100: '#f0e8ff',
+                    200: '#e1d2fc',
+                    300: '#c2a4f4',
+                    400: '#a874ec',
+                    500: '#9a5ce8',
+                    600: '#8B4AE3', // principale
+                    700: '#7637c9',
+                    800: '#4a1d78',
+                    900: '#31134f',
+                    950: '#190b2e',
                 },
                 // Couleur secondaire : Indigo doux
                 secondary: {

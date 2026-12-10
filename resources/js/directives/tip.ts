@@ -38,8 +38,8 @@ function ensureTipEl() {
         font-weight: 600;
         color: #fff;
         white-space: nowrap;
-        background: linear-gradient(135deg, #7B74F0 0%, #9189f5 100%);
-        box-shadow: 0 4px 14px rgba(123,116,240,0.38), 0 2px 6px rgba(0,0,0,0.10);
+        background: linear-gradient(135deg, #8B4AE3 0%, #A874EC 100%);
+        box-shadow: 0 4px 14px rgba(139,74,227,0.38), 0 2px 6px rgba(0,0,0,0.10);
     `;
 
     arrowEl = document.createElement('span');
@@ -47,7 +47,7 @@ function ensureTipEl() {
         width: 0; height: 0;
         border-left: 6px solid transparent;
         border-right: 6px solid transparent;
-        border-top: 7px solid #9189f5;
+        border-top: 7px solid #A874EC;
         flex-shrink: 0;
     `;
 

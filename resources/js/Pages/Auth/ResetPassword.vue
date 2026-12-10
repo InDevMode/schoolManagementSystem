@@ -4,7 +4,7 @@
         <div class="mb-8 text-center">
             <div class="w-14 h-14 rounded-2xl flex items-center justify-center mb-5 mx-auto transition-colors duration-300"
                  :style="iconBoxStyle">
-                <svg class="w-7 h-7" style="color: #7B74F0;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-7 h-7" style="color: #8B4AE3;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                           d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
                 </svg>
@@ -130,7 +130,7 @@
                 type="submit"
                 :disabled="form.processing || (!!form.confPassword && form.confPassword !== form.password)"
                 class="w-full py-3.5 px-4 rounded-full font-semibold text-sm text-white transition-all duration-200 flex items-center justify-center gap-2 hover:opacity-90 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
-                style="background: linear-gradient(135deg,#8f89f6 0%,#7B74F0 45%,#5b4fd4 100%); box-shadow: 0 8px 24px rgba(123,116,240,0.40);"
+                style="background: linear-gradient(135deg,#8f89f6 0%,#8B4AE3 45%,#5b4fd4 100%); box-shadow: 0 8px 24px rgba(139,74,227,0.40);"
             >
                 <svg v-if="form.processing" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
@@ -148,7 +148,7 @@
         <div class="mt-6 text-center">
             <a href="/login"
                class="inline-flex items-center gap-2 text-sm font-medium transition-colors hover:opacity-80"
-               style="color: #7B74F0;">
+               style="color: #8B4AE3;">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                 </svg>
@@ -199,14 +199,14 @@ const confirmRingClass = computed(() => {
 });
 
 const inputStyle = computed(() => ({
-    background: isDark.value ? 'rgba(123,116,240,0.35)' : '#f5f3ff',
+    background: isDark.value ? 'rgba(139,74,227,0.35)' : '#f5f3ff',
     color:      isDark.value ? '#f5f3ff'                : '#3b2fa0',
-    border:     isDark.value ? '1px solid rgba(123,116,240,0.25)' : '1px solid #ddd6fe',
+    border:     isDark.value ? '1px solid rgba(139,74,227,0.25)' : '1px solid #ddd6fe',
 }));
 
 const iconBoxStyle = computed(() => ({
-    background: isDark.value ? 'rgba(123,116,240,0.25)' : 'rgba(123,116,240,0.25)',
-    border:     isDark.value ? '1px solid rgba(123,116,240,0.25)' : '1px solid rgba(123,116,240,0.25)',
+    background: isDark.value ? 'rgba(139,74,227,0.25)' : 'rgba(139,74,227,0.25)',
+    border:     isDark.value ? '1px solid rgba(139,74,227,0.25)' : '1px solid rgba(139,74,227,0.25)',
 }));
 
 const submit = () => form.post(`/reset/${props.token}`);

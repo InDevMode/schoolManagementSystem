@@ -7,12 +7,12 @@ describe('AppButton', () => {
         const w = mount(AppButton, { slots: { default: 'Valider' } });
         expect(w.text()).toBe('Valider');
         expect(w.attributes('type')).toBe('button');
-        expect(w.classes()).toContain('bg-primary-600');
+        expect(w.classes()).toContain('from-primary-600');
     });
 
     it('applique variante, taille et block', () => {
         const w = mount(AppButton, { props: { variant: 'danger', size: 'lg', block: true } });
-        expect(w.classes()).toEqual(expect.arrayContaining(['bg-danger-600', 'px-6', 'w-full']));
+        expect(w.classes()).toEqual(expect.arrayContaining(['from-rose-600', 'px-9', 'w-full']));
     });
 
     it('est désactivé et affiche un spinner pendant le chargement', () => {

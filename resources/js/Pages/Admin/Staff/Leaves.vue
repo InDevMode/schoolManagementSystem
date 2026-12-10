@@ -563,6 +563,6 @@ const computeDays = (start: string, end: string) => {
 };
 
 // Couleur avatar déterministe basée sur la première lettre
-const avatarColors = ['#7B74F0','#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6','#06b6d4','#ec4899'];
+const avatarColors = ['#8B4AE3','#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6','#06b6d4','#ec4899'];
 const avatarColor = (name: string) => avatarColors[(name?.charCodeAt(0) ?? 0) % avatarColors.length];
 </script>

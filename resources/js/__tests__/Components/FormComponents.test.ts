@@ -116,16 +116,20 @@ describe('AppRadio / AppSwitch / AppTextarea', () => {
 });
 
 describe('AppCombobox', () => {
+    // La liste est téléportée dans <body> : on l'interroge via document.
+    const lis = () => Array.from(document.body.querySelectorAll('li'));
+
     it('propose des suggestions filtrées et accepte la saisie libre', async () => {
-        const w = mount(AppCombobox, { props: { modelValue: '', options: ['Cotonou', 'Calavi', 'Parakou'] } });
+        const w = mount(AppCombobox, { props: { modelValue: '', options: ['Cotonou', 'Calavi', 'Parakou'] }, attachTo: document.body });
         await w.find('input').trigger('focus');
-        expect(w.findAll('li')).toHaveLength(3);
+        expect(lis()).toHaveLength(3);
         await w.find('input').setValue('Ville libre');
         expect(w.emitted('update:modelValue')![0]).toEqual(['Ville libre']);
         await w.setProps({ modelValue: 'ca' });
-        expect(w.findAll('li').map(l => l.text())).toEqual(['Calavi']);
-        await w.find('li button').trigger('mousedown');
+        expect(lis().map(l => l.textContent!.trim())).toEqual(['Calavi']);
+        document.body.querySelector('li button')!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
         expect(w.emitted('update:modelValue')!.at(-1)).toEqual(['Calavi']);
+        w.unmount();
     });
 });
 

@@ -29,7 +29,7 @@
             // Mobile : slide depuis la gauche
             mobileOpen ? 'translate-x-0' : '-translate-x-[120%] lg:translate-x-0',
             // Couleurs
-            'bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-xl shadow-gray-900/[0.06] dark:shadow-black/30',
+            'bg-white dark:bg-gray-900 border border-gray-200/80 dark:border-gray-800 shadow-[0_12px_40px_-8px_rgba(25,11,46,0.20),8px_0_28px_-10px_rgba(25,11,46,0.18)] dark:shadow-black/40',
         ]"
     >
         <!-- ── En-tête sidebar ── -->
@@ -62,7 +62,7 @@
             <button
                 class="hidden lg:flex w-7 h-7 rounded-full items-center justify-center flex-shrink-0
                        shadow-md transition-all duration-200 hover:scale-110 hover:shadow-lg ml-10"
-                style="background: linear-gradient(135deg, #9189f5, #7B74F0);"
+                style="background: linear-gradient(135deg, #A874EC, #8B4AE3);"
                 @click="$emit('toggle')"
                 :aria-label="collapsed ? 'Développer le menu' : 'Réduire le menu'"
             >
@@ -132,19 +132,19 @@
                     v-else-if="!item.children"
                     :href="item.href!"
                     :class="[
-                        'group relative flex items-center gap-3 px-3 py-2 rounded-full text-sm font-medium transition-all duration-200',
+                        'group relative flex items-center gap-3 px-3 py-2 rounded-full text-sm font-medium transition-[box-shadow,transform,opacity,background-color,border-color] duration-200',
                         collapsed ? 'justify-center' : '',
                         isActive(item)
                             ? 'text-white shadow-lg shadow-primary-500/30'
                             : 'text-gray-600 dark:text-gray-400 hover:text-white',
                     ]"
-                    :style="isActive(item) ? 'background: linear-gradient(135deg, #7B74F0, #9189f5)' : ''"
-                    @mouseenter="(e) => { if (!isActive(item)) (e.currentTarget as HTMLElement).style.background = 'linear-gradient(135deg, #7B74F0cc, #9189f5cc)'; if (collapsed) { hoveredId = item.id; hoveredEl = e.currentTarget as HTMLElement; } }"
+                    :style="isActive(item) ? 'background: linear-gradient(135deg, #8B4AE3, #A874EC)' : ''"
+                    @mouseenter="(e) => { if (!isActive(item)) (e.currentTarget as HTMLElement).style.background = 'linear-gradient(135deg, #8B4AE3cc, #A874ECcc)'; if (collapsed) { hoveredId = item.id; hoveredEl = e.currentTarget as HTMLElement; } }"
                     @mouseleave="(e) => { if (!isActive(item)) (e.currentTarget as HTMLElement).style.background = ''; if (collapsed) { hoveredId = null; hoveredEl = null; } }"
                 >
                     <!-- Icône -->
                     <span :class="[
-                        'flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center transition-all duration-200',
+                        'flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center transition-[box-shadow,transform,opacity,background-color,border-color] duration-200',
                         isActive(item)
                             ? 'bg-white/20 text-white'
                             : 'bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 group-hover:bg-white/20 group-hover:text-white',
@@ -157,7 +157,7 @@
                         enter-active-class="transition-all duration-500 delay-100"
                         enter-from-class="opacity-0"
                         enter-to-class="opacity-100"
-                        leave-active-class="transition-all duration-200"
+                        leave-active-class="transition-[box-shadow,transform,opacity,background-color,border-color] duration-200"
                         leave-from-class="opacity-100"
                         leave-to-class="opacity-0"
                     >
@@ -169,15 +169,15 @@
                 <div v-else class="relative group/parent">
                     <button
                         :class="[
-                            'w-full flex items-center gap-3 px-3 py-2 rounded-full text-sm font-medium transition-all duration-200',
+                            'w-full flex items-center gap-3 px-3 py-2 rounded-full text-sm font-medium transition-[box-shadow,transform,opacity,background-color,border-color] duration-200',
                             collapsed ? 'justify-center' : '',
                             isParentActive(item)
                                 ? 'text-white shadow-lg shadow-primary-500/30'
-                                : 'text-gray-600 dark:text-gray-400 hover:text-white',
+                                : 'text-gray-600 dark:text-gray-400 hover:text-white hover:[&_.chev]:text-white',
                         ]"
-                        :style="isParentActive(item) ? 'background: linear-gradient(135deg, #7B74F0, #9189f5)' : ''"
+                        :style="isParentActive(item) ? 'background: linear-gradient(135deg, #8B4AE3, #A874EC)' : ''"
                         @mouseenter="(e) => {
-                            if (!isParentActive(item)) (e.currentTarget as HTMLElement).style.background = 'linear-gradient(135deg, #7B74F0cc, #9189f5cc)';
+                            if (!isParentActive(item)) (e.currentTarget as HTMLElement).style.background = 'linear-gradient(135deg, #8B4AE3cc, #A874ECcc)';
                             if (collapsed) {
                                 hoveredId = item.id; hoveredEl = e.currentTarget as HTMLElement;
                             }
@@ -192,7 +192,7 @@
                     >
                         <!-- Icône -->
                         <span :class="[
-                            'flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center transition-all duration-200',
+                            'flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center transition-[box-shadow,transform,opacity,background-color,border-color] duration-200',
                             isParentActive(item)
                                 ? 'bg-white/20 text-white'
                                 : 'bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 group-hover/parent:bg-white/20 group-hover/parent:text-white',
@@ -204,7 +204,7 @@
                             enter-active-class="transition-all duration-500 delay-100"
                             enter-from-class="opacity-0"
                             enter-to-class="opacity-100"
-                            leave-active-class="transition-all duration-200"
+                            leave-active-class="transition-[box-shadow,transform,opacity,background-color,border-color] duration-200"
                             leave-from-class="opacity-100"
                             leave-to-class="opacity-0"
                         >
@@ -215,7 +215,7 @@
                         <svg
                             v-if="!collapsed"
                             :class="['w-3.5 h-3.5 flex-shrink-0 transition-transform duration-500',
-                                     isParentActive(item) ? 'text-white/80' : 'text-gray-400',
+                                     isParentActive(item) ? 'text-white/90' : 'chev text-gray-500 dark:text-gray-400',
                                      openMenus.has(item.id) ? 'rotate-180' : '']"
                             fill="none" stroke="currentColor" viewBox="0 0 24 24"
                         >
@@ -225,12 +225,14 @@
 
                     <!-- Sous-menu (accordéon) — mode expanded -->
                     <Transition
-                        enter-active-class="transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] overflow-hidden"
-                        enter-from-class="max-h-0 opacity-0"
-                        enter-to-class="max-h-96 opacity-100"
-                        leave-active-class="transition-all duration-[400ms] ease-in-out overflow-hidden"
-                        leave-from-class="max-h-96 opacity-100"
-                        leave-to-class="max-h-0 opacity-0"
+                        enter-active-class="transition-[height,opacity] duration-[700ms] ease-[cubic-bezier(0.22,1,0.36,1)] overflow-hidden"
+                        leave-active-class="transition-[height,opacity] duration-[550ms] ease-[cubic-bezier(0.65,0,0.35,1)] overflow-hidden"
+                        @before-enter="accBeforeEnter"
+                        @enter="accEnter"
+                        @after-enter="accAfter"
+                        @before-leave="accBeforeLeave"
+                        @leave="accLeave"
+                        @after-leave="accAfter"
                     >
                         <div v-if="!collapsed && openMenus.has(item.id)" class="mt-1 ml-3 space-y-0.5">
                             <Link
@@ -238,13 +240,13 @@
                                 :key="child.id"
                                 :href="child.href!"
                                 :class="[
-                                    'group/child relative flex items-center gap-2.5 pl-6 pr-3 py-2 rounded-full text-sm transition-all duration-200',
+                                    'group/child relative flex items-center gap-2.5 pl-6 pr-3 py-2 rounded-full text-sm transition-[box-shadow,transform,opacity,background-color,border-color] duration-200',
                                     isActiveChild(child)
                                         ? 'text-white font-medium shadow-md shadow-primary-500/25'
                                         : 'text-gray-500 dark:text-gray-400 hover:text-white font-normal',
                                 ]"
-                                :style="isActiveChild(child) ? 'background: linear-gradient(135deg, #7B74F0, #9189f5)' : ''"
-                                @mouseenter="e => !isActiveChild(child) && ((e.currentTarget as HTMLElement).style.background = 'linear-gradient(135deg, #7B74F0bb, #9189f5bb)')"
+                                :style="isActiveChild(child) ? 'background: linear-gradient(135deg, #8B4AE3, #A874EC)' : ''"
+                                @mouseenter="e => !isActiveChild(child) && ((e.currentTarget as HTMLElement).style.background = 'linear-gradient(135deg, #8B4AE3bb, #A874ECbb)')"
                                 @mouseleave="e => !isActiveChild(child) && ((e.currentTarget as HTMLElement).style.background = '')"
                             >
                                 <!-- Connecteur en L arrondi -->
@@ -270,7 +272,7 @@
 
                                 <!-- Icône -->
                                 <span :class="[
-                                    'flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center transition-all duration-200',
+                                    'flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center transition-[box-shadow,transform,opacity,background-color,border-color] duration-200',
                                     isActiveChild(child)
                                         ? 'bg-white/20 text-white'
                                         : 'bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500 group-hover/child:bg-white/20 group-hover/child:text-white',
@@ -285,7 +287,7 @@
                     <!-- Flyout collapsed — rendu via Teleport, ouvert au CLIC uniquement -->
                     <Teleport v-if="collapsed" to="body">
                         <Transition
-                            enter-active-class="transition-all duration-150 ease-out"
+                            enter-active-class="transition-[box-shadow,transform,opacity,background-color,border-color] duration-150 ease-out"
                             enter-from-class="opacity-0 translate-x-1"
                             enter-to-class="opacity-100 translate-x-0"
                             leave-active-class="transition-all duration-100 ease-in"
@@ -305,7 +307,7 @@
                             >
                                 <!-- Header dégradé -->
                                 <div class="px-3 py-2.5 border-b border-gray-100 dark:border-gray-700"
-                                     style="background: linear-gradient(135deg, #7B74F0, #9189f5);">
+                                     style="background: linear-gradient(135deg, #8B4AE3, #A874EC);">
                                     <p class="text-xs font-bold text-white uppercase tracking-wider">{{ item.label }}</p>
                                 </div>
                                 <!-- Liens -->
@@ -315,19 +317,19 @@
                                         :key="child.id"
                                         :href="child.href!"
                                         :class="[
-                                            'group flex items-center gap-2.5 px-2.5 py-2 rounded-full text-sm font-medium transition-all duration-150',
+                                            'group flex items-center gap-2.5 px-2.5 py-2 rounded-full text-sm font-medium transition-[box-shadow,transform,opacity,background-color,border-color] duration-150',
                                             isActiveChild(child)
                                                 ? 'text-white shadow-sm'
                                                 : 'text-gray-700 dark:text-gray-200 hover:text-white',
                                         ]"
                                         :style="isActiveChild(child)
-                                            ? 'background: linear-gradient(135deg, #7B74F0, #9189f5)'
+                                            ? 'background: linear-gradient(135deg, #8B4AE3, #A874EC)'
                                             : ''"
-                                        @mouseenter="e => { if (!isActiveChild(child)) { (e.currentTarget as HTMLElement).style.background = 'linear-gradient(135deg, #7B74F0cc, #9189f5cc)'; const ico = (e.currentTarget as HTMLElement).querySelector('.flyout-ico') as HTMLElement|null; if (ico) { ico.style.background = 'rgba(255,255,255,0.2)'; ico.style.color = 'white'; } } }"
+                                        @mouseenter="e => { if (!isActiveChild(child)) { (e.currentTarget as HTMLElement).style.background = 'linear-gradient(135deg, #8B4AE3cc, #A874ECcc)'; const ico = (e.currentTarget as HTMLElement).querySelector('.flyout-ico') as HTMLElement|null; if (ico) { ico.style.background = 'rgba(255,255,255,0.2)'; ico.style.color = 'white'; } } }"
                                         @mouseleave="e => { if (!isActiveChild(child)) { (e.currentTarget as HTMLElement).style.background = ''; const ico = (e.currentTarget as HTMLElement).querySelector('.flyout-ico') as HTMLElement|null; if (ico) { ico.style.background = ''; ico.style.color = ''; } } }"
                                     >
                                         <span :class="[
-                                            'flyout-ico w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 transition-all duration-150',
+                                            'flyout-ico w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 transition-[box-shadow,transform,opacity,background-color,border-color] duration-150',
                                             isActiveChild(child) ? 'bg-white/20 text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400',
                                         ]">
                                             <NavIcon :name="child.icon" class="w-3 h-3" />
@@ -355,7 +357,7 @@
                 <template v-if="!collapsed">
                     <button
                         :class="[
-                            'flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-xl text-xs font-medium transition-all duration-200',
+                            'flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-xl text-xs font-medium transition-[box-shadow,transform,opacity,background-color,border-color] duration-200',
                             !isDark ? 'bg-white dark:bg-gray-700 text-gray-800 shadow-sm' : 'text-gray-500 hover:text-gray-700 dark:hover:text-gray-300',
                         ]"
                         @click="setLight"
@@ -368,7 +370,7 @@
                     </button>
                     <button
                         :class="[
-                            'flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-xl text-xs font-medium transition-all duration-200',
+                            'flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-xl text-xs font-medium transition-[box-shadow,transform,opacity,background-color,border-color] duration-200',
                             isDark ? 'bg-gray-700 text-white shadow-sm' : 'text-gray-500 hover:text-gray-700',
                         ]"
                         @click="setDark"
@@ -491,7 +493,7 @@
                     enter-active-class="transition-all duration-500 delay-100"
                     enter-from-class="opacity-0"
                     enter-to-class="opacity-100"
-                    leave-active-class="transition-all duration-200"
+                    leave-active-class="transition-[box-shadow,transform,opacity,background-color,border-color] duration-200"
                     leave-from-class="opacity-100"
                     leave-to-class="opacity-0"
                 >
@@ -506,7 +508,7 @@
                     enter-active-class="transition-all duration-500 delay-100"
                     enter-from-class="opacity-0"
                     enter-to-class="opacity-100"
-                    leave-active-class="transition-all duration-200"
+                    leave-active-class="transition-[box-shadow,transform,opacity,background-color,border-color] duration-200"
                     leave-from-class="opacity-100"
                     leave-to-class="opacity-0"
                 >
@@ -522,7 +524,7 @@
         <!-- ── Dropdown profil collapsed — Teleport vers body pour échapper au clipping ── -->
         <Teleport to="body">
             <Transition
-                enter-active-class="transition-all duration-150 ease-out"
+                enter-active-class="transition-[box-shadow,transform,opacity,background-color,border-color] duration-150 ease-out"
                 enter-from-class="opacity-0 translate-x-1"
                 enter-to-class="opacity-100 translate-x-0"
                 leave-active-class="transition-all duration-100 ease-in"
@@ -542,7 +544,7 @@
                 >
                     <!-- En-tête dégradé -->
                     <div class="px-4 py-3.5"
-                         style="background: linear-gradient(135deg, #7B74F0, #9189f5);">
+                         style="background: linear-gradient(135deg, #8B4AE3, #A874EC);">
                         <div class="flex items-center gap-3">
                             <img :src="avatarUrl" :alt="user?.name"
                                  class="w-10 h-10 rounded-full object-cover ring-2 ring-white/40 flex-shrink-0"/>
@@ -601,7 +603,7 @@
         <!-- ── Tooltip global collapsed — rendu hors sidebar via Teleport ── -->
         <Teleport to="body">
             <Transition
-                enter-active-class="transition-all duration-150 ease-out"
+                enter-active-class="transition-[box-shadow,transform,opacity,background-color,border-color] duration-150 ease-out"
                 enter-from-class="opacity-0 scale-95 translate-x-1"
                 enter-to-class="opacity-100 scale-100 translate-x-0"
                 leave-active-class="transition-all duration-100 ease-in"
@@ -623,13 +625,13 @@
                                  border-t-[7px] border-t-transparent
                                  border-b-[7px] border-b-transparent
                                  border-r-[8px]"
-                          style="border-right-color: #7B74F0;" />
+                          style="border-right-color: #8B4AE3;" />
                     <!-- Bulle tooltip -->
                     <span class="flex items-center gap-2.5 px-4 py-2.5 rounded-full text-sm font-semibold text-white
                                  whitespace-nowrap select-none"
                           style="
-                            background: linear-gradient(135deg, #7B74F0 0%, #9189f5 100%);
-                            box-shadow: 0 8px 24px rgba(123,116,240,0.45), 0 2px 8px rgba(0,0,0,0.15);
+                            background: linear-gradient(135deg, #8B4AE3 0%, #A874EC 100%);
+                            box-shadow: 0 8px 24px rgba(139,74,227,0.45), 0 2px 8px rgba(0,0,0,0.15);
                           ">
                         <!-- Icône de l'item survolé -->
                         <span class="w-4 h-4 flex-shrink-0 flex items-center justify-center opacity-90">
@@ -753,6 +755,23 @@ const filteredNav = computed<NavItem[]>(() => {
 
 // ── Menus ouverts (accordéon) ────────────────────────────────────────────────
 const openMenus = ref<Set<string>>(new Set());
+// ── Accordéon : animation sur la hauteur réelle du sous-menu ──────────────────
+const accBeforeEnter = (el: Element) => { const e = el as HTMLElement; e.style.height = '0px'; e.style.opacity = '0'; };
+const accEnter = (el: Element) => {
+    const e = el as HTMLElement;
+    void e.offsetHeight;                       // force le reflow avant la transition
+    e.style.height = e.scrollHeight + 'px';
+    e.style.opacity = '1';
+};
+const accBeforeLeave = (el: Element) => { const e = el as HTMLElement; e.style.height = e.scrollHeight + 'px'; e.style.opacity = '1'; };
+const accLeave = (el: Element) => {
+    const e = el as HTMLElement;
+    void e.offsetHeight;
+    e.style.height = '0px';
+    e.style.opacity = '0';
+};
+const accAfter = (el: Element) => { const e = el as HTMLElement; e.style.height = ''; e.style.opacity = ''; };
+
 const profileOpen = ref(false);
 const showLogoutConfirm = ref(false);
 const sidebarProfileRef = ref<HTMLElement | null>(null);

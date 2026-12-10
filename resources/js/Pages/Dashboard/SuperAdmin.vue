@@ -1000,7 +1000,7 @@ const calendarEventsFormatted = computed<CalEvent[]>(() => {
     if (props.calendarEvents?.length) {
         return (props.calendarEvents as any[]).map(ev => ({
             id: ev.id, title: ev.title, start: ev.start ?? ev.event_date,
-            color: ev.color ?? typeColors[ev.extendedProps?.type ?? ev.event_type] ?? '#7B74F0',
+            color: ev.color ?? typeColors[ev.extendedProps?.type ?? ev.event_type] ?? '#8B4AE3',
             start_time: ev.start_time ?? '', end_time: ev.end_time ?? '',
             extendedProps: {
                 type_label: typeLabels[ev.extendedProps?.type ?? ev.event_type] ?? 'Événement',
