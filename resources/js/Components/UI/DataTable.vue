@@ -7,6 +7,8 @@ import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue';
 import { router } from '@inertiajs/vue3';
 import * as XLSX from 'xlsx';
 import AppCheckbox from '@/Components/UI/AppCheckbox.vue';
+import AppSelect from '@/Components/UI/AppSelect.vue';
+import ConfirmDialog from '@/Components/UI/ConfirmDialog.vue';
 
 export interface DtColumn {
   key: string; label: string;
@@ -30,6 +32,11 @@ export interface DtAction {
   variant?: 'primary'|'success'|'warning'|'danger'|'info'|'ghost';
   condition?: (row: Record<string,unknown>) => boolean;
   confirm?: string | ((row: Record<string,unknown>) => string);
+}
+export interface DtTab {
+  key: string; label: string; icon?: string;
+  /** Filtre client ; absent = toutes les lignes */
+  filter?: (row: Record<string,unknown>) => boolean;
 }
 export interface DtBulkAction {
   key: string; label: string; icon?: string;
@@ -66,6 +73,8 @@ const props = withDefaults(defineProps<{
   inlineEditEndpoint?: string;
   /** Clé pour l'id dans l'édition inline (défaut: rowKey || 'id') */
   inlineEditIdKey?: string;
+  /** Onglets de filtre rapide au-dessus de la barre d'outils */
+  tabs?: DtTab[];
   /** Activer le menu contextuel clic droit */
   contextMenu?: boolean;
 }>(), {
@@ -84,6 +93,7 @@ const emit = defineEmits<{
   'selection-change': [rows: Record<string,unknown>[]];
   'sort-change': [key: string, dir: 'asc'|'desc'];
   'search-change': [term: string];
+  'tab-change': [key: string];
   'delete': [ids: (string|number)[]];
   'reset-password': [ids: (string|number)[]];
 }>();
@@ -91,6 +101,13 @@ const emit = defineEmits<{
 // ── State ────────────────────────────────────────────────────────────────────
 const search        = ref('');
 const filterCol     = ref('');
+const activeTab     = ref(props.tabs?.[0]?.key ?? '');
+const tabCounts     = computed<Record<string, number>>(() => {
+  const out: Record<string, number> = {};
+  (props.tabs ?? []).forEach(t => { out[t.key] = t.filter ? props.rows.filter(r => t.filter!(r)).length : props.rows.length; });
+  return out;
+});
+const setTab = (k: string) => { activeTab.value = k; currentPage.value = 1; emit('tab-change', k); };
 const sortKey       = ref('');
 const sortDir       = ref<'asc'|'desc'>('asc');
 const currentPage   = ref(1);
@@ -104,6 +121,12 @@ const urlPerPage = (() => {
   return null;
 })();
 const perPage       = ref(urlPerPage ?? props.defaultPerPage);
+const perPageModel  = computed<string>({ get: () => String(perPage.value), set: (v) => { perPage.value = Number(v) || props.defaultPerPage; } });
+const perPageSelectOptions = computed(() => props.perPageOptions.map(n => ({ value: String(n), label: `${n} / page` })));
+const filterColOptions = computed(() => [
+  { value: '', label: 'Toutes les colonnes' },
+  ...props.columns.filter(c => c.searchable !== false).map(c => ({ value: c.key, label: c.label || c.key })),
+]);
 const selected      = ref<(string|number)[]>([]);
 const showExport    = ref(false);
 const showColPicker = ref(false);
@@ -158,6 +181,8 @@ const visibleColumns = computed(() => props.columns.filter(c => visibleKeys.valu
 
 const filteredRows = computed(() => {
   let data = [...props.rows];
+  const tab = props.tabs?.find(t => t.key === activeTab.value);
+  if (tab?.filter) data = data.filter(r => tab.filter!(r));
   if (search.value.trim()) {
     const terms = search.value
       .split(',')
@@ -625,6 +650,23 @@ defineExpose({ clearSelection, selected, filteredRows, confirmDelete, confirmRes
   <!-- --dt-border adapts to dark mode via CSS -->
   <div class="dt-root w-full font-sans">
 
+    <!-- Onglets (filtres rapides) -->
+    <div v-if="tabs?.length" class="flex items-center gap-1 px-4 pt-3 overflow-x-auto bg-white dark:bg-gray-800/80">
+      <button v-for="t in tabs" :key="t.key" type="button" @click="setTab(t.key)"
+              :class="['relative inline-flex items-center gap-2 px-4 py-2 rounded-t-2xl text-sm font-semibold whitespace-nowrap transition-colors',
+                       activeTab === t.key
+                         ? 'bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-300'
+                         : 'text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700/40']">
+        <span v-if="t.icon" class="[&_svg]:w-4 [&_svg]:h-4" v-html="t.icon"/>
+        {{ t.label }}
+        <span v-if="tabCounts[t.key] !== undefined"
+              :class="['px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums',
+                       activeTab === t.key ? 'bg-primary-600 text-white' : 'bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400']">
+          {{ tabCounts[t.key] }}
+        </span>
+      </button>
+    </div>
+
     <!-- ══════════════════════════════════════════════════════════
          TOOLBAR
     ═══════════════════════════════════════════════════════════ -->
@@ -643,7 +685,7 @@ defineExpose({ clearSelection, selected, filteredRows, confirmDelete, confirmRes
                placeholder="Rechercher… "
                @mouseenter="showDtTip($event, 'Séparez plusieurs termes par des virgules')"
                @mouseleave="hideDtTip"
-               class="w-full h-9 pl-9 pr-8 text-sm rounded-xl
+               class="w-full h-10 pl-10 pr-8 text-sm rounded-full
                       border border-gray-200 dark:border-gray-600/60
                       bg-gray-50 dark:bg-gray-700/60
                       text-gray-900 dark:text-gray-100
@@ -664,18 +706,9 @@ defineExpose({ clearSelection, selected, filteredRows, confirmDelete, confirmRes
       </p>
 
       <!-- Filtre colonne -->
-      <select v-if="columns.length > 1" v-model="filterCol"
-              class="h-9 pl-3 pr-8 text-sm rounded-xl
-                     border border-gray-200 dark:border-gray-600/60
-                     bg-gray-50 dark:bg-gray-700/60
-                     text-gray-700 dark:text-gray-300
-                     focus:outline-none focus:ring-2 focus:ring-violet-500/40
-                     cursor-pointer appearance-none transition-colors">
-        <option value="">Toutes les colonnes</option>
-        <option v-for="col in columns.filter(c => c.searchable !== false)" :key="col.key" :value="col.key">
-          {{ col.label }}
-        </option>
-      </select>
+      <div v-if="columns.length > 1" class="w-48">
+        <AppSelect v-model="filterCol" :options="filterColOptions" :searchable="false" />
+      </div>
 
       <!-- Compteur -->
       <span v-if="showCount"
@@ -686,62 +719,12 @@ defineExpose({ clearSelection, selected, filteredRows, confirmDelete, confirmRes
 
       <div class="flex-1"/>
 
-      <!-- Actions groupées (sélection active) -->
-      <Transition enter-active-class="transition duration-150 ease-out" enter-from-class="opacity-0 scale-95"
-                  enter-to-class="opacity-100 scale-100" leave-active-class="transition duration-100 ease-in"
-                  leave-from-class="opacity-100 scale-100" leave-to-class="opacity-0 scale-95">
-        <div v-if="selected.length > 0" class="flex items-center gap-1.5">
-          <span class="text-xs font-medium text-primary-700 dark:text-primary-300 bg-primary-50 dark:bg-primary-900/30
-                       px-2.5 py-1 rounded-full border border-primary-200 dark:border-primary-700">
-            {{ selected.length }} sélectionné{{ selected.length > 1 ? 's' : '' }}
-          </span>
-          <button v-for="action in bulkActions" :key="action.key"
-                  :class="['inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium transition-colors', getBulkActionClass(action.variant)]"
-                  @click="handleBulkAction(action)">
-            <span v-if="action.icon" v-html="action.icon"/>
-            {{ action.label }}
-          </button>
-          <button v-if="showResetPassword"
-                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium
-                         bg-amber-500 hover:bg-amber-600 text-white transition-colors"
-                  @click="handleResetPasswordBulk">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
-            </svg>
-            Réinit. MDP
-          </button>
-          <button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium
-                         bg-red-600 hover:bg-red-700 text-white transition-colors"
-                  @click="handleBulkDelete">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-            </svg>
-            Supprimer
-          </button>
-          <button @click="clearSelection"
-                  class="p-1.5 rounded-xl text-gray-400 hover:text-gray-600 hover:bg-gray-100
-                         dark:hover:text-gray-200 dark:hover:bg-gray-700 transition-colors">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-            </svg>
-          </button>
-        </div>
-      </Transition>
-
       <slot name="toolbar-actions"/>
 
       <!-- Lignes/page -->
-      <select v-model="perPage"
-              class="h-9 pl-3 pr-7 text-sm rounded-xl
-                     border border-gray-200 dark:border-gray-600/60
-                     bg-gray-50 dark:bg-gray-700/60
-                     text-gray-700 dark:text-gray-300
-                     focus:outline-none focus:ring-2 focus:ring-violet-500/40
-                     cursor-pointer appearance-none transition-colors">
-        <option v-for="n in perPageOptions" :key="n" :value="n">{{ n }} / page</option>
-      </select>
+      <div class="w-32">
+        <AppSelect v-model="perPageModel" :options="perPageSelectOptions" :searchable="false" />
+      </div>
 
       <!-- Densité -->
       <div class="flex items-center rounded-xl border border-gray-200 dark:border-gray-600 overflow-hidden">
@@ -865,6 +848,45 @@ defineExpose({ clearSelection, selected, filteredRows, confirmDelete, confirmRes
     </div>
     <!-- /TOOLBAR -->
 
+    <!-- Barre flottante d'actions groupées -->
+    <Teleport to="body">
+      <Transition enter-active-class="transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                  enter-from-class="opacity-0 translate-y-6" enter-to-class="opacity-100 translate-y-0"
+                  leave-active-class="transition duration-300 ease-in"
+                  leave-from-class="opacity-100 translate-y-0" leave-to-class="opacity-0 translate-y-6">
+        <div v-if="selected.length > 0"
+             class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[10001] max-w-[calc(100vw-1.5rem)] overflow-x-auto
+                    flex items-center gap-2 pl-4 pr-3 py-3 rounded-full text-white
+                    bg-[#16142e] dark:bg-gray-950 border border-white/10 shadow-2xl shadow-black/40">
+          <button type="button" @click="clearSelection" aria-label="Annuler la sélection"
+                  class="w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-full text-white/50 hover:text-white hover:bg-white/10 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+          <span class="min-w-[1.75rem] h-7 px-2 shrink-0 inline-flex items-center justify-center rounded-full bg-white/15 text-xs font-bold tabular-nums">{{ selected.length }}</span>
+          <span class="text-sm font-medium whitespace-nowrap pr-2">élément{{ selected.length > 1 ? 's' : '' }} sélectionné{{ selected.length > 1 ? 's' : '' }}</span>
+          <button v-for="action in bulkActions" :key="action.key" type="button"
+                  class="inline-flex items-center gap-2 h-10 px-4 shrink-0 rounded-full bg-white/10 hover:bg-white/20 text-sm font-semibold whitespace-nowrap transition-colors"
+                  @click="handleBulkAction(action)">
+            <span v-if="action.icon" class="[&_svg]:w-4 [&_svg]:h-4" v-html="action.icon"/>
+            {{ action.label }}
+          </button>
+          <button v-if="showResetPassword" type="button"
+                  class="inline-flex items-center gap-2 h-10 px-4 shrink-0 rounded-full bg-white/10 hover:bg-white/20 text-sm font-semibold whitespace-nowrap transition-colors"
+                  @click="handleResetPasswordBulk">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+            Réinit. MDP
+          </button>
+          <button type="button"
+                  class="inline-flex items-center gap-2 h-10 px-5 shrink-0 rounded-full bg-rose-500 hover:bg-rose-600 text-sm font-semibold whitespace-nowrap transition-colors"
+                  @click="handleBulkDelete">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            Supprimer
+          </button>
+        </div>
+      </Transition>
+    </Teleport>
+
+
 
     <!-- ══════════════════════════════════════════════════════════
          TABLE
@@ -877,41 +899,40 @@ defineExpose({ clearSelection, selected, filteredRows, confirmDelete, confirmRes
 
         <!-- THEAD — dégradé couleur principale comme le hover/actif de la sidebar -->
         <thead class="sticky top-0 z-10">
-          <tr class="dt-thead-row border-b-2 border-primary-700/40"
-              style="background: linear-gradient(135deg, #7B74F0, #9189f5);">
+          <tr class="dt-thead-row bg-gray-50 dark:bg-gray-900/60">
 
             <th v-if="selectable" :class="[headerDensityClass, 'w-10']"
-                style="background: transparent;">
-              <AppCheckbox tone="light" :model-value="allSelected" :indeterminate="someSelected" @change="toggleAll" aria-label="Sélectionner tout"/>
+               >
+              <AppCheckbox :model-value="allSelected" :indeterminate="someSelected" @change="toggleAll" aria-label="Sélectionner tout"/>
             </th>
 
             <th v-for="col in visibleColumns" :key="col.key"
                 :class="[
                   headerDensityClass,
-                  'text-[12px] font-bold uppercase tracking-wider whitespace-nowrap select-none text-white',
+                  'text-[11px] font-semibold uppercase tracking-wider whitespace-nowrap select-none text-gray-400 dark:text-gray-500',
                   col.align === 'center' ? 'text-center' : col.align === 'right' ? 'text-right' : 'text-left',
-                  col.sortable !== false ? 'cursor-pointer hover:brightness-110 transition-all' : '',
+                  col.sortable !== false ? 'cursor-pointer hover:text-gray-600 dark:hover:text-gray-300 transition-colors' : '',
                 ]"
-                style="background: transparent;"
+               
                 :style="col.width ? `width:${col.width};` : col.minWidth ? `min-width:${col.minWidth};` : ''"
                 @click="col.sortable !== false ? toggleSort(col.key) : undefined"
                 :aria-sort="sortKey === col.key ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'">
               <div class="flex items-center gap-1 group/hdr"
                    :class="col.align === 'center' ? 'justify-center' : col.align === 'right' ? 'justify-end' : ''">
-                <span class="text-white">{{ col.label }}</span>
+                <span>{{ col.label }}</span>
                 <!-- Icônes de tri — deux chevrons compacts, bien visibles -->
                 <span v-if="col.sortable !== false"
                       class="inline-flex flex-col items-center justify-center w-3.5 shrink-0 transition-opacity duration-150"
                       :class="sortKey === col.key ? 'opacity-100' : 'opacity-40 group-hover/hdr:opacity-75'">
                   <!-- Chevron haut -->
                   <svg class="w-3 h-2.5 block"
-                       :class="sortKey === col.key && sortDir === 'asc' ? 'text-white' : 'text-white/60'"
+                       :class="sortKey === col.key && sortDir === 'asc' ? 'text-primary-600 dark:text-primary-400' : 'text-gray-300 dark:text-gray-600'"
                        fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/>
                   </svg>
                   <!-- Chevron bas -->
                   <svg class="w-3 h-2.5 block"
-                       :class="sortKey === col.key && sortDir === 'desc' ? 'text-white' : 'text-white/60'"
+                       :class="sortKey === col.key && sortDir === 'desc' ? 'text-primary-600 dark:text-primary-400' : 'text-gray-300 dark:text-gray-600'"
                        fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
                   </svg>
@@ -920,8 +941,8 @@ defineExpose({ clearSelection, selected, filteredRows, confirmDelete, confirmRes
             </th>
 
             <th v-if="actions?.length || $slots['actions']"
-                :class="[headerDensityClass, 'text-[12px] font-bold uppercase tracking-wider text-white text-right']"
-                style="background: transparent;">
+                :class="[headerDensityClass, 'text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 text-right']"
+               >
               Actions
             </th>
           </tr>
@@ -977,10 +998,8 @@ defineExpose({ clearSelection, selected, filteredRows, confirmDelete, confirmRes
                 :key="rowKey ? String(row[rowKey]) : idx"
                 class="dt-data-row"
                 :class="selected.includes(rowId(row))
-                  ? '!bg-violet-50 dark:!bg-violet-900/20'
-                  : idx % 2 === 0
-                    ? 'bg-white dark:bg-gray-800'
-                    : 'bg-gray-50/80 dark:bg-gray-900/50'"
+                  ? 'dt-row-selected'
+                  : 'bg-white dark:bg-gray-800'"
                 @contextmenu="contextMenu && openContextMenu($event, row)">
 
               <!-- Checkbox -->
@@ -1276,72 +1295,9 @@ defineExpose({ clearSelection, selected, filteredRows, confirmDelete, confirmRes
     <!-- Le tooltip est géré globalement par le plugin TipPlugin (directives/tip.ts) -->
 
     <!-- Dialog de confirmation -->
-    <Teleport to="body">
-      <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0"
-                  enter-to-class="opacity-100" leave-active-class="transition duration-150 ease-in"
-                  leave-from-class="opacity-100" leave-to-class="opacity-0">
-        <div v-if="confirmDialog.show"
-             class="fixed inset-0 z-[10001] flex items-center justify-center p-4"
-             @click.self="confirmDialog.show = false">
-          <div class="absolute inset-0 bg-black/40 dark:bg-black/60 backdrop-blur-sm"/>
-          <Transition enter-active-class="transition duration-200 ease-out"
-                      enter-from-class="opacity-0 scale-95 translate-y-2"
-                      enter-to-class="opacity-100 scale-100 translate-y-0">
-            <div class="relative w-full max-w-md bg-white dark:bg-gray-900
-                        rounded-2xl shadow-2xl dark:shadow-black/50
-                        border border-gray-200 dark:border-gray-700 overflow-hidden">
-              <!-- Illustration background subtile -->
-              <div class="pointer-events-none absolute inset-0 modal-bg-illustration" aria-hidden="true" />
-              <div :class="['relative z-10 h-1 w-full',
-                            confirmDialog.variant === 'danger'  ? 'bg-red-500' :
-                            confirmDialog.variant === 'warning' ? 'bg-amber-400' : 'bg-violet-500']"/>
-              <div class="relative z-10 p-6">
-                <div class="flex items-start gap-4">
-                  <div :class="['w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0',
-                                confirmDialog.variant === 'danger'  ? 'bg-red-100 dark:bg-red-900/30' :
-                                confirmDialog.variant === 'warning' ? 'bg-amber-100 dark:bg-amber-900/30' :
-                                                                       'bg-violet-100 dark:bg-violet-900/30']">
-                    <svg v-if="confirmDialog.variant === 'danger'"
-                         class="w-5 h-5 text-red-600 dark:text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                    </svg>
-                    <svg v-else-if="confirmDialog.variant === 'warning'"
-                         class="w-5 h-5 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
-                    </svg>
-                    <svg v-else class="w-5 h-5 text-violet-600 dark:text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                    </svg>
-                  </div>
-                  <div>
-                    <h3 class="text-base font-semibold text-gray-900 dark:text-white">{{ confirmDialog.title }}</h3>
-                    <p class="mt-1 text-sm text-gray-500 dark:text-gray-400 leading-relaxed">{{ confirmDialog.message }}</p>
-                  </div>
-                </div>
-                <div class="flex justify-end gap-2.5 mt-6">
-                  <button @click="confirmDialog.show = false"
-                          class="px-4 py-2 text-sm font-medium rounded-xl border border-gray-200 dark:border-gray-600
-                                 text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800
-                                 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
-                    Annuler
-                  </button>
-                  <button @click="confirmDialog.onConfirm(); confirmDialog.show = false"
-                          :class="['px-4 py-2 text-sm font-semibold rounded-xl text-white transition-colors',
-                                   confirmDialog.variant === 'danger'  ? 'bg-red-600 hover:bg-red-700' :
-                                   confirmDialog.variant === 'warning' ? 'bg-amber-500 hover:bg-amber-600' :
-                                                                          'bg-violet-600 hover:bg-violet-700']">
-                    {{ confirmDialog.confirmLabel }}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </Transition>
-        </div>
-      </Transition>
-    </Teleport>
+    <ConfirmDialog v-model="confirmDialog.show" :title="confirmDialog.title" :message="confirmDialog.message"
+                   :confirm-label="confirmDialog.confirmLabel" :variant="confirmDialog.variant"
+                   @confirm="confirmDialog.onConfirm()" />
 
   </div>
 </template>
@@ -1355,7 +1311,7 @@ defineExpose({ clearSelection, selected, filteredRows, confirmDelete, confirmRes
 
 /* ── Wrapper global — coins arrondis + bordure ────────────────── */
 .dt-root {
-  border-radius: 1rem;
+  border-radius: 1.5rem;
   overflow: hidden;
   border: 1px solid #e5e7eb;
   box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
@@ -1367,13 +1323,12 @@ defineExpose({ clearSelection, selected, filteredRows, confirmDelete, confirmRes
   transition: background-color 0.12s ease, box-shadow 0.15s ease, transform 0.12s ease;
 }
 
-/* Hover : surbrillance indigo subtile + élévation marquée */
+/* Hover : surbrillance discrète */
 .dt-data-row:hover {
-  background-color: #eef2ff !important;   /* indigo-50 */
-  box-shadow: 0 6px 20px rgba(99,102,241,0.18), 0 2px 6px rgba(0,0,0,0.08);
-  transform: translateY(-1px);
-  z-index: 2;
+  background-color: #f5f4ff !important;
 }
+.dt-row-selected { background-color: #f1f0fe; }
+.dt-row-selected > td:first-child { box-shadow: inset 3px 0 0 #7B74F0; }
 
 /* Édition inline */
 .dt-edit-input {
@@ -1397,9 +1352,9 @@ defineExpose({ clearSelection, selected, filteredRows, confirmDelete, confirmRes
   box-shadow: 0 1px 3px rgba(0,0,0,0.4), 0 1px 2px rgba(0,0,0,0.3) !important;
 }
 .dark .dt-data-row:hover {
-  background-color: #1e3a5f !important;
-  box-shadow: 0 6px 20px rgba(99,102,241,0.35), 0 2px 6px rgba(0,0,0,0.3) !important;
+  background-color: rgba(123,116,240,0.10) !important;
 }
+.dark .dt-row-selected { background-color: rgba(123,116,240,0.16); }
 .dark .dt-table-wrap::-webkit-scrollbar-thumb {
   background: #374151;
 }

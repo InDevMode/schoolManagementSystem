@@ -160,56 +160,13 @@
                         <!-- Champs temps + salle -->
                         <div class="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                             <!-- Heure début -->
-                            <div class="relative">
-                                <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 ml-0.5">
-                                    Heure début
-                                </label>
-                                <div class="relative">
-                                    <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                    </svg>
-                                    <input
-                                        v-model="timetableForm[index].start_time"
-                                        type="time"
-                                        class="w-full pl-9 pr-3 py-2 text-sm bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500 transition-all"
-                                    />
-                                </div>
-                            </div>
+                            <AppInput v-model="timetableForm[index].start_time" label="Heure début" type="time" />
 
                             <!-- Heure fin -->
-                            <div class="relative">
-                                <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 ml-0.5">
-                                    Heure fin
-                                </label>
-                                <div class="relative">
-                                    <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                    </svg>
-                                    <input
-                                        v-model="timetableForm[index].end_time"
-                                        type="time"
-                                        class="w-full pl-9 pr-3 py-2 text-sm bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500 transition-all"
-                                    />
-                                </div>
-                            </div>
+                            <AppInput v-model="timetableForm[index].end_time" label="Heure fin" type="time" />
 
                             <!-- Salle -->
-                            <div class="relative">
-                                <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1 ml-0.5">
-                                    Salle
-                                </label>
-                                <div class="relative">
-                                    <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
-                                    </svg>
-                                    <input
-                                        v-model="timetableForm[index].room_number"
-                                        type="text"
-                                        placeholder="Ex: A101"
-                                        class="w-full pl-9 pr-3 py-2 text-sm bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-xl text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500/40 focus:border-primary-500 transition-all placeholder-gray-400"
-                                    />
-                                </div>
-                            </div>
+                            <AppInput v-model="timetableForm[index].room_number" label="Salle" type="text" placeholder="Ex: A101" />
                         </div>
 
                         <!-- Bouton effacer -->
@@ -311,6 +268,7 @@
 </template>
 
 <script setup lang="ts">
+import AppInput from '@/Components/UI/AppInput.vue';
 import { ref, computed, watch } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { PageHeader, AppButton, AppSelect, AppBadge } from '@/Components/UI';
