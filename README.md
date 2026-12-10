@@ -883,3 +883,22 @@ Ce projet est sous licence **MIT**. Voir le fichier [LICENSE](LICENSE) pour plus
 ---
 
 *Développé avec ❤️ — Laravel 10 · Vue 3 · Inertia.js · Tailwind CSS · PostgreSQL / Supabase*
+
+---
+
+## 20. Tests
+
+**Backend (PHPUnit)** — utilise une base dédiée `school_management_test` (jamais la base de dev, `RefreshDatabase` la vide) :
+
+```bash
+psql -U postgres -c "CREATE DATABASE school_management_test ENCODING 'UTF8' TEMPLATE template0"
+php artisan test
+```
+
+**Frontend (Vitest + Vue Test Utils)** — tests dans `resources/js/__tests__/` :
+
+```bash
+npm test               # une passe
+npm run test:watch     # mode watch
+npm run test:coverage  # couverture
+```

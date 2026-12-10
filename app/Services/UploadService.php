@@ -18,11 +18,15 @@ use Illuminate\Support\Str;
  *   schoolms/homeworks/         → soumissions de devoirs (apprenants)
  *   schoolms/chats/             → fichiers partagés dans le chat
  *
- * Disque utilisé : 'supabase' (config/filesystems.php)
+ * Disque utilisé : FILESYSTEM_DISK (config/filesystems.php)
  */
 class UploadService
 {
-    private const DISK = 'supabase';
+    /** Disque courant : FILESYSTEM_DISK (supabase en prod, public en local). */
+    private static function disk(): string
+    {
+        return config('filesystems.default', 'supabase');
+    }
 
     // ── Upload ────────────────────────────────────────────────────────────────
 
@@ -42,7 +46,7 @@ class UploadService
         $fileName = $prefix . '_' . date('dmYHis') . '_' . Str::random(8) . '.' . $ext;
         $path     = $folder . '/' . $fileName;
 
-        Storage::disk(self::DISK)->put($path, file_get_contents($file->getRealPath()), 'public');
+        Storage::disk(self::disk())->put($path, file_get_contents($file->getRealPath()), 'public');
 
         return $path;
     }
@@ -60,7 +64,7 @@ class UploadService
         $fileName     = $prefix . '_' . date('dmYHis') . '_' . Str::random(8) . '_' . $slug . '.' . $ext;
         $path         = $folder . '/' . $fileName;
 
-        Storage::disk(self::DISK)->put($path, file_get_contents($file->getRealPath()), 'public');
+        Storage::disk(self::disk())->put($path, file_get_contents($file->getRealPath()), 'public');
 
         return [
             'path'          => $path,
@@ -79,7 +83,7 @@ class UploadService
         if (!$path) return;
 
         try {
-            Storage::disk(self::DISK)->delete($path);
+            Storage::disk(self::disk())->delete($path);
         } catch (\Throwable $e) {
             Log::warning("UploadService::delete — Impossible de supprimer : {$path} — " . $e->getMessage());
         }
@@ -102,7 +106,7 @@ class UploadService
             return $path;
         }
 
-        return Storage::disk(self::DISK)->url($path);
+        return Storage::disk(self::disk())->url($path);
     }
 
     // ── Helpers dossiers ─────────────────────────────────────────────────────
