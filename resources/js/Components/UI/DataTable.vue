@@ -6,6 +6,7 @@
 import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue';
 import { router } from '@inertiajs/vue3';
 import * as XLSX from 'xlsx';
+import AppCheckbox from '@/Components/UI/AppCheckbox.vue';
 
 export interface DtColumn {
   key: string; label: string;
@@ -106,6 +107,34 @@ const perPage       = ref(urlPerPage ?? props.defaultPerPage);
 const selected      = ref<(string|number)[]>([]);
 const showExport    = ref(false);
 const showColPicker = ref(false);
+
+// Menus flottants (colonnes / export) : position fixe calculée depuis le bouton,
+// pour ne pas être rognés par le conteneur du tableau (overflow).
+const colPanelStyle = ref<Record<string, string>>({});
+const exportPanelStyle = ref<Record<string, string>>({});
+const anchorPanel = (e: MouseEvent, target: typeof colPanelStyle) => {
+  const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+  const below = window.innerHeight - r.bottom - 16;
+  const above = r.top - 16;
+  const up = below < 240 && above > below;
+  target.value = {
+    right: `${Math.max(8, window.innerWidth - r.right)}px`,
+    maxHeight: `${Math.max(180, up ? above : below)}px`,
+    ...(up ? { bottom: `${window.innerHeight - r.top + 6}px` } : { top: `${r.bottom + 6}px` }),
+  };
+};
+const toggleColPicker = (e: MouseEvent) => {
+  anchorPanel(e, colPanelStyle); showColPicker.value = !showColPicker.value; showExport.value = false;
+};
+const toggleExportMenu = (e: MouseEvent) => {
+  anchorPanel(e, exportPanelStyle); showExport.value = !showExport.value; showColPicker.value = false;
+};
+const closeFloating = (e?: Event) => {
+  // Un défilement à l'intérieur du menu lui-même ne doit pas le fermer
+  const t = e?.target as HTMLElement | undefined;
+  if (t?.closest?.('.dt-col-picker, .dt-export-menu')) return;
+  showColPicker.value = false; showExport.value = false;
+};
 const densityMode   = ref<'compact'|'normal'|'comfortable'>(props.density);
 const lastShiftIdx  = ref<number|null>(null);
 const visibleKeys   = ref<string[]>(props.columns.filter(c => c.visible !== false).map(c => c.key));
@@ -477,10 +506,14 @@ const onKeyDown = (e: KeyboardEvent) => {
 onMounted(()=>{
   document.addEventListener('click', onDocClick);
   document.addEventListener('keydown', onKeyDown);
+  window.addEventListener('resize', closeFloating);
+  window.addEventListener('scroll', closeFloating, true);
 });
 onUnmounted(()=>{
   document.removeEventListener('click', onDocClick);
   document.removeEventListener('keydown', onKeyDown);
+  window.removeEventListener('resize', closeFloating);
+  window.removeEventListener('scroll', closeFloating, true);
   hideDtTip();
 });
 
@@ -734,7 +767,7 @@ defineExpose({ clearSelection, selected, filteredRows, confirmDelete, confirmRes
 
       <!-- Colonnes visibles -->
       <div class="relative dt-col-picker">
-        <button @click.stop="showColPicker = !showColPicker"
+        <button @click.stop="toggleColPicker"
                 class="h-9 px-3 flex items-center gap-1.5 text-sm rounded-xl
                        border border-gray-200 dark:border-gray-600/60
                        bg-gray-50 dark:bg-gray-700/60 text-gray-600 dark:text-gray-300
@@ -745,13 +778,14 @@ defineExpose({ clearSelection, selected, filteredRows, confirmDelete, confirmRes
           </svg>
           <span class="hidden sm:inline">Colonnes</span>
         </button>
+        <Teleport to="body">
         <Transition enter-active-class="transition duration-150 ease-out" enter-from-class="opacity-0 translate-y-1"
                     enter-to-class="opacity-100 translate-y-0" leave-active-class="transition duration-100 ease-in" leave-to-class="opacity-0">
-          <div v-if="showColPicker"
-               class="absolute right-0 top-full mt-1.5 w-52 z-50
+          <div v-if="showColPicker" :style="colPanelStyle"
+               class="dt-col-picker fixed w-56 z-[10002] overflow-y-auto
                       bg-white dark:bg-gray-800
-                      rounded-xl border border-gray-200 dark:border-gray-600/60
-                      shadow-lg shadow-gray-200/60 dark:shadow-black/40 py-2">
+                      rounded-2xl border border-gray-200 dark:border-gray-600/60
+                      shadow-xl shadow-gray-900/10 dark:shadow-black/40 py-2">
             <div class="px-3 pb-2 mb-1 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between">
               <span class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Colonnes</span>
               <div class="flex gap-2">
@@ -762,19 +796,17 @@ defineExpose({ clearSelection, selected, filteredRows, confirmDelete, confirmRes
             </div>
             <label v-for="col in columns" :key="col.key"
                    class="flex items-center gap-2.5 px-3 py-1.5 hover:bg-gray-50 dark:hover:bg-gray-700/50 cursor-pointer transition-colors">
-              <input type="checkbox" :checked="visibleKeys.includes(col.key)"
-                     class="w-4 h-4 rounded border-2 border-gray-400 dark:border-gray-500 cursor-pointer"
-                     style="accent-color:#7B74F0"
-                     @change="visibleKeys.includes(col.key) ? visibleKeys = visibleKeys.filter(k => k !== col.key) : visibleKeys.push(col.key)"/>
-              <span class="text-sm text-gray-700 dark:text-gray-300 truncate">{{ col.label }}</span>
+              <AppCheckbox bare size="sm" :model-value="visibleKeys.includes(col.key)" @change="visibleKeys.includes(col.key) ? visibleKeys = visibleKeys.filter(k => k !== col.key) : visibleKeys.push(col.key)"/>
+              <span class="text-sm text-gray-700 dark:text-gray-300 truncate">{{ col.label || col.key }}</span>
             </label>
           </div>
         </Transition>
+        </Teleport>
       </div>
 
       <!-- Export -->
       <div v-if="exportable" class="relative dt-export-menu">
-        <button @click.stop="showExport = !showExport"
+        <button @click.stop="toggleExportMenu"
                 class="h-9 px-3 flex items-center gap-1.5 text-sm rounded-xl
                        border border-gray-200 dark:border-gray-600/60
                        bg-gray-50 dark:bg-gray-700/60 text-gray-600 dark:text-gray-300
@@ -788,13 +820,14 @@ defineExpose({ clearSelection, selected, filteredRows, confirmDelete, confirmRes
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
           </svg>
         </button>
+        <Teleport to="body">
         <Transition enter-active-class="transition duration-150 ease-out" enter-from-class="opacity-0 translate-y-1"
                     enter-to-class="opacity-100 translate-y-0" leave-active-class="transition duration-100 ease-in" leave-to-class="opacity-0">
-          <div v-if="showExport"
-               class="absolute right-0 top-full mt-1.5 w-44 z-50
+          <div v-if="showExport" :style="exportPanelStyle"
+               class="dt-export-menu fixed w-48 z-[10002] overflow-y-auto
                       bg-white dark:bg-gray-800
-                      rounded-xl border border-gray-200 dark:border-gray-600/60
-                      shadow-lg shadow-gray-200/60 dark:shadow-black/40 py-1.5">
+                      rounded-2xl border border-gray-200 dark:border-gray-600/60
+                      shadow-xl shadow-gray-900/10 dark:shadow-black/40 py-1.5">
             <div class="px-3 py-1.5 mb-1 border-b border-gray-100 dark:border-gray-700">
               <span class="text-xs text-gray-400 dark:text-gray-500">
                 {{ selected.length > 0 ? `${selected.length} sélectionné(s)` : `${filteredRows.length} ligne(s)` }}
@@ -827,6 +860,7 @@ defineExpose({ clearSelection, selected, filteredRows, confirmDelete, confirmRes
             </button>
           </div>
         </Transition>
+        </Teleport>
       </div>
     </div>
     <!-- /TOOLBAR -->
@@ -848,10 +882,7 @@ defineExpose({ clearSelection, selected, filteredRows, confirmDelete, confirmRes
 
             <th v-if="selectable" :class="[headerDensityClass, 'w-10']"
                 style="background: transparent;">
-              <input type="checkbox" :checked="allSelected" :indeterminate="someSelected"
-                     class="cursor-pointer w-4 h-4 rounded border-2 border-white/70"
-                     style="accent-color:#fff;"
-                     @change="toggleAll" aria-label="Sélectionner tout"/>
+              <AppCheckbox tone="light" :model-value="allSelected" :indeterminate="someSelected" @change="toggleAll" aria-label="Sélectionner tout"/>
             </th>
 
             <th v-for="col in visibleColumns" :key="col.key"
@@ -954,12 +985,7 @@ defineExpose({ clearSelection, selected, filteredRows, confirmDelete, confirmRes
 
               <!-- Checkbox -->
               <td v-if="selectable" :class="[densityClass, 'w-10 border-b border-gray-100 dark:border-gray-700/60']">
-                <input type="checkbox"
-                       :checked="selected.includes(rowId(row))"
-                       class="cursor-pointer w-4 h-4 rounded border-4 border-gray-200 dark:border-gray-500"
-                       style="accent-color:#7c3aed"
-                       @change="toggleRow(row, idx, $event as MouseEvent)"
-                       :aria-label="`Sélectionner la ligne ${idx + 1}`"/>
+                <AppCheckbox :model-value="selected.includes(rowId(row))" @toggle="(_c: boolean, shift: boolean) => toggleRow(row, idx, { shiftKey: shift } as MouseEvent)" :aria-label="`Sélectionner la ligne ${idx + 1}`"/>
               </td>
 
               <!-- Cellules -->
