@@ -27,10 +27,17 @@ class AuthController extends Controller
         $request->validate([
             'email'    => 'required|email',
             'password' => 'required|string',
+            'role'     => 'nullable|in:super_admin,admin,teacher,parent,student',
         ]);
 
         if (Auth::attempt(['email' => $request->email, 'password' => $request->password])) {
             $user = Auth::user();
+
+            // L'onglet de rôle choisi doit correspondre au type du compte
+            if ($request->filled('role') && ! $this->roleMatches($request->role, (int) $user->user_type)) {
+                Auth::logout();
+                return back()->with('error', "Ce compte n'appartient pas au profil sélectionné.");
+            }
 
             if ($user->status != 1) {
                 Auth::logout();
@@ -140,6 +147,19 @@ class AuthController extends Controller
 
         return redirect($this->redirectByRole($user->user_type)->getTargetUrl())
             ->with('success', 'Votre mot de passe a été mis à jour avec succès. Bienvenue !');
+    }
+
+    /** Correspondance onglet de connexion → user_type (les rôles personnalisés >= 5 relèvent de « Administration »). */
+    private function roleMatches(string $role, int $userType): bool
+    {
+        return match ($role) {
+            'super_admin' => $userType === 0,
+            'admin'       => $userType === 1 || $userType >= 5,
+            'teacher'     => $userType === 2,
+            'student'     => $userType === 3,
+            'parent'      => $userType === 4,
+            default       => false,
+        };
     }
 
     private function redirectByRole(int $userType)

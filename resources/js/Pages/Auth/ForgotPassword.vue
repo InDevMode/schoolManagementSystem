@@ -1,8 +1,8 @@
 <template>
-    <GuestLayout>
+    <GuestLayout illustration="/images/login1.png">
         <!-- Icône + Titre -->
-        <div class="mb-8">
-            <div class="w-14 h-14 rounded-2xl flex items-center justify-center mb-5 transition-colors duration-300"
+        <div class="mb-8 text-center">
+            <div class="w-14 h-14 rounded-2xl flex items-center justify-center mb-5 mx-auto transition-colors duration-300"
                  :style="iconBoxStyle">
                 <svg class="w-7 h-7" style="color: #7B74F0;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -31,7 +31,7 @@
                     Adresse email
                 </label>
                 <div class="relative">
-                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                         <svg class="w-4 h-4 transition-colors duration-300"
                              :style="{ color: isDark ? '#9d96f5' : '#7B74F0' }"
                              fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -44,7 +44,7 @@
                         type="email"
                         placeholder="votre@email.com"
                         required
-                        class="w-full pl-10 pr-4 py-3 rounded-xl text-sm outline-none transition-all duration-200 focus:ring-2 focus:ring-violet-500"
+                        class="w-full pl-10 pr-4 py-3 rounded-full text-sm outline-none transition-all duration-200 focus:ring-2 focus:ring-violet-500"
                         :class="form.errors.email ? 'ring-2 ring-red-500' : ''"
                         :style="inputStyle"
                     />
@@ -55,8 +55,8 @@
             <button
                 type="submit"
                 :disabled="form.processing"
-                class="w-full py-3.5 px-4 rounded-xl font-semibold text-sm text-white transition-all duration-200 flex items-center justify-center gap-2 hover:opacity-90 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
-                style="background: #7B74F0; box-shadow: 0 4px 20px rgba(123,116,240,0.40);"
+                class="w-full py-3.5 px-4 rounded-full font-semibold text-sm text-white transition-all duration-200 flex items-center justify-center gap-2 hover:opacity-90 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
+                style="background: linear-gradient(135deg,#8f89f6 0%,#7B74F0 45%,#5b4fd4 100%); box-shadow: 0 8px 24px rgba(123,116,240,0.40);"
             >
                 <svg v-if="form.processing" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
