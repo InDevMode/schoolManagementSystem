@@ -1,8 +1,8 @@
 <template>
-    <header class="sticky top-0 z-20 h-14 flex items-center px-5 gap-4
-                   bg-white dark:bg-gray-900
-                   border-b border-gray-100 dark:border-gray-800
-                   shadow-sm">
+    <header class="sticky top-3 z-20 h-14 flex items-center px-4 gap-4 mx-4 sm:mx-6 mt-3 rounded-2xl
+                   bg-white/85 dark:bg-gray-900/85 backdrop-blur-xl
+                   border border-gray-100 dark:border-gray-800
+                   shadow-lg shadow-gray-900/[0.04] dark:shadow-black/20">
 
         <!-- ── Hamburger mobile ── -->
         <button

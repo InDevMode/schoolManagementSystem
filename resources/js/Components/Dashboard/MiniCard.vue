@@ -3,10 +3,10 @@
         :is="href ? 'a' : 'div'"
         :href="href"
         :class="[
-            'relative overflow-hidden rounded-2xl p-4 bg-white dark:bg-gray-800',
-            'border border-gray-100 dark:border-gray-700/60 shadow-sm',
+            'relative overflow-hidden rounded-3xl p-5 bg-white dark:bg-gray-800',
+            'border border-gray-100 dark:border-gray-700/60 shadow-sm shadow-gray-900/[0.03]',
             'transition-all duration-300 ease-out',
-            href ? 'cursor-pointer hover:shadow-lg hover:-translate-y-1' : '',
+            href ? 'cursor-pointer hover:shadow-xl hover:shadow-gray-900/[0.06] hover:-translate-y-0.5' : '',
         ]"
     >
         <!-- Déco fond -->
@@ -14,13 +14,13 @@
 
         <!-- Icône -->
         <div class="relative mb-2">
-            <div :class="['w-10 h-10 rounded-xl flex items-center justify-center shadow-md', iconContainerBg]">
-                <NavIcon :name="icon" class="w-4 h-4 text-white drop-shadow"/>
+            <div :class="['w-11 h-11 rounded-2xl flex items-center justify-center', iconContainerBg]">
+                <NavIcon :name="icon" class="w-4 h-4 "/>
             </div>
         </div>
 
         <!-- Valeur + label -->
-        <p class="relative text-xl font-black text-gray-900 dark:text-white leading-none tabular-nums">
+        <p class="relative text-xl font-bold tracking-tight text-gray-900 dark:text-white leading-none tabular-nums">
             {{ typeof value === 'number' ? value.toLocaleString('fr-FR') : value }}
         </p>
         <p class="relative text-xs text-gray-500 dark:text-gray-400 mt-1 font-medium truncate">{{ label }}</p>
@@ -34,6 +34,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import { tileFromGradient } from '@/Utils/tile';
 import NavIcon from '@/Components/Layout/NavIcon.vue';
 
 const props = defineProps<{
@@ -55,6 +56,6 @@ const colorMap: Record<string, { gradient: string; bubble: string }> = {
 };
 
 const p               = computed(() => colorMap[props.color ?? 'slate']);
-const iconContainerBg = computed(() => p.value.gradient);
+const iconContainerBg = computed(() => tileFromGradient(p.value.gradient));
 const bubbleBg        = computed(() => p.value.bubble);
 </script>

@@ -3,10 +3,10 @@
         :is="href ? 'a' : 'div'"
         :href="href"
         :class="[
-            'relative overflow-hidden rounded-2xl p-4 bg-white dark:bg-gray-800',
-            'border border-gray-100 dark:border-gray-700/60 shadow-sm',
+            'relative overflow-hidden rounded-3xl p-5 bg-white dark:bg-gray-800',
+            'border border-gray-100 dark:border-gray-700/60 shadow-sm shadow-gray-900/[0.03]',
             'transition-all duration-300 ease-out',
-            href ? 'cursor-pointer hover:shadow-lg hover:-translate-y-1 hover:border-opacity-60' : '',
+            href ? 'cursor-pointer hover:shadow-xl hover:shadow-gray-900/[0.06] hover:-translate-y-0.5 hover:border-opacity-60' : '',
         ]"
     >
         <!-- Fond coloré pastel en haut à droite (déco) -->
@@ -17,8 +17,8 @@
         <!-- Ligne supérieure : icône 3D + trend -->
         <div class="relative flex items-start justify-between mb-3">
             <!-- Icône avec fond dégradé coloré -->
-            <div :class="['w-12 h-12 rounded-xl flex items-center justify-center shadow-md flex-shrink-0', iconContainerBg]">
-                <svg class="w-6 h-6 text-white drop-shadow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div :class="['w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0', iconContainerBg]">
+                <svg class="w-6 h-6 " fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" :d="iconPath"/>
                 </svg>
             </div>
@@ -41,7 +41,7 @@
 
         <!-- Valeur principale -->
         <div class="relative">
-            <p class="text-2xl font-black text-gray-900 dark:text-white leading-none tabular-nums">
+            <p class="text-3xl font-bold tracking-tight text-gray-900 dark:text-white leading-none tabular-nums">
                 <span v-if="prefix" class="text-sm font-semibold text-gray-400 mr-0.5">{{ prefix }}</span>
                 {{ typeof value === 'number' ? value.toLocaleString('fr-FR') : value }}
                 <span v-if="suffix" class="text-sm font-semibold text-gray-400 ml-0.5">{{ suffix }}</span>
@@ -86,6 +86,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import { tileFromGradient } from '@/Utils/tile';
 
 interface Props {
     label:    string;
@@ -149,7 +150,7 @@ const colorMap: Record<string, { gradient: string; bubble: string; spark: string
 };
 
 const c               = computed(() => colorMap[props.color]);
-const iconContainerBg = computed(() => c.value.gradient);
+const iconContainerBg = computed(() => tileFromGradient(c.value.gradient));
 const bubbleBg        = computed(() => c.value.bubble);
 const sparkColor      = computed(() => c.value.spark);
 const iconPath        = computed(() => props.icon);

@@ -83,17 +83,17 @@
     <!-- Sidebar -->
     <aside
         :class="[
-            'fixed top-0 left-0 h-full z-40 flex flex-col transition-all duration-300 ease-in-out select-none',
+            'fixed top-3 left-3 bottom-3 z-40 flex flex-col transition-all duration-300 ease-in-out select-none rounded-3xl',
             // Largeur selon état collapsed
             collapsed ? 'w-[72px]' : 'w-64',
             // Mobile : slide depuis la gauche
-            mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0',
+            mobileOpen ? 'translate-x-0' : '-translate-x-[120%] lg:translate-x-0',
             // Couleurs
-            'bg-white dark:bg-gray-900 border-r border-gray-100 dark:border-gray-800',
+            'bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 shadow-xl shadow-gray-900/[0.06] dark:shadow-black/30',
         ]"
     >
         <!-- ── En-tête sidebar ── -->
-        <div class="flex items-center h-16 px-3 gap-2 flex-shrink-0 border-b border-gray-100 dark:border-gray-800">
+        <div class="flex items-center h-16 px-4 gap-2 flex-shrink-0">
             <!-- Logo + nom -->
             <Link :href="homeLink" class="flex items-center gap-2.5 flex-1 min-w-0">
                 <div class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md"

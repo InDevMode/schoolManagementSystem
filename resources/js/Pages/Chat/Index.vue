@@ -6,7 +6,7 @@
             @toggle="sidebarCollapsed = !sidebarCollapsed" @close="mobileSidebarOpen = false" />
 
         <!-- -- Contenu principal -- -->
-        <div :class="['flex flex-col flex-1 min-w-0 transition-all duration-300 overflow-hidden', sidebarCollapsed ? 'lg:ml-[72px]' : 'lg:ml-64']">
+        <div :class="['flex flex-col flex-1 min-w-0 transition-all duration-300 overflow-hidden', sidebarCollapsed ? 'lg:ml-[6rem]' : 'lg:ml-[17.5rem]']">
             <AppTopbar @open-mobile="mobileSidebarOpen = true" />
 
             <!-- -- Corps chat 3 colonnes -- -->

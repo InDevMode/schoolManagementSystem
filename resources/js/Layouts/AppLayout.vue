@@ -50,14 +50,14 @@
         <div
             :class="[
                 'flex flex-col flex-1 min-w-0 transition-all duration-300 ease-in-out',
-                sidebarCollapsed ? 'lg:ml-[72px]' : 'lg:ml-64',
+                sidebarCollapsed ? 'lg:ml-[6rem]' : 'lg:ml-[17.5rem]',
             ]"
         >
             <!-- Topbar -->
             <AppTopbar @open-mobile="mobileSidebarOpen = true" />
 
             <!-- Contenu de la page avec transition douce -->
-            <main class="flex-1 px-6 py-6 overflow-auto">
+            <main class="flex-1 px-4 sm:px-6 pt-5 pb-8 overflow-auto">
                 <Transition
                     enter-active-class="transition-all duration-500 ease-out"
                     enter-from-class="opacity-0 translate-y-3"
