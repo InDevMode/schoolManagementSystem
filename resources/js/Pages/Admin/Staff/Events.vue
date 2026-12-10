@@ -122,12 +122,7 @@
                     <AppInput v-model="evForm.end_time"   label="Heure de fin"   type="time"/>
                 </div>
                 <AppInput v-model="evForm.location" label="Lieu" placeholder="Salle, terrain..."/>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Description</label>
-                    <textarea v-model="evForm.description" rows="3"
-                        class="w-full text-sm rounded-xl border border-gray-200 dark:border-gray-600 bg-transparent px-3 py-2 dark:text-gray-300 placeholder-gray-300 dark:placeholder-gray-600"
-                        placeholder="Détails de l'événement..."/>
-                </div>
+                <AppTextarea v-model="evForm.description" label="Description" :rows="3"/>
             </form>
             <template #footer>
                 <AppButton variant="ghost" @click="showForm = false">Annuler</AppButton>
@@ -176,7 +171,7 @@
 import { fmtDate } from '@/Utils/dateFormat';
 import { ref, computed } from 'vue';
 import { useForm, router } from '@inertiajs/vue3';
-import { PageHeader, AppButton, AppInput, AppSelect, AppModal, DataTable } from '@/Components/UI';
+import { PageHeader, AppButton, AppInput, AppSelect, AppModal, DataTable, AppTextarea } from '@/Components/UI';
 import { useToast } from '@/Composables/useToast';
 
 const toast = useToast();

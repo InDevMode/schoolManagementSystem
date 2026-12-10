@@ -85,17 +85,7 @@
         <div class="card p-6">
             <h2 class="text-base font-semibold text-gray-900 dark:text-white mb-4">Votre soumission</h2>
             <form @submit.prevent="submitHomework" class="space-y-4">
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
-                        Description / Commentaire
-                    </label>
-                    <textarea
-                        v-model="form.description"
-                        rows="4"
-                        class="w-full rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
-                        placeholder="Décrivez votre travail ou ajoutez un commentaire…"
-                    />
-                </div>
+                <AppTextarea v-model="form.description" label="Description / Commentaire" :rows="4"/>
                 <div>
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
                         Document <span class="text-gray-400 font-normal">(optionnel)</span>
@@ -153,7 +143,7 @@
 import { fmtDate } from '@/Utils/dateFormat';
 import { ref, computed } from 'vue';
 import { router, Link } from '@inertiajs/vue3';
-import { AppButton, FileTypeIcon } from '@/Components/UI';
+import { AppButton, FileTypeIcon, AppTextarea } from '@/Components/UI';
 import { useToast } from '@/Composables/useToast';
 
 interface Attachment {

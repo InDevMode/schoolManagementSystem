@@ -40,23 +40,12 @@
         <!--    Filtres    -->
         <div class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm p-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
-                <input v-model="filters.name"          type="text" placeholder="Nom..."       class="input-field" @keyup.enter="applyFilters"/>
-                <input v-model="filters.last_name"     type="text" placeholder="Prénoms..."   class="input-field" @keyup.enter="applyFilters"/>
-                <input v-model="filters.email"         type="text" placeholder="Email..."     class="input-field" @keyup.enter="applyFilters"/>
-                <input v-model="filters.mobile_number" type="text" placeholder="Téléphone..." class="input-field" @keyup.enter="applyFilters"/>
-                <select v-model="filters.user_type" class="input-field">
-                    <option value="">Tous les rôles</option>
-                    <option value="0">Super Administrateur</option>
-                    <option value="1">Administrateur</option>
-                    <option value="2">Professeur</option>
-                    <option value="3">Apprenant</option>
-                    <option value="4">Parent</option>
-                </select>
-                <select v-model="filters.status" class="input-field">
-                    <option value="">Tous les statuts</option>
-                    <option value="1">Actif</option>
-                    <option value="0">Inactif</option>
-                </select>
+                <AppInput v-model="filters.name" placeholder="Nom..." @keyup.enter="applyFilters"/>
+                <AppInput v-model="filters.last_name" placeholder="Prénoms..." @keyup.enter="applyFilters"/>
+                <AppInput v-model="filters.email" placeholder="Email..." @keyup.enter="applyFilters"/>
+                <AppInput v-model="filters.mobile_number" placeholder="Téléphone..." @keyup.enter="applyFilters"/>
+                <AppSelect v-model="filters.user_type" :options="userTypeOptions" placeholder="Tous les rôles" clearable @change="applyFilters"/>
+                <AppSelect v-model="filters.status" :options="statusOptions" placeholder="Tous les statuts" clearable @change="applyFilters"/>
             </div>
             <div class="flex items-center gap-2 mt-3">
                 <button @click="applyFilters"
@@ -74,13 +63,7 @@
                 </button>
                 <div class="ml-auto flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
                     <span>Afficher</span>
-                    <select v-model="perPage" class="input-field !w-20 !py-1.5" @change="applyFilters">
-                        <option value="5">5</option>
-                        <option value="10">10</option>
-                        <option value="20">20</option>
-                        <option value="50">50</option>
-                        <option value="100">100</option>
-                    </select>
+                    <AppSelect v-model="perPage" :options="perPageOptions" :block="false" class="w-24" @change="applyFilters"/>
                     <span>par page</span>
                 </div>
             </div>
@@ -116,7 +99,7 @@
                     <thead>
                         <tr class="border-b border-gray-100 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50">
                             <th class="px-4 py-1.5 text-left w-10">
-                                <input type="checkbox" class="checkbox-field" :checked="allSelected" @change="toggleSelectAll"/>
+                                <AppCheckbox :model-value="allSelected" @update:model-value="toggleSelectAll"/>
                             </th>
                             <th class="px-4 py-1.5 text-left font-semibold text-gray-600 dark:text-gray-300 whitespace-nowrap">Utilisateur</th>
                             <th class="px-4 py-1.5 text-left font-semibold text-gray-600 dark:text-gray-300 whitespace-nowrap">Email</th>
@@ -140,9 +123,7 @@
 
                                 <!-- Checkbox -->
                                 <td class="px-4 py-1.5">
-                                    <input type="checkbox" class="checkbox-field"
-                                           :checked="selectedIds.includes(u.id)"
-                                           @change="toggleSelect(u.id)"/>
+                                    <AppCheckbox :model-value="selectedIds.includes(u.id)" @update:model-value="toggleSelect(u.id)"/>
                                 </td>
 
                                 <!-- Utilisateur -->
@@ -522,70 +503,20 @@
         <!-- ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
              MODAL MODIFICATION
         ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ -->
-        <Teleport to="body">
-            <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0" enter-to-class="opacity-100"
-                        leave-active-class="transition duration-150 ease-in" leave-from-class="opacity-100" leave-to-class="opacity-0">
-                <div v-if="editTarget" class="fixed inset-0 z-[10000] flex items-center justify-center p-4">
-                    <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" @click="editTarget = null"/>
-                    <div class="relative w-full max-w-lg bg-white dark:bg-gray-800 rounded-2xl shadow-2xl overflow-hidden">
-                        <!-- Illustration background subtile -->
-                        <div class="pointer-events-none absolute inset-0 modal-bg-illustration" aria-hidden="true" />
-                        <!-- Titre -->
-                        <div class="flex items-center justify-between px-6 pt-5 pb-4 border-b border-gray-100 dark:border-gray-700">
-                            <div class="flex items-center gap-3">
-                                <div class="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center">
-                                    <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-                                    </svg>
-                                </div>
-                                <div>
-                                    <h3 class="text-base font-bold text-gray-900 dark:text-white">Modifier l'utilisateur</h3>
-                                    <p class="text-xs text-gray-500 dark:text-gray-400">{{ editTarget.last_name }} {{ editTarget.name }}</p>
-                                </div>
-                            </div>
-                            <button @click="editTarget = null"
-                                    class="w-8 h-8 rounded-xl flex items-center justify-center bg-red-500 hover:bg-red-600 text-white transition-colors shadow-sm">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                                </svg>
-                            </button>
-                        </div>
-                        <!-- Formulaire -->
-                        <form @submit.prevent="submitEdit" class="p-6 space-y-4">
+        <AppModal :model-value="!!editTarget" @update:model-value="v => !v && (editTarget = null)"
+                  title="Modifier l'utilisateur" :subtitle="editTarget ? `${editTarget.last_name} ${editTarget.name}` : ''" size="md">
+            <form @submit.prevent="submitEdit" id="user-edit-form" class="space-y-4">
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div>
-                                    <label class="form-label">Prénoms <span class="text-red-500">*</span></label>
-                                    <input v-model="editForm.last_name" type="text" class="input-field" required/>
-                                </div>
-                                <div>
-                                    <label class="form-label">Nom <span class="text-red-500">*</span></label>
-                                    <input v-model="editForm.name" type="text" class="input-field" required/>
-                                </div>
+                                <AppInput v-model="editForm.last_name" type="text" label="Prénoms" required/>
+                                <AppInput v-model="editForm.name" type="text" label="Nom" required/>
                                 <div class="sm:col-span-2">
-                                    <label class="form-label">Email <span class="text-red-500">*</span></label>
-                                    <input v-model="editForm.email" type="email" class="input-field" required/>
+                                    <AppInput v-model="editForm.email" type="email" label="Email" required/>
                                 </div>
-                                <div>
-                                    <label class="form-label">Téléphone</label>
-                                    <input v-model="editForm.mobile_number" type="text" class="input-field"/>
-                                </div>
-                                <div>
-                                    <label class="form-label">Statut <span class="text-red-500">*</span></label>
-                                    <select v-model="editForm.status" class="input-field" required>
-                                        <option value="" disabled>Sélectionner un statut</option>
-                                        <option value="1">Actif</option>
-                                        <option value="0">Inactif</option>
-                                    </select>
-                                </div>
+                                <AppInput v-model="editForm.mobile_number" type="text" label="Téléphone"/>
+                                <AppSelect v-model="editForm.status" label="Statut" required :options="statusOptions" placeholder="Sélectionner un statut"/>
                                 <!-- Rôle -->
                                 <div class="sm:col-span-2">
-                                    <label class="form-label">Rôle <span class="text-red-500">*</span></label>
-                                    <select v-model="editForm.user_type" class="input-field" required>
-                                        <option value="" disabled>Sélectionner un rôle</option>
-                                        <option v-for="r in roles" :key="r.id" :value="r.user_type">
-                                            {{ r.label }}
-                                        </option>
-                                    </select>
+                                    <AppSelect v-model="editForm.user_type" label="Rôle" required :options="roleOptions" placeholder="Sélectionner un rôle"/>
                                     <p class="text-xs text-gray-400 dark:text-gray-500 mt-1">
                                         Changer le rôle met à  jour automatiquement les permissions associées.
                                     </p>
@@ -596,114 +527,47 @@
                                 {{ editError }}
                             </p>
                         </form>
-                        <!-- Footer -->
-                        <div class="flex gap-3 px-6 pb-6">
-                            <button @click="editTarget = null"
-                                    class="flex-1 px-4 py-2.5 rounded-xl text-sm font-medium bg-gray-300 dark:bg-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-400 dark:hover:bg-gray-500 transition-colors shadow-sm">
-                                Annuler
-                            </button>
-                            <button @click="submitEdit" :disabled="saving"
-                                    class="flex-1 px-4 py-2.5 rounded-xl text-sm font-medium bg-emerald-600 hover:bg-emerald-700
-                                           text-white transition-colors disabled:opacity-50 flex items-center justify-center gap-2">
-                                <svg v-if="saving" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
-                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
-                                </svg>
-                                {{ saving ? 'Enregistrement...' : 'Enregistrer' }}
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </Transition>
-        </Teleport>
+            <template #footer>
+                <AppButton variant="close" @click="editTarget = null">Annuler</AppButton>
+                <AppButton variant="success" type="submit" form="user-edit-form" :loading="saving">
+                    {{ saving ? 'Enregistrement...' : 'Enregistrer' }}
+                </AppButton>
+            </template>
+        </AppModal>
 
         <!-- ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
              MODAL CONFIRMATION RÉINITIALISATION MDP
         ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ -->
-        <Teleport to="body">
-            <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0" enter-to-class="opacity-100"
-                        leave-active-class="transition duration-150 ease-in" leave-from-class="opacity-100" leave-to-class="opacity-0">
-                <div v-if="resetTarget" class="fixed inset-0 z-[10000] flex items-center justify-center p-4">
-                    <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" @click="resetTarget = null"/>
-                    <div class="relative w-full max-w-sm bg-white dark:bg-gray-800 rounded-2xl shadow-2xl overflow-hidden">
-                        <!-- Illustration background subtile -->
-                        <div class="pointer-events-none absolute inset-0 modal-bg-illustration" aria-hidden="true" />
-                        <div class="flex flex-col items-center px-6 pt-8 pb-4 text-center">
-                            <div class="w-14 h-14 rounded-full bg-amber-50 dark:bg-amber-900/30 flex items-center justify-center mb-4">
-                                <svg class="w-7 h-7 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
-                                </svg>
-                            </div>
-                            <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-1">Réinitialiser le mot de passe</h3>
-                            <p class="text-sm text-gray-500 dark:text-gray-400">
-                                Un nouveau mot de passe aléatoire sera généré et envoyé par email à 
-                                <strong class="text-gray-800 dark:text-gray-200">{{ resetTarget.last_name }} {{ resetTarget.name }}</strong>
-                                (<span class="font-mono text-xs">{{ resetTarget.email }}</span>).
-                            </p>
-                        </div>
-                        <div class="px-6 pb-6 flex gap-3 mt-2">
-                            <button @click="resetTarget = null"
-                                    class="flex-1 px-4 py-2.5 rounded-xl text-sm font-medium bg-gray-300 dark:bg-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-400 dark:hover:bg-gray-500 transition-colors shadow-sm">
-                                Annuler
-                            </button>
-                            <button @click="executeReset" :disabled="resetting"
-                                    class="flex-1 px-4 py-2.5 rounded-xl text-sm font-medium bg-amber-500 hover:bg-amber-600
-                                           text-white transition-colors disabled:opacity-50 flex items-center justify-center gap-2">
-                                <svg v-if="resetting" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
-                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
-                                </svg>
-                                {{ resetting ? 'Envoi...' : 'Confirmer' }}
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </Transition>
-        </Teleport>
+        <AppModal :model-value="!!resetTarget" @update:model-value="v => !v && (resetTarget = null)" title="Réinitialiser le mot de passe" size="sm">
+            <p class="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+                Un nouveau mot de passe aléatoire sera généré et envoyé par email à
+                <strong class="text-gray-900 dark:text-white">{{ resetTarget?.last_name }} {{ resetTarget?.name }}</strong>
+                (<span class="font-mono text-xs">{{ resetTarget?.email }}</span>).
+            </p>
+            <template #footer>
+                <AppButton variant="close" @click="resetTarget = null">Annuler</AppButton>
+                <AppButton variant="warning" :loading="resetting" @click="executeReset">
+                    {{ resetting ? 'Envoi...' : 'Confirmer' }}
+                </AppButton>
+            </template>
+        </AppModal>
 
         <!-- ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
              MODAL CONFIRMATION SUPPRESSION
         ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ -->
-        <Teleport to="body">
-            <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0" enter-to-class="opacity-100"
-                        leave-active-class="transition duration-150 ease-in" leave-from-class="opacity-100" leave-to-class="opacity-0">
-                <div v-if="deleteTarget" class="fixed inset-0 z-[10000] flex items-center justify-center p-4">
-                    <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" @click="deleteTarget = null"/>
-                    <div class="relative w-full max-w-sm bg-white dark:bg-gray-800 rounded-2xl shadow-2xl overflow-hidden">
-                        <!-- Illustration background subtile -->
-                        <div class="pointer-events-none absolute inset-0 modal-bg-illustration" aria-hidden="true" />
-                        <div class="flex flex-col items-center px-6 pt-8 pb-4 text-center">
-                            <div class="w-14 h-14 rounded-full bg-red-50 dark:bg-red-900/30 flex items-center justify-center mb-4">
-                                <svg class="w-7 h-7 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                                </svg>
-                            </div>
-                            <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-1">Supprimer l'utilisateur</h3>
-                            <p class="text-sm text-gray-500 dark:text-gray-400">
-                                àtes-vous sà»r de vouloir supprimer
-                                <strong class="text-gray-800 dark:text-gray-200">{{ deleteTarget.last_name }} {{ deleteTarget.name }}</strong> ?
-                                Cette action est réversible depuis les journaux.
-                            </p>
-                        </div>
-                        <div class="px-6 pb-6 flex gap-3 mt-2">
-                            <button @click="deleteTarget = null"
-                                    class="flex-1 px-4 py-2.5 rounded-xl text-sm font-medium bg-gray-300 dark:bg-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-400 dark:hover:bg-gray-500 transition-colors shadow-sm">
-                                Annuler
-                            </button>
-                            <button @click="executeDelete" :disabled="deleting"
-                                    class="flex-1 px-4 py-2.5 rounded-xl text-sm font-medium bg-red-600 hover:bg-red-700
-                                           text-white transition-colors disabled:opacity-50 flex items-center justify-center gap-2">
-                                <svg v-if="deleting" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
-                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
-                                </svg>
-                                {{ deleting ? 'Suppression...' : 'Supprimer' }}
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </Transition>
-        </Teleport>
+        <AppModal :model-value="!!deleteTarget" @update:model-value="v => !v && (deleteTarget = null)" title="Supprimer l'utilisateur" size="sm">
+            <p class="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
+                Êtes-vous sûr de vouloir supprimer
+                <strong class="text-gray-900 dark:text-white">{{ deleteTarget?.last_name }} {{ deleteTarget?.name }}</strong> ?
+                Cette action est réversible depuis les journaux.
+            </p>
+            <template #footer>
+                <AppButton variant="close" @click="deleteTarget = null">Annuler</AppButton>
+                <AppButton variant="danger" :loading="deleting" @click="executeDelete">
+                    {{ deleting ? 'Suppression...' : 'Supprimer' }}
+                </AppButton>
+            </template>
+        </AppModal>
 
     </div>
 </template>
@@ -713,7 +577,7 @@ import { fmtDate } from '@/Utils/dateFormat';
 import { ref, reactive, computed, onMounted, onUnmounted } from 'vue';
 import { router, Link, usePage } from '@inertiajs/vue3';
 import { useToast } from '@/Composables/useToast';
-import { PageHeader } from '@/Components/UI';
+import { PageHeader, AppInput, AppSelect, AppCheckbox, AppModal, AppButton } from '@/Components/UI';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import type { PageProps } from '@/types';
 
@@ -798,6 +662,14 @@ const goToPage = (url: string) => router.get(url, {}, { preserveState: true });
 
 //    Sélection             
 const selectedIds = ref<number[]>([]);
+const userTypeOptions = [
+    { value: '0', label: 'Super Administrateur' }, { value: '1', label: 'Administrateur' },
+    { value: '2', label: 'Professeur' }, { value: '3', label: 'Apprenant' }, { value: '4', label: 'Parent' },
+];
+const statusOptions  = [{ value: '1', label: 'Actif' }, { value: '0', label: 'Inactif' }];
+const perPageOptions = [5, 10, 20, 50, 100].map(n => ({ value: String(n), label: String(n) }));
+const roleOptions    = computed(() => props.roles.map((r: any) => ({ value: String(r.user_type), label: r.label })));
+
 const allSelected = computed(() =>
     props.users.data.length > 0 && props.users.data.every(u => selectedIds.value.includes(u.id))
 );
@@ -1017,20 +889,6 @@ const permBadgeClass = (n: number) =>
 </script>
 
 <style scoped>
-.input-field {
-    @apply w-full px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-600
-           bg-white dark:bg-gray-700 text-sm text-gray-700 dark:text-gray-200
-           placeholder-gray-400 dark:placeholder-gray-500
-           focus:outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-400
-           transition-all duration-150;
-}
-.checkbox-field {
-    @apply w-4 h-4 rounded border-gray-300 dark:border-gray-600 text-violet-600
-           focus:ring-violet-500/30 cursor-pointer;
-}
-.form-label {
-    @apply block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1;
-}
 .info-card {
     @apply bg-gray-50 dark:bg-gray-700/50 rounded-xl p-3 border border-gray-100 dark:border-gray-600;
 }

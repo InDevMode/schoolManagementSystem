@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { AppCheckbox } from '@/Components/UI';
 import { ref, computed, watch } from 'vue';
 import { router } from '@inertiajs/vue3';
 
@@ -195,11 +196,7 @@ const avatarUrl     = (u: UserItem) => u.profile_picture ? `/upload/profile/${u.
             <div class="card p-4 space-y-3">
                 <!-- Tout sélectionner -->
                 <label class="flex items-center gap-2.5 cursor-pointer group">
-                    <input type="checkbox" :checked="allRolePermsChecked"
-                           class="w-4 h-4 rounded border-gray-300 dark:border-gray-600 cursor-pointer"
-                           style="accent-color:#7B74F0"
-                           :disabled="selectedRole?.name === 'super_admin'"
-                           @change="toggleAllRolePerms"/>
+                    <AppCheckbox bare :model-value="allRolePermsChecked" :disabled="selectedRole?.name === 'super_admin'" @change="toggleAllRolePerms"/>
                     <span class="text-sm text-gray-700 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-white transition-colors">Tout sélectionner</span>
                 </label>
 
@@ -267,10 +264,7 @@ const avatarUrl     = (u: UserItem) => u.profile_picture ? `/upload/profile/${u.
 
             <div v-for="[mod, perms] in modules" :key="mod" class="card overflow-hidden">
                 <label class="flex items-center gap-3 px-4 py-2.5 bg-gray-50 dark:bg-gray-800/60 border-b border-gray-100 dark:border-gray-700 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700/60 transition-colors">
-                    <input type="checkbox" :checked="isRoleModuleChecked(mod)" :indeterminate="isRoleModuleIndet(mod)"
-                           :disabled="selectedRole?.name === 'super_admin'"
-                           class="w-4 h-4 rounded border-gray-300 dark:border-gray-600 cursor-pointer" style="accent-color:#7B74F0"
-                           @change="toggleRoleModule(mod)"/>
+                    <AppCheckbox bare :model-value="isRoleModuleChecked(mod)" :indeterminate="isRoleModuleIndet(mod)" :disabled="selectedRole?.name === 'super_admin'" @change="toggleRoleModule(mod)"/>
                     <span class="text-xs font-bold text-gray-600 dark:text-gray-300 uppercase tracking-widest flex-1">{{ mod }}</span>
                     <span class="text-xs text-gray-400 tabular-nums font-medium">
                         {{ perms.filter(p => rolePerms.has(p.name)).length }}<span class="text-gray-300 dark:text-gray-600">/{{ perms.length }}</span>
@@ -282,10 +276,7 @@ const avatarUrl     = (u: UserItem) => u.profile_picture ? `/upload/profile/${u.
                            :class="rolePerms.has(perm.name)
                                ? 'border-primary-300 dark:border-primary-600 bg-primary-50/70 dark:bg-primary-900/20'
                                : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-500 hover:bg-gray-50 dark:hover:bg-gray-800'">
-                        <input type="checkbox" :checked="rolePerms.has(perm.name)"
-                               :disabled="selectedRole?.name === 'super_admin'"
-                               class="w-3.5 h-3.5 rounded flex-shrink-0 cursor-pointer" style="accent-color:#7B74F0"
-                               @change="toggleRolePerm(perm.name)"/>
+                        <AppCheckbox bare size="sm" :model-value="rolePerms.has(perm.name)" :disabled="selectedRole?.name === 'super_admin'" @change="toggleRolePerm(perm.name)"/>
                         <span class="text-[11px] font-mono truncate"
                               :class="rolePerms.has(perm.name) ? 'text-primary-700 dark:text-primary-300' : 'text-gray-500 dark:text-gray-400'">
                             {{ perm.name }}
@@ -409,9 +400,7 @@ const avatarUrl     = (u: UserItem) => u.profile_picture ? `/upload/profile/${u.
 
                 <div v-for="[mod, perms] in modules" :key="mod" class="card overflow-hidden">
                     <label class="flex items-center gap-3 px-4 py-2.5 bg-gray-50 dark:bg-gray-800/60 border-b border-gray-100 dark:border-gray-700 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700/60 transition-colors">
-                        <input type="checkbox" :checked="isUserModuleChecked(mod)" :indeterminate="isUserModuleIndet(mod)"
-                               class="w-4 h-4 rounded border-gray-300 dark:border-gray-600 cursor-pointer" style="accent-color:#7B74F0"
-                               @change="toggleUserModule(mod)"/>
+                        <AppCheckbox bare :model-value="isUserModuleChecked(mod)" :indeterminate="isUserModuleIndet(mod)" @change="toggleUserModule(mod)"/>
                         <span class="text-xs font-bold text-gray-600 dark:text-gray-300 uppercase tracking-widest flex-1">{{ mod }}</span>
                         <span class="text-xs text-gray-400 tabular-nums font-medium">
                             {{ perms.filter(p => isFromRole(p.name) || userDirectPerms.has(p.name)).length }}<span class="text-gray-300 dark:text-gray-600">/{{ perms.length }}</span>
@@ -427,12 +416,7 @@ const avatarUrl     = (u: UserItem) => u.profile_picture ? `/upload/profile/${u.
                                            ? 'border-primary-300 dark:border-primary-600 bg-primary-50/70 dark:bg-primary-900/20 cursor-pointer'
                                            : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-500 hover:bg-gray-50 dark:hover:bg-gray-800 cursor-pointer',
                                ]">
-                            <input type="checkbox"
-                                   :checked="isFromRole(perm.name) || userDirectPerms.has(perm.name)"
-                                   :disabled="isFromRole(perm.name)"
-                                   class="w-3.5 h-3.5 rounded flex-shrink-0"
-                                   :style="isFromRole(perm.name) ? 'accent-color:#10b981' : 'accent-color:#7B74F0'"
-                                   @change="toggleUserPerm(perm.name)"/>
+                            <AppCheckbox bare size="sm" :tone="isFromRole(perm.name) ? 'success' : 'primary'" :model-value="isFromRole(perm.name) || userDirectPerms.has(perm.name)" :disabled="isFromRole(perm.name)" @change="toggleUserPerm(perm.name)"/>
                             <span class="text-[11px] font-mono truncate"
                                   :class="isFromRole(perm.name)
                                       ? 'text-emerald-700 dark:text-emerald-400'
