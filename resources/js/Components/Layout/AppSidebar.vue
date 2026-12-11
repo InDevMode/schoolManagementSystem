@@ -132,11 +132,11 @@
                     v-else-if="!item.children"
                     :href="item.href!"
                     :class="[
-                        'group relative flex items-center gap-3 px-3 py-2 rounded-full text-sm font-medium transition-[box-shadow,transform,opacity,background-color,border-color] duration-200',
+                        'group relative flex items-center gap-3 px-3 py-2 rounded-full text-sm font-medium transition-[box-shadow,transform,opacity,background-color,border-color] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-gray-900',
                         collapsed ? 'justify-center' : '',
                         isActive(item)
                             ? 'text-white shadow-lg shadow-primary-500/30'
-                            : 'text-gray-600 dark:text-gray-400 hover:text-white hover:[background:linear-gradient(135deg,#8B4AE3cc,#A874ECcc)]',
+                            : 'text-gray-600 dark:text-gray-400 hover:text-white hover:[background:linear-gradient(135deg,#8B4AE3cc,#A874ECcc)] focus-visible:text-white focus-visible:[background:linear-gradient(135deg,#8B4AE3cc,#A874ECcc)]',
                     ]"
                     :style="isActive(item) ? 'background: linear-gradient(135deg, #8B4AE3, #A874EC)' : ''"
                     @mouseenter="(e: MouseEvent) => { if (collapsed) { hoveredId = item.id; hoveredEl = e.currentTarget as HTMLElement; } }"
@@ -169,7 +169,7 @@
                 <div v-else class="relative group/parent">
                     <button
                         :class="[
-                            'w-full flex items-center gap-3 px-3 py-2 rounded-full text-sm font-medium transition-[box-shadow,transform,opacity,background-color,border-color] duration-200',
+                            'w-full flex items-center gap-3 px-3 py-2 rounded-full text-sm font-medium transition-[box-shadow,transform,opacity,background-color,border-color] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-gray-900',
                             collapsed ? 'justify-center' : '',
                             isParentActive(item)
                                 ? 'text-white shadow-lg shadow-primary-500/30'
@@ -238,7 +238,7 @@
                                 :key="child.id"
                                 :href="child.href!"
                                 :class="[
-                                    'group/child relative flex items-center gap-2.5 pl-6 pr-3 py-2 rounded-full text-sm transition-[box-shadow,transform,opacity,background-color,border-color] duration-200',
+                                    'group/child relative flex items-center gap-2.5 pl-6 pr-3 py-2 rounded-full text-sm transition-[box-shadow,transform,opacity,background-color,border-color] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-gray-900',
                                     isActiveChild(child)
                                         ? 'text-white font-medium shadow-md shadow-primary-500/25'
                                         : 'text-gray-500 dark:text-gray-400 hover:text-white font-normal hover:[background:linear-gradient(135deg,#8B4AE3bb,#A874ECbb)]',
