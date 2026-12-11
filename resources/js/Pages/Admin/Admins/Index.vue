@@ -484,7 +484,7 @@ const submitForm = () => {
     submitting.value = true;
     const url = editTarget.value ? `/admin/admin/edit/${editTarget.value.id}` : '/admin/admin/add';
     router.post(url, data, {
-        onSuccess: () => { showForm.value = false; toast.success(editTarget.value ? 'Administrateur modifié.' : 'Administrateur créé.'); },
+        onSuccess: () => { showForm.value = false; },
         onError:   () => toast.error('Erreur lors de l\'enregistrement.'),
         onFinish:  () => { submitting.value = false; },
     });
@@ -500,7 +500,7 @@ const handleAction = (key: string, row: Record<string, unknown>) => {
 
 const handleDelete = (ids: (string | number)[]) => {
     ids.forEach(id => router.get(`/admin/admin/delete/${id}`, {}, {
-        onSuccess: () => toast.success('Administrateur supprimé.'),
+        onSuccess: () => {},
         onError:   () => toast.error('Erreur lors de la suppression.'),
     }));
 };

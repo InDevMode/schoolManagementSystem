@@ -1,43 +1,32 @@
 <template>
     <Teleport to="body">
-        <div class="fixed top-4 right-4 z-[99999] flex flex-col gap-2 pointer-events-none" style="max-width: 380px;">
+        <div class="fixed top-4 left-1/2 -translate-x-1/2 z-[99999] flex flex-col items-center gap-3 pointer-events-none w-[calc(100vw-2rem)] max-w-[460px]">
             <TransitionGroup
-                enter-active-class="transition duration-300 ease-out"
-                enter-from-class="opacity-0 translate-x-4 scale-95"
-                enter-to-class="opacity-100 translate-x-0 scale-100"
-                leave-active-class="transition duration-200 ease-in"
-                leave-from-class="opacity-100 translate-x-0 scale-100"
-                leave-to-class="opacity-0 translate-x-4 scale-95"
+                enter-active-class="transition duration-500 ease-out"
+                enter-from-class="opacity-0 -translate-y-6 scale-95"
+                enter-to-class="opacity-100 translate-y-0 scale-100"
+                leave-active-class="transition duration-300 ease-in"
+                leave-from-class="opacity-100 translate-y-0 scale-100"
+                leave-to-class="opacity-0 -translate-y-4 scale-95"
+                move-class="transition duration-300"
             >
                 <div
                     v-for="toast in toasts"
                     :key="toast.id"
-                    :class="['pointer-events-auto flex items-start gap-3 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium', variantClass(toast.type)]"
+                    class="pointer-events-auto w-full flex items-center gap-3 pl-3 pr-4 py-2.5 rounded-full border border-white/80 dark:border-white/10 bg-gradient-to-b from-white to-gray-100 dark:from-[#2A1A4D] dark:to-[#1E1238] shadow-[0_10px_30px_-8px_rgba(25,11,46,0.28)] text-sm"
                 >
-                    <!-- Icône -->
-                    <div class="flex-shrink-0 mt-0.5">
-                        <svg v-if="toast.type === 'success'" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                        <svg v-else-if="toast.type === 'error'" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                        <svg v-else-if="toast.type === 'warning'" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                        </svg>
-                        <svg v-else class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                    </div>
+                    <!-- Icône pleine -->
+                    <span :class="['flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-white', iconBg(toast.type)]">
+                        <svg v-if="toast.type === 'success'" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
+                        <svg v-else-if="toast.type === 'error'" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18" /></svg>
+                        <svg v-else-if="toast.type === 'warning'" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v5m0 4h.01" /></svg>
+                        <svg v-else class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 11v6m0-10h.01" /></svg>
+                    </span>
 
-                    <!-- Message -->
-                    <p class="flex-1 leading-snug">{{ toast.message }}</p>
+                    <p class="flex-1 min-w-0 leading-snug font-semibold text-gray-700 dark:text-gray-100">{{ toast.message }}</p>
 
-                    <!-- Fermer -->
-                    <button class="flex-shrink-0 opacity-60 hover:opacity-100 transition-opacity" @click="remove(toast.id)">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                        </svg>
+                    <button class="flex-shrink-0 text-gray-400 hover:text-gray-700 dark:hover:text-white transition-colors" aria-label="Fermer" @click="remove(toast.id)">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
                     </button>
                 </div>
             </TransitionGroup>
@@ -50,10 +39,10 @@ import { useToast } from '@/Composables/useToast';
 
 const { toasts, remove } = useToast();
 
-const variantClass = (type: string) => ({
-    success: 'bg-white dark:bg-gray-800 text-success-700 dark:text-success-300 border-success-200 dark:border-success-800',
-    error:   'bg-white dark:bg-gray-800 text-danger-700 dark:text-danger-300 border-danger-200 dark:border-danger-800',
-    warning: 'bg-white dark:bg-gray-800 text-warning-700 dark:text-warning-300 border-warning-200 dark:border-warning-800',
-    info:    'bg-white dark:bg-gray-800 text-info-700 dark:text-info-300 border-info-200 dark:border-info-800',
-}[type] ?? 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-700');
+const iconBg = (type: string) => ({
+    success: 'bg-emerald-500',
+    error:   'bg-red-600',
+    warning: 'bg-amber-500',
+    info:    'bg-blue-600',
+}[type] ?? 'bg-gray-500');
 </script>

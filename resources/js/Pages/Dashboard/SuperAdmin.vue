@@ -161,8 +161,7 @@
                                     <div class="bg-violet-500 rounded-l-full transition-all" :style="{ width: safePercent(school.total_students, school.total_users) + '%' }"/>
                                     <div class="bg-blue-500 transition-all"                   :style="{ width: safePercent(school.total_teachers, school.total_users) + '%' }"/>
                                     <div class="bg-amber-500 transition-all"                   :style="{ width: safePercent(school.total_parents,  school.total_users) + '%' }"/>
-                                    <div class="bg-red-500 transition-all"                     :style="{ width: safePercent(school.total_admins,   school.total_users) + '%' }"/>
-                                    <div class="bg-emerald-500 rounded-r-full transition-all"  :style="{ width: safePercent(school.total_staff,    school.total_users) + '%' }"/>
+                                    <div class="bg-red-500 rounded-r-full transition-all"      :style="{ width: safePercent(school.total_admins,   school.total_users) + '%' }"/>
                                 </div>
                                 <div class="mt-1 text-[9px] text-gray-400 text-right">{{ safePercent(school.total_students, school.total_users) }}% apprenants</div>
                             </div>
@@ -177,7 +176,7 @@
                             <MiniCard label="Matières"         :value="totalSubject"         icon="book-open"               color="teal"    href="/admin/subject/list"/>
                             <MiniCard label="Assign. matières" :value="totalClassSubject ?? 0" icon="link"                  color="blue"    href="/admin/subject/list"/>
                             <MiniCard label="Périodes"         :value="totalExam"            icon="clipboard-document-list" color="orange"  href="/admin/examinations/period/list"/>
-                            <MiniCard label="Devoirs"          :value="totalHomework ?? 0"   icon="pencil"                  color="rose"    href="/admin/practicalworks/homework/list"/>
+                            <MiniCard label="Devoirs"          :value="totalWork ?? 0"   icon="pencil"                  color="rose"    href="/admin/practicalworks/homework/list"/>
                         </div>
                     </div>
 
@@ -239,7 +238,7 @@
                                     <span class="text-xs text-gray-500">Aujourd'hui</span>
                                     <span class="text-sm font-bold text-emerald-600">{{ (totalFeesCollectionsToday ?? 0).toLocaleString('fr-FR') }}</span>
                                 </div>
-                                <ProgressBar label="Taux collecte" :value="totalFeesCollections ?? 0" :max="totalStudent" color="violet" />
+                                <ProgressBar label="Taux collecte" :value="feesStats?.collectionRate ?? 0" :max="100" color="violet" />
                             </div>
                             <a href="/admin/feescollections/collections/list" class="mt-3 text-center text-xs font-medium text-primary-600 dark:text-primary-400 hover:underline block">
                                 Voir les contributions →
@@ -383,7 +382,7 @@
                         <h2 class="text-base font-semibold text-gray-900 dark:text-white">Sessions & Évaluations</h2>
                     </div>
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                        <KpiCard label="Sessions actives"    :value="totalExam"           color="violet" icon="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                        <KpiCard label="Périodes"           :value="totalExam"           color="violet" icon="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
                         <KpiCard label="Évals ouvertes"      :value="totalOpenEvals ?? 0" color="info"   icon="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
                         <KpiCard label="Notes à valider"     :value="totalPendingGrades ?? 0" color="warning" icon="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                         <KpiCard label="Bulletins brouillon" :value="totalDraftBulletins ?? 0" color="danger"  icon="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
@@ -392,7 +391,8 @@
                         <div class="flex items-center justify-between mb-3">
                             <h3 class="text-sm font-semibold text-gray-900 dark:text-white">Évaluations par type</h3>
                         </div>
-                        <ApexBar :series="evalTypeSeries" :categories="['Interro', 'Devoir', 'Travail maison', 'Examen blanc']" :colors="['#7C3AED','#3B82F6','#10B981','#F59E0B']" :height="150"/>
+                        <ApexBar v-if="evalTypeCategories.length" :series="evalTypeSeries" :categories="evalTypeCategories" :colors="['#8B4AE3','#3B82F6','#10B981','#F59E0B']" :height="150"/>
+                        <p v-else class="py-10 text-center text-sm text-gray-400">Aucune évaluation enregistrée</p>
                     </div>
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
                         <div class="card p-4">
@@ -406,8 +406,8 @@
                                     <span class="text-sm text-gray-700 dark:text-gray-300">Année scolaire</span>
                                     <span class="text-sm font-bold text-gray-900 dark:text-white">{{ currentPeriod?.school_year ?? '—' }}</span>
                                 </div>
-                                <ProgressBar label="Bulletins publiés" :value="totalPublishedBulletins ?? 0" :max="totalStudent || 1" color="success" />
-                                <ProgressBar label="Bulletins brouillon" :value="totalDraftBulletins ?? 0" :max="totalStudent || 1" color="warning" />
+                                <ProgressBar label="Bulletins publiés" :value="totalPublishedBulletins ?? 0" :max="bulletinsTotal" color="success" />
+                                <ProgressBar label="Bulletins brouillon" :value="totalDraftBulletins ?? 0" :max="bulletinsTotal" color="warning" />
                             </div>
                         </div>
                         <div class="card p-4">
@@ -663,8 +663,8 @@
                     <h2 class="text-base font-semibold text-gray-900 dark:text-white">Communication & Tableaux d'affichage</h2>
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                         <KpiCard label="Notices totales"    :value="totalNoticeBoard ?? 0"  color="violet" icon="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/>
-                        <KpiCard label="Devoirs assignés"   :value="totalHomework ?? 0"     color="info"   icon="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
-                        <KpiCard label="Travaux pratiques" :value="totalWork ?? 0"           color="success" icon="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                        <KpiCard label="Devoirs assignés"   :value="totalWork ?? 0"     color="info"   icon="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
+                        <KpiCard label="Devoirs rendus"     :value="totalHomework ?? 0"           color="success" icon="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
                         <KpiCard label="Total Présences"   :value="totalAttendance ?? 0"    color="warning" icon="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
                     </div>
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
@@ -688,7 +688,7 @@
                         </div>
                         <div class="card p-4">
                             <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Activité communication</h3>
-                            <ApexBar :series="commSeries" :categories="months.slice(0, 6)" :colors="['#7C3AED','#3B82F6','#10B981']" :height="150"/>
+                            <ApexBar :series="commSeries" :categories="commCategories" :colors="['#7C3AED','#3B82F6','#10B981']" :height="150"/>
                         </div>
                     </div>
                 </div>
@@ -781,6 +781,8 @@ const props = defineProps<{
     totalAdminMale?: number; totalAdminFemale?: number;
     totalSchools?: number; totalDeletionLogs?: number; totalPermissionAssignments?: number;
     totalClassSubject?: number;
+    evaluationsByType?: { label: string; count: number }[];
+    communicationActivity?: { labels: string[]; series: { name: string; data: number[] }[] };
     attendanceByMonth?: { present: number[]; late: number[]; absent: number[]; halfday: number[] };
     attendanceBySchool?: { school_id: number; school_name: string; present: number; late: number; absent: number; halfday: number }[];
     schoolsStats?: { school_id: number; school_name: string; total_users: number; total_students: number; total_teachers: number; total_parents: number; total_admins: number; total_staff: number }[];
@@ -850,10 +852,10 @@ const attendanceSeries = computed(() => {
         ];
     }
     return [
-        { name: 'Présents',     data: Array(12).fill(props.totalAttendanceStudentPresent) },
-        { name: 'Retards',      data: Array(12).fill(props.totalAttendanceStudentLate) },
-        { name: 'Absents',      data: Array(12).fill(props.totalAttendanceStudentAbsent) },
-        { name: 'Demi-journée', data: Array(12).fill(props.totalAttendanceStudentHalfDay) },
+        { name: 'Présents',     data: Array(12).fill(0) },
+        { name: 'Retards',      data: Array(12).fill(0) },
+        { name: 'Absents',      data: Array(12).fill(0) },
+        { name: 'Demi-journée', data: Array(12).fill(0) },
     ];
 });
 const totalAtt = computed(() =>
@@ -868,10 +870,12 @@ const attendanceRadial = computed(() => [
 ]);
 
 // ── Évals ─────────────────────────────────────────────────────────────────────
-const evalTypeSeries = [{ name: 'Évaluations', data: [12, 8, 15, 5] }];
+const evalTypeCategories = computed(() => (props.evaluationsByType ?? []).map(e => e.label));
+const evalTypeSeries     = computed(() => [{ name: 'Évaluations', data: (props.evaluationsByType ?? []).map(e => e.count) }]);
+const bulletinsTotal     = computed(() => ((props.totalPublishedBulletins ?? 0) + (props.totalDraftBulletins ?? 0)) || 1);
 
 // ── Finance ───────────────────────────────────────────────────────────────────
-const feesRate = computed(() => props.feesStats?.collectionRate ?? Math.round(Math.min(100, (props.totalFeesCollections / (props.totalStudent || 1)) * 100)));
+const feesRate = computed(() => props.feesStats?.collectionRate ?? 0);
 
 const feesAreaSeries = computed(() => {
     const fs = props.feesStats;
@@ -882,8 +886,8 @@ const feesAreaSeries = computed(() => {
         ];
     }
     return [
-        { name: 'Contributions', data: [40, 55, 70, 80, 60, 75, 90, 85, 70, 95, 100, 88] },
-        { name: 'Objectif',      data: [50, 60, 65, 75, 70, 80, 85, 90, 85, 95, 100, 100] },
+        { name: 'Contributions', data: Array(12).fill(0) },
+        { name: 'Montant payé',  data: Array(12).fill(0) },
     ];
 });
 
@@ -971,11 +975,8 @@ const staffRoleSeries = computed(() => Object.values(props.staffRoleData ?? { Pr
 const staffRoleLabels = computed(() => Object.keys(props.staffRoleData ?? { Professeurs: 'Professeurs', Personnel: 'Personnel' }));
 
 // ── Comms ─────────────────────────────────────────────────────────────────────
-const commSeries = [
-    { name: 'Notices',     data: [5, 7, 3, 9, 6, 8] },
-    { name: 'Devoirs',     data: [8, 12, 10, 14, 9, 11] },
-    { name: 'Travaux',     data: [3, 5, 4, 6, 5, 7] },
-];
+const commSeries     = computed(() => props.communicationActivity?.series ?? []);
+const commCategories = computed(() => props.communicationActivity?.labels ?? []);
 
 // ── Quick links ───────────────────────────────────────────────────────────────
 const quickLinks = [
@@ -1009,11 +1010,7 @@ const calendarEventsFormatted = computed<CalEvent[]>(() => {
             },
         }));
     }
-    const m = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0');
-    return [
-        { id: 1, title: 'Conseil de direction',   start: `${m}-05`, color: '#7C3AED', start_time: '09:00', end_time: '11:00', extendedProps: { type_label: 'Admin', location: 'Salle 1' } },
-        { id: 2, title: 'Audit permissions RBAC', start: `${m}-12`, color: '#3B82F6', start_time: '14:00', end_time: '16:00', extendedProps: { type_label: 'Config', location: 'Serveur' } },
-    ] as CalEvent[];
+    return [];
 });
 
 const fmtDay   = (d: string) => d ? new Date(d).getDate() : '';

@@ -173,8 +173,8 @@ const flash  = computed(() => page.props.flash);
 const showPassword = ref(false);
 
 const roles = [
-    { value: 'super_admin', label: 'Super admin' },
-    { value: 'admin',       label: 'Administration' },
+    { value: 'super_admin', label: 'Administration' },
+    { value: 'admin',       label: 'École' },
     { value: 'teacher',     label: 'Enseignant' },
     { value: 'parent',      label: 'Parent' },
     { value: 'student',     label: 'Apprenant' },
