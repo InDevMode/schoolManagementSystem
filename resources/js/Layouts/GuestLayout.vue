@@ -33,8 +33,13 @@
                     Pilotez<br />votre école
                 </h1>
 
-                <!-- Illustration 3D -->
-                <div class="relative z-10 mt-auto flex justify-center items-end flex-1 min-h-0 pb-0">
+                <!-- Slider d'images (géré depuis les paramètres super admin) -->
+                <div v-if="slides.length" class="relative z-10 mt-6 flex-1 min-h-0 flex">
+                    <LoginSlider :slides="slides" />
+                </div>
+
+                <!-- Illustration 3D (repli si aucune image configurée) -->
+                <div v-else class="relative z-10 mt-auto flex justify-center items-end flex-1 min-h-0 pb-0">
                     <!-- halo -->
                     <div class="absolute bottom-0 w-[420px] h-[420px] rounded-full blur-3xl opacity-60 pointer-events-none"
                          style="background: radial-gradient(circle, rgba(139,74,227,0.55), transparent 70%);" />
@@ -106,6 +111,7 @@ withDefaults(defineProps<{ illustration?: string }>(), {
     illustration: '/images/login.png',
 });
 import { usePage } from '@inertiajs/vue3';
+import LoginSlider from '@/Components/Shared/LoginSlider.vue';
 import { useDark, useToggle } from '@vueuse/core';
 
 const isDark     = useDark();
@@ -114,6 +120,8 @@ const toggleDark = useToggle(isDark);
 const page    = usePage();
 const appName = computed(() => (page.props as any).settings?.school_name || 'School Management System');
 const logoUrl = computed(() => (page.props as any).settings?.logo_url ?? null);
+
+const slides   = computed(() => ((page.props as any).loginSlides ?? []) as any[]);
 
 const authBg    = computed(() => (page.props as any).settings?.auth_background ?? null);
 const bgType    = computed(() => authBg.value?.type    ?? 'gradient');

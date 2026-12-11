@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 520" fill="none">
+<defs>
+<linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#EFE6FC"/></linearGradient>
+<linearGradient id="r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A874EC"/><stop offset="1" stop-color="#6D2BD1"/></linearGradient>
+<radialGradient id="g" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#8B4AE3" stop-opacity=".55"/><stop offset="1" stop-color="#8B4AE3" stop-opacity="0"/></radialGradient>
+</defs>
+<circle cx="320" cy="270" r="230" fill="url(#g)"/>
+<!-- carte stats -->
+<rect x="90" y="150" width="400" height="290" rx="28" fill="url(#w)"/>
+<rect x="90" y="150" width="400" height="56" rx="28" fill="#fff"/>
+<circle cx="124" cy="178" r="8" fill="#F472B6"/><circle cx="148" cy="178" r="8" fill="#FBBF24"/><circle cx="172" cy="178" r="8" fill="#34D399"/>
+<rect x="320" y="171" width="136" height="14" rx="7" fill="#E4D6FA"/>
+<!-- barres -->
+<g><rect x="130" y="340" width="44" height="70" rx="12" fill="#C9A8F5"/><rect x="196" y="300" width="44" height="110" rx="12" fill="#A874EC"/><rect x="262" y="320" width="44" height="90" rx="12" fill="#C9A8F5"/><rect x="328" y="262" width="44" height="148" rx="12" fill="url(#r)"/><rect x="394" y="232" width="44" height="178" rx="12" fill="url(#r)"/></g>
+<path d="M142 330 C 200 290, 250 316, 300 268 S 400 230, 432 214" stroke="#FBBF24" stroke-width="6" stroke-linecap="round"/>
+<circle cx="432" cy="214" r="9" fill="#FBBF24" stroke="#fff" stroke-width="4"/>
+<!-- badge % -->
+<rect x="410" y="104" width="130" height="62" rx="20" fill="#2A1450" stroke="#A874EC" stroke-opacity=".6"/>
+<text x="475" y="146" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="30" fill="#fff">94%</text>
+<!-- toque -->
+<g transform="translate(60 40)">
+<path d="M0 62 L120 20 L240 62 L120 104Z" fill="#2A1450"/>
+<path d="M44 84 V130 C44 150 196 150 196 130 V84 L120 110Z" fill="#3B1D72"/>
+<path d="M226 66 V126" stroke="#FBBF24" stroke-width="5" stroke-linecap="round"/><circle cx="226" cy="132" r="9" fill="#FBBF24"/>
+<path d="M0 62 L120 20 L240 62" stroke="#A874EC" stroke-width="3" opacity=".7"/>
+</g>
+<!-- étoiles / confettis -->
+<g><circle cx="560" cy="250" r="8" fill="#F472B6"/><circle cx="76" cy="320" r="6" fill="#34D399"/><rect x="540" y="340" width="14" height="14" rx="3" fill="#FBBF24" transform="rotate(20 547 347)"/><circle cx="570" cy="190" r="4" fill="#fff" opacity=".8"/><circle cx="110" cy="110" r="4" fill="#fff" opacity=".7"/></g>
+</svg>

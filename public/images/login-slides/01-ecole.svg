@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 520" fill="none">
+<defs>
+<linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#E9DDFB"/></linearGradient>
+<linearGradient id="r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A874EC"/><stop offset="1" stop-color="#6D2BD1"/></linearGradient>
+<radialGradient id="g" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#8B4AE3" stop-opacity=".55"/><stop offset="1" stop-color="#8B4AE3" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse cx="320" cy="470" rx="290" ry="40" fill="url(#g)"/>
+<circle cx="320" cy="240" r="210" fill="url(#g)"/>
+<rect x="60" y="440" width="520" height="18" rx="9" fill="#2A1450" opacity=".55"/>
+<!-- bâtiment -->
+<rect x="110" y="250" width="420" height="195" rx="14" fill="url(#w)"/>
+<rect x="250" y="170" width="140" height="275" rx="12" fill="url(#w)"/>
+<path d="M232 176 L320 102 L408 176 Z" fill="url(#r)"/>
+<rect x="224" y="170" width="192" height="14" rx="7" fill="#6D2BD1"/>
+<path d="M95 258 L320 255 L545 258 L545 240 L320 236 L95 240Z" fill="url(#r)" opacity=".0"/>
+<rect x="100" y="238" width="150" height="16" rx="8" fill="url(#r)"/><rect x="390" y="238" width="150" height="16" rx="8" fill="url(#r)"/>
+<!-- horloge -->
+<circle cx="320" cy="205" r="22" fill="#fff"/><circle cx="320" cy="205" r="22" stroke="#8B4AE3" stroke-width="4"/>
+<path d="M320 192v13l9 6" stroke="#2A1450" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<!-- drapeau -->
+<path d="M320 102V58" stroke="#E9DDFB" stroke-width="4" stroke-linecap="round"/>
+<path d="M322 60h44l-10 12 10 12h-44z" fill="#FBBF24"/>
+<!-- porte -->
+<rect x="286" y="352" width="68" height="93" rx="34" fill="url(#r)"/>
+<rect x="318" y="372" width="4" height="73" fill="#fff" opacity=".35"/>
+<!-- fenêtres -->
+<g fill="#C9A8F5">
+<rect x="140" y="285" width="52" height="64" rx="10"/><rect x="214" y="285" width="0" height="0"/>
+<rect x="448" y="285" width="52" height="64" rx="10"/>
+<rect x="140" y="370" width="52" height="56" rx="10"/><rect x="448" y="370" width="52" height="56" rx="10"/>
+<rect x="288" y="262" width="64" height="62" rx="10"/>
+</g>
+<g stroke="#fff" stroke-width="3" opacity=".8"><path d="M166 285v64M140 317h52M474 285v64M448 317h52M166 370v56M474 370v56M320 262v62"/></g>
+<!-- marches -->
+<rect x="270" y="440" width="100" height="10" rx="5" fill="#C9A8F5"/>
+<!-- arbres -->
+<g><rect x="60" y="380" width="10" height="60" rx="5" fill="#5B3A9E"/><circle cx="65" cy="364" r="34" fill="#34D399"/><circle cx="48" cy="384" r="22" fill="#10B981"/></g>
+<g><rect x="570" y="390" width="10" height="52" rx="5" fill="#5B3A9E"/><circle cx="575" cy="376" r="30" fill="#34D399"/><circle cx="592" cy="394" r="19" fill="#10B981"/></g>
+<!-- étoiles -->
+<g fill="#fff"><circle cx="98" cy="120" r="4" opacity=".7"/><circle cx="548" cy="150" r="5" opacity=".6"/><circle cx="470" cy="70" r="3" opacity=".8"/><circle cx="160" cy="60" r="3" opacity=".6"/></g>
+</svg>

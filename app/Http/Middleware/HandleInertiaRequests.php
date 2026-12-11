@@ -147,6 +147,11 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'auth'     => ['user' => $userData],
             'settings' => $settings,
+            // Images défilantes de la page de connexion (inutiles une fois connecté)
+            'loginSlides' => function () use ($request) {
+                if ($request->user()) return [];
+                try { return \App\Models\LoginSlideModel::activeForLogin(); } catch (\Throwable) { return []; }
+            },
             'flash'    => [
                 'success' => fn () => $request->session()->get('success'),
                 'error'   => fn () => $request->session()->get('error'),

@@ -360,10 +360,14 @@
                 </AppButton>
             </div>
         </form>
+
+        <!-- Images défilantes de la page de connexion — Super Admin uniquement -->
+        <LoginSlidesManager v-if="!isSchool" />
     </div>
 </template>
 
 <script setup lang="ts">
+import LoginSlidesManager from '@/Components/Shared/LoginSlidesManager.vue';
 import { ref } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { PageHeader, AppButton, AppInput, AppSelect, AppAlert, AppImageDrop } from '@/Components/UI';
