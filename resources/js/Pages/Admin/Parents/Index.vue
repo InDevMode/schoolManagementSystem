@@ -260,6 +260,7 @@
 
             <template #default="{ activeTab }">
                 <div v-if="viewTarget">
+                    <UserDocuments v-show="activeTab === 'documents'" :user-id="viewTarget.id" :active="activeTab === 'documents'" />
                     <!-- PROFIL -->
                     <div v-show="activeTab === 'profile'" class="space-y-5">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -388,9 +389,7 @@
                     <UserAvatar :src="previewUrl" :name="form.name" :last-name="form.last_name" size="xl"/>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Photo de profil</label>
-                        <input type="file" accept="image/*"
-                               class="text-sm text-gray-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-medium file:bg-primary-50 file:text-primary-700 hover:file:bg-primary-100"
-                               @change="onFileChange"/>
+                        <AppImageDrop :preview="false" label="Choisir une photo" hint="PNG, JPG, WebP" @change="onFileChange" />
                     </div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -432,8 +431,9 @@
 <script setup lang="ts">
 import { ref, computed, h, defineComponent } from 'vue';
 import { router, Link } from '@inertiajs/vue3';
-import { PageHeader, AppButton, AppInput, AppSelect, AppModal, DataTable, AppBadge, DetailModal } from '@/Components/UI';
+import { PageHeader, AppButton, AppInput, AppSelect, AppModal, DataTable, AppBadge, DetailModal, AppImageDrop } from '@/Components/UI';
 import UserAvatar from '@/Components/Shared/UserAvatar.vue';
+import UserDocuments from '@/Components/Shared/UserDocuments.vue';
 import { useToast } from '@/Composables/useToast';
 import { useCan } from '@/Composables/useCan';
 
@@ -544,6 +544,12 @@ const parentTabs = [
         description: 'Enfants associés à ce parent',
         icon: '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>',
     },
+    {
+        id: 'documents',
+        label: 'Documents',
+        description: 'Pièces et fichiers',
+        icon: '<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>',
+    },
 ];
 
 const columns = computed(() => [
@@ -591,9 +597,9 @@ const openEdit = (p: Parent) => {
     showForm.value = true;
 };
 const openDelete = (p: Parent) => { deleteTarget.value = p; showDelete.value = true; };
-const onFileChange = (e: Event) => {
-    const f = (e.target as HTMLInputElement).files?.[0];
-    if (f) { picFile.value = f; previewUrl.value = URL.createObjectURL(f); }
+const onFileChange = (f: File | null) => {
+    picFile.value = f;
+    if (f) previewUrl.value = URL.createObjectURL(f);
 };
 const submitForm = () => {
     const data = new FormData();

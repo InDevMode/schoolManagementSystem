@@ -479,8 +479,11 @@
                         </div>
 
                         <!-- -- Zone de saisie -- -->
-                        <div class="flex-shrink-0 px-4 py-3 border-t border-gray-200 dark:border-gray-700"
-                             :style="{ background: isDark ? '#1f2937' : '#ffffff' }">
+                        <div :class="['flex-shrink-0 px-4 py-3 border-t border-gray-200 dark:border-gray-700 transition-colors', dropping ? 'ring-2 ring-inset ring-primary-400 !bg-primary-50 dark:!bg-primary-900/20' : '']"
+                             :style="dropping ? undefined : { background: isDark ? '#1f2937' : '#ffffff' }"
+                             @dragover.prevent="dropping = true"
+                             @dragleave.prevent="dropping = false"
+                             @drop.prevent="onFileDrop">
 
                             <!-- Bandeau édition -->
                             <div v-if="editing" class="flex items-center gap-2 mb-2.5 px-3 py-2 bg-primary-50 dark:bg-primary-900/20 rounded-xl text-xs text-primary-700 dark:text-primary-300 border border-primary-200 dark:border-primary-800/50">
@@ -966,9 +969,17 @@ const formatFileSize = (bytes: number) => {
 };
 
 // -- Gestion fichier -----------------------------------------------------------
+const dropping = ref(false);
+const onFileDrop = (e: DragEvent) => {
+    dropping.value = false;
+    const file = e.dataTransfer?.files?.[0];
+    if (file) setPendingFile(file);
+};
 const onFileSelected = (e: Event) => {
     const file = (e.target as HTMLInputElement).files?.[0];
-    if (!file) return;
+    if (file) setPendingFile(file);
+};
+const setPendingFile = (file: File) => {
     pendingFile.value        = file;
     pendingFileIsImage.value = file.type.startsWith('image/');
     if (pendingFileIsImage.value) {

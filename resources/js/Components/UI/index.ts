@@ -13,6 +13,7 @@ export { default as AppSwitch }      from './AppSwitch.vue';
 export { default as AppLabel }       from './AppLabel.vue';
 export { default as AppTextarea }    from './AppTextarea.vue';
 export { default as AppFileInput }   from './AppFileInput.vue';
+export { default as AppImageDrop }     from './AppImageDrop.vue';
 export { default as AppCombobox }    from './AppCombobox.vue';
 export { default as AppAlert }       from './AppAlert.vue';
 export { default as AppMultiSelect } from './AppMultiSelect.vue';

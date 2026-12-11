@@ -90,39 +90,7 @@
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
                         Document <span class="text-gray-400 font-normal">(optionnel)</span>
                     </label>
-                    <div
-                        class="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl p-4 text-center cursor-pointer hover:border-primary-400 transition-colors"
-                        @dragover.prevent
-                        @drop.prevent="onDrop"
-                        @click="fileInput?.click()"
-                    >
-                        <svg class="w-8 h-8 mx-auto text-gray-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-                        </svg>
-                        <p class="text-sm text-gray-500">
-                            Glissez votre fichier ici ou
-                            <span class="text-primary-600 font-medium">cliquez pour parcourir</span>
-                        </p>
-                        <p class="text-xs text-gray-400 mt-1">PDF, DOCX, image… max 20 Mo</p>
-                        <input ref="fileInput" type="file" class="hidden" @change="onFileChange" />
-                    </div>
-                    <!-- Fichier sélectionné -->
-                    <div v-if="docFile" class="mt-3 flex items-center justify-between bg-gray-50 dark:bg-gray-700/50 rounded-xl px-3 py-2">
-                        <div class="flex items-center gap-2 min-w-0">
-                            <FileTypeIcon :filename="docFile.name" size="sm" />
-                            <span class="text-sm text-gray-700 dark:text-gray-300 truncate">{{ docFile.name }}</span>
-                            <span class="text-xs text-gray-400 shrink-0">{{ formatFileSize(docFile.size) }}</span>
-                        </div>
-                        <button
-                            type="button"
-                            @click="docFile = null"
-                            class="ml-2 text-gray-400 hover:text-danger-500 transition-colors shrink-0"
-                        >
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                            </svg>
-                        </button>
-                    </div>
+                    <AppFileInput v-model="docFile" hint="PDF, DOCX, image… max 20 Mo" />
                 </div>
                 <div class="flex justify-end">
                     <AppButton type="submit" :loading="submitting">
@@ -143,7 +111,7 @@
 import { fmtDate } from '@/Utils/dateFormat';
 import { ref, computed } from 'vue';
 import { router, Link } from '@inertiajs/vue3';
-import { AppButton, FileTypeIcon, AppTextarea } from '@/Components/UI';
+import { AppButton, FileTypeIcon, AppTextarea, AppFileInput } from '@/Components/UI';
 import { useToast } from '@/Composables/useToast';
 
 interface Attachment {

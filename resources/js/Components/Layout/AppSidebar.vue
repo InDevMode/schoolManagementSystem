@@ -675,7 +675,7 @@ const setDark   = () => { isDark.value = true; };
 const { navItems, currentMenu, currentSubItem, user } = useNavigation();
 const page = usePage<PageProps>();
 
-const schoolName = computed(() => page.props.settings?.school_name ?? 'School MS');
+const schoolName = computed(() => page.props.settings?.school_name ?? 'SMS');
 const logoUrl    = computed(() => page.props.settings?.logo_url    ?? null);
 const avatarUrl  = computed(() => {
     const pic = user.value?.profile_picture;

@@ -58,11 +58,7 @@
                             <div class="w-20 h-14 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 flex items-center justify-center overflow-hidden p-1 flex-shrink-0">
                                 <img :src="logoPreview || logoUrl" alt="Logo" class="max-h-full max-w-full object-contain" />
                             </div>
-                            <label class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-xl border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer transition-colors">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
-                                Changer
-                                <input type="file" accept="image/*" class="hidden" @change="onLogoChange" />
-                            </label>
+                            <AppImageDrop :preview="false" accept="image/*" label="Changer le logo" hint="PNG, JPG" @change="onLogoChange" />
                         </div>
                         <p class="text-xs text-gray-400">PNG, JPG recommandé. Fond transparent idéal.</p>
                     </div>
@@ -73,11 +69,7 @@
                             <div class="w-14 h-14 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 flex items-center justify-center overflow-hidden p-1 flex-shrink-0">
                                 <img :src="faviconPreview || faviconUrl" alt="Favicon" class="max-h-full max-w-full object-contain" />
                             </div>
-                            <label class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-xl border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer transition-colors">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
-                                Changer
-                                <input type="file" accept="image/*" class="hidden" @change="onFaviconChange" />
-                            </label>
+                            <AppImageDrop :preview="false" accept="image/*" label="Changer le favicon" hint="ICO, PNG" @change="onFaviconChange" />
                         </div>
                         <p class="text-xs text-gray-400">ICO ou PNG 32×32 recommandé.</p>
                     </div>
@@ -262,18 +254,7 @@
                                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
                                     Uploader une image
                                 </label>
-                                <label class="flex items-center justify-center gap-2 w-full py-3 px-4 rounded-xl border-2 border-dashed border-gray-300 dark:border-gray-600 cursor-pointer hover:border-violet-400 transition-colors group">
-                                    <svg class="w-5 h-5 text-gray-400 group-hover:text-violet-500 transition-colors"
-                                         fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                              d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                                    </svg>
-                                    <span class="text-sm text-gray-500 dark:text-gray-400 group-hover:text-violet-500 transition-colors">
-                                        {{ bgImageFile ? bgImageFile.name : 'Choisir une image...' }}
-                                    </span>
-                                    <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden"
-                                           @change="onBgImageChange"/>
-                                </label>
+                                <AppImageDrop :preview="false" accept="image/jpeg,image/png,image/webp,image/gif" label="Choisir une image" hint="JPG, PNG, WebP — 5 Mo max" @change="onBgImageChange" />
                                 <p class="mt-1 text-xs text-gray-400">JPG, PNG, WebP — max 5 Mo</p>
                             </div>
                             <!-- OU URL -->
@@ -308,18 +289,7 @@
                                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
                                     Uploader une vidéo
                                 </label>
-                                <label class="flex items-center justify-center gap-2 w-full py-3 px-4 rounded-xl border-2 border-dashed border-gray-300 dark:border-gray-600 cursor-pointer hover:border-violet-400 transition-colors group">
-                                    <svg class="w-5 h-5 text-gray-400 group-hover:text-violet-500 transition-colors"
-                                         fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                              d="M15 10l4.553-2.276A1 1 0 0121 8.723v6.554a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
-                                    </svg>
-                                    <span class="text-sm text-gray-500 dark:text-gray-400 group-hover:text-violet-500 transition-colors">
-                                        {{ bgVideoFile ? bgVideoFile.name : 'Choisir une vidéo...' }}
-                                    </span>
-                                    <input type="file" accept="video/mp4,video/webm,video/ogg" class="hidden"
-                                           @change="onBgVideoChange"/>
-                                </label>
+                                <AppImageDrop :preview="false" accept="video/mp4,video/webm,video/ogg" label="Choisir une vidéo" hint="MP4, WebM — 50 Mo max" @change="onBgVideoChange" />
                                 <p class="mt-1 text-xs text-gray-400">MP4, WebM — max 50 Mo. Fond en boucle silencieux.</p>
                             </div>
                             <!-- OU URL -->
@@ -396,7 +366,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { router } from '@inertiajs/vue3';
-import { PageHeader, AppButton, AppInput, AppSelect, AppAlert } from '@/Components/UI';
+import { PageHeader, AppButton, AppInput, AppSelect, AppAlert, AppImageDrop } from '@/Components/UI';
 import { useCan } from '@/Composables/useCan';
 
 const { can } = useCan();
@@ -555,18 +525,15 @@ const applyPreset = (preset: BgPreset) => {
     form.value.auth_bg_overlay = preset.overlay ?? 'rgba(0,0,0,0.35)';
 };
 
-const onLogoChange = (e: Event) => {
-    const file = (e.target as HTMLInputElement).files?.[0];
+const onLogoChange = (file: File | null) => {
     if (file) { logoFile.value = file; logoPreview.value = URL.createObjectURL(file); }
 };
 
-const onFaviconChange = (e: Event) => {
-    const file = (e.target as HTMLInputElement).files?.[0];
+const onFaviconChange = (file: File | null) => {
     if (file) { faviconFile.value = file; faviconPreview.value = URL.createObjectURL(file); }
 };
 
-const onBgImageChange = (e: Event) => {
-    const file = (e.target as HTMLInputElement).files?.[0];
+const onBgImageChange = (file: File | null) => {
     if (file) {
         bgImageFile.value    = file;
         bgImagePreview.value = URL.createObjectURL(file);
@@ -575,8 +542,7 @@ const onBgImageChange = (e: Event) => {
     }
 };
 
-const onBgVideoChange = (e: Event) => {
-    const file = (e.target as HTMLInputElement).files?.[0];
+const onBgVideoChange = (file: File | null) => {
     if (file) {
         bgVideoFile.value    = file;
         bgVideoPreview.value = URL.createObjectURL(file);

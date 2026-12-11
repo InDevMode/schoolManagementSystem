@@ -122,38 +122,7 @@
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
                         Pièces jointes <span class="text-gray-400 font-normal">(optionnel — plusieurs fichiers acceptés)</span>
                     </label>
-                    <div
-                        class="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl p-4 text-center cursor-pointer hover:border-primary-400 transition-colors"
-                        @dragover.prevent
-                        @drop.prevent="onDropCreate"
-                        @click="createFileInput?.click()"
-                    >
-                        <svg class="w-8 h-8 mx-auto text-gray-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-                        </svg>
-                        <p class="text-sm text-gray-500">Glissez vos fichiers ici ou <span class="text-primary-600 font-medium">cliquez pour parcourir</span></p>
-                        <p class="text-xs text-gray-400 mt-1">PDF, DOCX, PPTX, images… max 20 Mo par fichier</p>
-                        <input ref="createFileInput" type="file" multiple class="hidden" @change="onCreateFileChange" />
-                    </div>
-                    <!-- Liste des fichiers sélectionnés -->
-                    <div v-if="createFiles.length" class="mt-3 space-y-2">
-                        <div
-                            v-for="(f, idx) in createFiles"
-                            :key="idx"
-                            class="flex items-center justify-between bg-gray-50 dark:bg-gray-700/50 rounded-xl px-3 py-2"
-                        >
-                            <div class="flex items-center gap-2 min-w-0">
-                                <FileTypeIcon :filename="f.name" size="sm" />
-                                <span class="text-sm text-gray-700 dark:text-gray-300 truncate">{{ f.name }}</span>
-                                <span class="text-xs text-gray-400 shrink-0">{{ formatFileSize(f.size) }}</span>
-                            </div>
-                            <button type="button" @click="removeCreateFile(idx)" class="ml-2 text-gray-400 hover:text-danger-500 transition-colors shrink-0">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                                </svg>
-                            </button>
-                        </div>
-                    </div>
+                    <AppFileInput v-model="createFiles" multiple hint="PDF, DOCX, PPTX, images… max 20 Mo par fichier" />
                 </div>
             </form>
             <template #footer>
@@ -228,33 +197,7 @@
                 <!-- Ajouter de nouvelles pièces jointes -->
                 <div>
                     <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">Ajouter des fichiers</label>
-                    <div
-                        class="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl p-4 text-center cursor-pointer hover:border-primary-400 transition-colors"
-                        @dragover.prevent
-                        @drop.prevent="onDropEdit"
-                        @click="editFileInput?.click()"
-                    >
-                        <p class="text-sm text-gray-500">Glissez ou <span class="text-primary-600 font-medium">cliquez pour parcourir</span></p>
-                        <input ref="editFileInput" type="file" multiple class="hidden" @change="onEditFileChange" />
-                    </div>
-                    <div v-if="editFiles.length" class="mt-3 space-y-2">
-                        <div
-                            v-for="(f, idx) in editFiles"
-                            :key="idx"
-                            class="flex items-center justify-between bg-gray-50 dark:bg-gray-700/50 rounded-xl px-3 py-2"
-                        >
-                            <div class="flex items-center gap-2 min-w-0">
-                                <FileTypeIcon :filename="f.name" size="sm" />
-                                <span class="text-sm text-gray-700 dark:text-gray-300 truncate">{{ f.name }}</span>
-                                <span class="text-xs text-gray-400 shrink-0">{{ formatFileSize(f.size) }}</span>
-                            </div>
-                            <button type="button" @click="removeEditFile(idx)" class="ml-2 text-gray-400 hover:text-danger-500 transition-colors shrink-0">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                                </svg>
-                            </button>
-                        </div>
-                    </div>
+                    <AppFileInput v-model="editFiles" multiple hint="PDF, DOCX, PPTX, images… max 20 Mo par fichier" />
                 </div>
             </form>
             <template #footer>
@@ -478,7 +421,7 @@
 import { fmtDate } from '@/Utils/dateFormat';
 import { ref, computed, watch } from 'vue';
 import { router } from '@inertiajs/vue3';
-import { PageHeader, AppButton, AppInput, AppSelect, AppModal, DataTable, ConfirmDialog, FileTypeIcon, AppTextarea } from '@/Components/UI';
+import { PageHeader, AppButton, AppInput, AppSelect, AppModal, DataTable, ConfirmDialog, FileTypeIcon, AppTextarea, AppFileInput } from '@/Components/UI';
 import { stripHtml } from '@/Utils/html';
 import { useToast } from '@/Composables/useToast';
 

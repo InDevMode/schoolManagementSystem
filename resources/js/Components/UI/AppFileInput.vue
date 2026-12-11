@@ -34,7 +34,8 @@
             <ul v-else class="space-y-2 text-left" @click.stop>
                 <li v-for="(f, i) in files" :key="i"
                     class="flex items-center gap-3 rounded-xl bg-gray-50 dark:bg-gray-700/40 px-3 py-2">
-                    <img v-if="previews[i]" :src="previews[i]" alt="" class="w-9 h-9 rounded-lg object-cover flex-shrink-0" />
+                    <video v-if="previews[i] && f.type.startsWith('video/')" :src="previews[i]!" muted preload="metadata" class="w-14 h-14 rounded-lg object-cover flex-shrink-0 bg-black" />
+                    <img v-else-if="previews[i]" :src="previews[i]!" alt="" class="w-14 h-14 rounded-lg object-cover flex-shrink-0" />
                     <div v-else class="w-9 h-9 rounded-lg bg-primary-50 dark:bg-primary-900/30 text-primary-600 flex items-center justify-center flex-shrink-0 text-[10px] font-bold uppercase">
                         {{ ext(f.name) }}
                     </div>
@@ -76,7 +77,7 @@ watch(() => props.modelValue, (v) => {
 
 function rebuildPreviews() {
     previews.value.forEach(u => u && URL.revokeObjectURL(u));
-    previews.value = files.value.map(f => f.type.startsWith('image/') ? URL.createObjectURL(f) : null);
+    previews.value = files.value.map(f => (f.type.startsWith('image/') || f.type.startsWith('video/')) ? URL.createObjectURL(f) : null);
 }
 
 function commit(list: File[]) {
