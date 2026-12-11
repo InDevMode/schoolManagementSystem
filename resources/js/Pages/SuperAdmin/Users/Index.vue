@@ -86,6 +86,7 @@
                             <th class="px-4 py-1.5 text-center font-semibold text-gray-600 dark:text-gray-300 whitespace-nowrap">Permissions</th>
                             <th class="px-4 py-1.5 text-left font-semibold text-gray-600 dark:text-gray-300 whitespace-nowrap">École</th>
                             <th class="px-4 py-1.5 text-center font-semibold text-gray-600 dark:text-gray-300 whitespace-nowrap">Statut</th>
+                            <th class="px-4 py-1.5 text-left font-semibold text-gray-600 dark:text-gray-300 whitespace-nowrap">Dernière connexion</th>
                             <th class="px-4 py-1.5 text-left font-semibold text-gray-600 dark:text-gray-300 whitespace-nowrap">Créé le</th>
                             <th class="px-4 py-1.5 text-right font-semibold text-gray-600 dark:text-gray-300 whitespace-nowrap pr-5">Actions</th>
                         </tr>
@@ -231,6 +232,11 @@
                                     </span>
                                 </td>
 
+                                <!-- Dernière connexion -->
+                                <td class="px-4 py-1.5 whitespace-nowrap">
+                                    <LastLogin :last-login="u.last_login_at" :online="u.is_online" />
+                                </td>
+
                                 <!-- Date -->
                                 <td class="px-4 py-1.5 whitespace-nowrap">
                                     <span class="text-xs text-gray-500 dark:text-gray-400">{{ formatDate(u.created_at) }}</span>
@@ -279,7 +285,7 @@
                             </tr>
                         </template>
                         <tr v-else>
-                            <td colspan="10" class="px-6 py-16 text-center">
+                            <td colspan="11" class="px-6 py-16 text-center">
                                 <div class="flex flex-col items-center gap-3">
                                     <div class="w-14 h-14 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
                                         <svg class="w-7 h-7 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -440,6 +446,7 @@
                             <div class="info-card"><p class="info-label">Rôle</p><p class="text-sm font-semibold text-violet-700 dark:text-violet-400">{{ viewTarget.role_label }}</p></div>
                             <div class="info-card"><p class="info-label">Permissions</p><p class="text-sm font-bold text-gray-800 dark:text-gray-200">{{ viewTarget.permissions_count }}</p></div>
                             <div class="info-card"><p class="info-label">Téléphone</p><p class="text-sm font-mono text-gray-700 dark:text-gray-300">{{ viewTarget.mobile_number ?? '' }}</p></div>
+                            <div class="info-card"><p class="info-label">Dernière connexion</p><p class="text-sm text-gray-700 dark:text-gray-300"><LastLogin :last-login="viewTarget.last_login_at" :online="viewTarget.is_online" /></p></div>
                             <div class="info-card"><p class="info-label">Créé le</p><p class="text-sm text-gray-700 dark:text-gray-300">{{ formatDate(viewTarget.created_at) }}</p></div>
                             <div class="info-card col-span-2"><p class="info-label">École</p><p class="text-sm text-gray-700 dark:text-gray-300">{{ viewTarget.school_name ?? '' }}</p></div>
                         </div>
@@ -537,6 +544,7 @@
 </template>
 
 <script setup lang="ts">
+import LastLogin from '@/Components/Shared/LastLogin.vue';
 import BulkActionBar from '@/Components/UI/BulkActionBar.vue';
 import { fmtDate } from '@/Utils/dateFormat';
 import { ref, reactive, computed, onMounted, onUnmounted } from 'vue';
@@ -563,6 +571,7 @@ interface UserRow {
     profile_picture: string | null;
     created_at: string;
     is_online: boolean;
+    last_login_at?: string | null;
     role_label: string;
     role_names: string[];
     permissions_count: number;

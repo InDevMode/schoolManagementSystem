@@ -577,6 +577,7 @@ class UserController extends Controller
             $u->permissions_count = $permCount;
             $u->school_name       = $school?->school_name ?? '—';
             $u->is_online         = Cache::has('OnlineUser.' . $u->id);
+            $u->last_login_at     = $u->last_login?->toIso8601String(); // last_login est masqué par défaut
             return $u;
         });
 
