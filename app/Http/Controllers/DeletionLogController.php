@@ -22,7 +22,7 @@ class DeletionLogController extends Controller
     /**
      * Détail d'une suppression (snapshot JSON)
      */
-    public function show(int $id)
+    public function show(string $id)
     {
         $log = DeletionLogModel::with('deleter')
             ->select('deletion_logs.*', 'users.name as deleter_name', 'users.last_name as deleter_last_name')

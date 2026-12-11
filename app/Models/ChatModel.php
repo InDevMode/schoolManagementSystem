@@ -55,7 +55,7 @@ class ChatModel extends Model
         return $this->belongsTo(User::class, 'sender_id');
     }
 
-    public static function getMarkAsRead(int $receiverId)
+    public static function getMarkAsRead(string $receiverId)
     {
         return ChatModel::where('receiver_id', Auth::id())
             ->where('sender_id', $receiverId)

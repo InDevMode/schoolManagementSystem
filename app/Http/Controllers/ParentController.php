@@ -81,7 +81,7 @@ class ParentController extends Controller
         }
     }
 
-    public function update(Request $request, int $id)
+    public function update(Request $request, string $id)
     {
         $parent = User::getSingle($id);
         abort_unless($parent, 404);
@@ -124,7 +124,7 @@ class ParentController extends Controller
         }
     }
 
-    public function student(int $id)
+    public function student(string $id)
     {
         return Inertia::render('Admin/Parents/Students', [
             'parent'      => User::getSingle($id),
@@ -134,19 +134,19 @@ class ParentController extends Controller
         ]);
     }
 
-    public function assignStudentParent(int $parent_id, int $student_id)
+    public function assignStudentParent(string $parent_id, string $student_id)
     {
         User::getSingle($student_id)?->update(['parent_id' => $parent_id]);
         return back()->with('success', 'Apprenant assigné au parent avec succès.');
     }
 
-    public function desAssignStudentParent(int $student_id)
+    public function desAssignStudentParent(string $student_id)
     {
         User::getSingle($student_id)?->update(['parent_id' => null]);
         return back()->with('success', 'Apprenant désassigné avec succès.');
     }
 
-    public function delete(int $id)
+    public function delete(string $id)
     {
         $parent = User::getSingle($id);
         abort_unless($parent, 404);
@@ -192,7 +192,7 @@ class ParentController extends Controller
     /**
      * Retourne les enfants d'un parent (JSON, pour le modal admin).
      */
-    public function parentChildren(int $id): \Illuminate\Http\JsonResponse
+    public function parentChildren(string $id): \Illuminate\Http\JsonResponse
     {
         $children = User::where('parent_id', $id)
             ->where('is_delete', 0)

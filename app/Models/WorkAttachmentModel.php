@@ -43,7 +43,7 @@ class WorkAttachmentModel extends Model
         return $this->belongsTo(WorkModel::class, 'work_id');
     }
 
-    public static function getByWork(int $workId)
+    public static function getByWork(string $workId)
     {
         return static::where('work_id', $workId)
             ->where('is_delete', 0)

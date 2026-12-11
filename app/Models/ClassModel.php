@@ -75,7 +75,7 @@ class ClassModel extends Model
             ->paginate($perPage);
     }
 
-    public static function getClass(?int $schoolId = null)
+    public static function getClass(?string $schoolId = null)
     {
         $user = Auth::user();
 
@@ -120,7 +120,7 @@ class ClassModel extends Model
             ->first();
     }
 
-    public static function getTotalClass(?int $schoolId = null)
+    public static function getTotalClass(?string $schoolId = null)
     {
         $q = ClassModel::where('is_delete', 0);
         if ($schoolId !== null) {

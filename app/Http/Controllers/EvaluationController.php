@@ -74,7 +74,7 @@ class EvaluationController extends Controller
         }
     }
 
-    public function edit(int $id)
+    public function edit(string $id)
     {
         $eval = EvaluationModel::getSingle($id);
         if (!$eval) abort(404);
@@ -87,7 +87,7 @@ class EvaluationController extends Controller
         ]);
     }
 
-    public function update(Request $request, int $id)
+    public function update(Request $request, string $id)
     {
         $request->validate([
             'type'      => 'required|in:interrogation,devoir_surveille,travail_maison,examen_blanc',
@@ -127,7 +127,7 @@ class EvaluationController extends Controller
         }
     }
 
-    public function delete(int $id)
+    public function delete(string $id)
     {
         $eval = EvaluationModel::getSingle($id);
         if (!$eval) abort(404);
@@ -166,7 +166,7 @@ class EvaluationController extends Controller
      * qu'automatiquement via validateGrades() une fois que TOUTES les notes
      * sont saisies ET validées une à une depuis la page « À valider ».
      */
-    public function changeStatus(Request $request, int $id)
+    public function changeStatus(Request $request, string $id)
     {
         $request->validate(['status' => 'required|in:draft,open,closed']);
 
@@ -804,7 +804,7 @@ class EvaluationController extends Controller
      * Le professeur annule sa propre évaluation.
      * Seules les évaluations non encore validées peuvent être annulées.
      */
-    public function teacherCancelEvaluation(int $id)
+    public function teacherCancelEvaluation(string $id)
     {
         $teacher_id = Auth::id();
         $eval = EvaluationModel::getSingle($id);
@@ -863,7 +863,7 @@ class EvaluationController extends Controller
     // PARENT — Notes de son enfant
     // ──────────────────────────────────────────────────────────────────────────
 
-    public function parentStudentGrades(Request $request, int $student_id)
+    public function parentStudentGrades(Request $request, string $student_id)
     {
         // Vérifier que l'apprenant appartient bien au parent
         $student = User::find($student_id);

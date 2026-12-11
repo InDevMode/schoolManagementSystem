@@ -260,7 +260,7 @@ class ClassTimetableController extends Controller
     // Structure : [ { name, week: [ { week_id, week_name, day, start_time, end_time, room_number } ] } ]
     // ─────────────────────────────────────────────────────────────────────
 
-    private function buildStudentTimetableMatrix(int $class_id): array
+    private function buildStudentTimetableMatrix(string $class_id): array
     {
         $subjects  = ClassTimetableModel::getSubject($class_id);
         $weeks     = WeekModel::getAllWeek();

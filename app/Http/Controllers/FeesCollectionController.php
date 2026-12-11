@@ -284,7 +284,7 @@ class FeesCollectionController extends Controller
     /**
      * Crée un ordre PayPal (API v2) et retourne l'URL d'approbation.
      */
-    private function createPaypalOrder(array $paymentData, $student, int $studentId, float $amount): string
+    private function createPaypalOrder(array $paymentData, $student, string $studentId, float $amount): string
     {
         $payConfig   = $this->getPaymentConfig();
         $clientId    = $payConfig->paypal_client_id ?? '';
@@ -614,7 +614,7 @@ class FeesCollectionController extends Controller
         }
     }
 
-    private function createStudentPaypalOrder(array $paymentData, $student, int $studentId, float $amount): string
+    private function createStudentPaypalOrder(array $paymentData, $student, string $studentId, float $amount): string
     {
         $payConfig   = $this->getPaymentConfig();
         $clientId    = $payConfig->paypal_client_id ?? '';
@@ -968,7 +968,7 @@ class FeesCollectionController extends Controller
         return redirect()->back()->with('error', 'Paiement annulé ou échoué.');
     }
 
-    private function createParentPaypalOrder(array $paymentData, $student, int $studentId, float $amount): string
+    private function createParentPaypalOrder(array $paymentData, $student, string $studentId, float $amount): string
     {
         $payConfig   = $this->getPaymentConfig();
         $clientId    = $payConfig->paypal_client_id ?? '';

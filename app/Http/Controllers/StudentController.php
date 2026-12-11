@@ -103,7 +103,7 @@ class StudentController extends Controller
         }
     }
 
-    public function update(Request $request, int $id)
+    public function update(Request $request, string $id)
     {
         $student = User::getSingle($id);
         abort_unless($student, 404);
@@ -162,7 +162,7 @@ class StudentController extends Controller
         }
     }
 
-    public function delete(int $id)
+    public function delete(string $id)
     {
         $student = User::getSingle($id);
         abort_unless($student, 404);

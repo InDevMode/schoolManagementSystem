@@ -50,7 +50,7 @@ class WorkController extends Controller
     /**
      * Supprime les pièces jointes dont les IDs sont fournis (soft-delete).
      */
-    private function removeAttachments(array $attachmentIds, int $workId): void
+    private function removeAttachments(array $attachmentIds, string $workId): void
     {
         if (empty($attachmentIds)) return;
 

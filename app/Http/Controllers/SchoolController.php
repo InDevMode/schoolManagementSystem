@@ -94,7 +94,7 @@ class SchoolController extends Controller
 
     // ── Modifier ───────────────────────────────────────────────────────────
 
-    public function update(Request $request, int $id)
+    public function update(Request $request, string $id)
     {
         $school = School::findOrFail($id);
 
@@ -140,7 +140,7 @@ class SchoolController extends Controller
 
     // ── Supprimer (soft delete) ────────────────────────────────────────────
 
-    public function delete(int $id)
+    public function delete(string $id)
     {
         $school = School::findOrFail($id);
 

@@ -77,26 +77,26 @@ class DashboardController extends Controller
                 $data['totalRoles']            = \Spatie\Permission\Models\Role::count();
                 $data['totalPermissions']      = \Spatie\Permission\Models\Permission::count();
                 // ── Sexe apprenants ──
-                $data['totalStudentMale']   = $this->safeStat(fn() => DB::table('users')->where('user_type', 3)->where('is_delete', 0)->where('gender', 'male')->count());
-                $data['totalStudentFemale'] = $this->safeStat(fn() => DB::table('users')->where('user_type', 3)->where('is_delete', 0)->where('gender', 'female')->count());
+                $data['totalStudentMale']   = $this->safeStat(fn() => DB::table('users')->where('user_type', 3)->where('is_delete', 0)->whereRaw('LOWER(gender) = ?', ['male'])->count());
+                $data['totalStudentFemale'] = $this->safeStat(fn() => DB::table('users')->where('user_type', 3)->where('is_delete', 0)->whereRaw('LOWER(gender) = ?', ['female'])->count());
                 // ── Sexe professeurs ──
-                $data['totalTeacherMale']   = $this->safeStat(fn() => DB::table('users')->where('user_type', 2)->where('is_delete', 0)->where('gender', 'male')->count());
-                $data['totalTeacherFemale'] = $this->safeStat(fn() => DB::table('users')->where('user_type', 2)->where('is_delete', 0)->where('gender', 'female')->count());
+                $data['totalTeacherMale']   = $this->safeStat(fn() => DB::table('users')->where('user_type', 2)->where('is_delete', 0)->whereRaw('LOWER(gender) = ?', ['male'])->count());
+                $data['totalTeacherFemale'] = $this->safeStat(fn() => DB::table('users')->where('user_type', 2)->where('is_delete', 0)->whereRaw('LOWER(gender) = ?', ['female'])->count());
                 // ── Sexe parents ──
-                $data['totalParentMale']    = $this->safeStat(fn() => DB::table('users')->where('user_type', 4)->where('is_delete', 0)->where('gender', 'male')->count());
-                $data['totalParentFemale']  = $this->safeStat(fn() => DB::table('users')->where('user_type', 4)->where('is_delete', 0)->where('gender', 'female')->count());
+                $data['totalParentMale']    = $this->safeStat(fn() => DB::table('users')->where('user_type', 4)->where('is_delete', 0)->whereRaw('LOWER(gender) = ?', ['male'])->count());
+                $data['totalParentFemale']  = $this->safeStat(fn() => DB::table('users')->where('user_type', 4)->where('is_delete', 0)->whereRaw('LOWER(gender) = ?', ['female'])->count());
                 // ── Sexe admins ──
-                $data['totalAdminMale']     = $this->safeStat(fn() => DB::table('users')->where('user_type', 1)->where('is_delete', 0)->where('gender', 'male')->count());
-                $data['totalAdminFemale']   = $this->safeStat(fn() => DB::table('users')->where('user_type', 1)->where('is_delete', 0)->where('gender', 'female')->count());
+                $data['totalAdminMale']     = $this->safeStat(fn() => DB::table('users')->where('user_type', 1)->where('is_delete', 0)->whereRaw('LOWER(gender) = ?', ['male'])->count());
+                $data['totalAdminFemale']   = $this->safeStat(fn() => DB::table('users')->where('user_type', 1)->where('is_delete', 0)->whereRaw('LOWER(gender) = ?', ['female'])->count());
                 // ── Super Admins ──
                 $data['totalSuperAdmin']       = $this->safeStat(fn() => DB::table('users')->where('user_type', 0)->where('is_delete', 0)->count());
-                $data['totalSuperAdminMale']   = $this->safeStat(fn() => DB::table('users')->where('user_type', 0)->where('is_delete', 0)->where('gender', 'male')->count());
-                $data['totalSuperAdminFemale'] = $this->safeStat(fn() => DB::table('users')->where('user_type', 0)->where('is_delete', 0)->where('gender', 'female')->count());
+                $data['totalSuperAdminMale']   = $this->safeStat(fn() => DB::table('users')->where('user_type', 0)->where('is_delete', 0)->whereRaw('LOWER(gender) = ?', ['male'])->count());
+                $data['totalSuperAdminFemale'] = $this->safeStat(fn() => DB::table('users')->where('user_type', 0)->where('is_delete', 0)->whereRaw('LOWER(gender) = ?', ['female'])->count());
                 // ── Infos supplémentaires système ──
                 $data['totalSchools']               = $this->safeStat(fn() => DB::table('schools')->where('is_delete', 0)->count());
                 $data['totalDeletionLogs']          = $this->safeStat(fn() => DB::table('deletion_logs')->count());
                 $data['totalPermissionAssignments'] = $this->safeStat(fn() => DB::table('model_has_permissions')->count());
-                $data['totalClassSubject']          = $this->safeStat(fn() => DB::table('class_subjects')->where('is_delete', 0)->count());
+                $data['totalClassSubject']          = $this->safeStat(fn() => DB::table('class_subject')->where('is_delete', 0)->count());
                 // ── Stats par école ──
                 $data['schoolsStats']          = $this->safeStat(fn() => $this->getSchoolsStats(), []);
                 // ── Présences par mois ──
@@ -120,6 +120,9 @@ class DashboardController extends Controller
                 // ── Contributions détaillées ──
                 $data['feesStats']           = $this->safeStat(fn() => $this->getFeesStats(), []);
                 $data['feesStatsBySchool']    = $this->safeStat(fn() => $this->getFeesStatsBySchool(), []);
+                // ── Graphiques réels (remplacent des valeurs de démonstration) ──
+                $data['evaluationsByType']     = $this->safeStat(fn() => $this->getEvaluationsByType(), []);
+                $data['communicationActivity'] = $this->safeStat(fn() => $this->getCommunicationActivity(), ['labels' => [], 'series' => []]);
                 $data['upcomingEvents']      = $upcomingEvents;
                 $data['calendarEvents']      = $calendarEvents;
                 $data['currentPeriod']       = $currentPeriod;
@@ -152,17 +155,17 @@ class DashboardController extends Controller
                 $data['totalAttendanceStudentAbsent']   = StudentAttendanceModel::getTotalAttendanceTypeStudentBySchool(3, $schoolId);
                 $data['totalAttendanceStudentHalfDay']  = StudentAttendanceModel::getTotalAttendanceTypeStudentBySchool(4, $schoolId);
                 // ── Sexe apprenants ──
-                $data['totalStudentMale']   = $this->safeStat(fn() => DB::table('users')->where('user_type', 3)->where('is_delete', 0)->where('school_id', $schoolId)->where('gender', 'male')->count());
-                $data['totalStudentFemale'] = $this->safeStat(fn() => DB::table('users')->where('user_type', 3)->where('is_delete', 0)->where('school_id', $schoolId)->where('gender', 'female')->count());
+                $data['totalStudentMale']   = $this->safeStat(fn() => DB::table('users')->where('user_type', 3)->where('is_delete', 0)->where('school_id', $schoolId)->whereRaw('LOWER(gender) = ?', ['male'])->count());
+                $data['totalStudentFemale'] = $this->safeStat(fn() => DB::table('users')->where('user_type', 3)->where('is_delete', 0)->where('school_id', $schoolId)->whereRaw('LOWER(gender) = ?', ['female'])->count());
                 // ── Sexe professeurs ──
-                $data['totalTeacherMale']   = $this->safeStat(fn() => DB::table('users')->where('user_type', 2)->where('is_delete', 0)->where('school_id', $schoolId)->where('gender', 'male')->count());
-                $data['totalTeacherFemale'] = $this->safeStat(fn() => DB::table('users')->where('user_type', 2)->where('is_delete', 0)->where('school_id', $schoolId)->where('gender', 'female')->count());
+                $data['totalTeacherMale']   = $this->safeStat(fn() => DB::table('users')->where('user_type', 2)->where('is_delete', 0)->where('school_id', $schoolId)->whereRaw('LOWER(gender) = ?', ['male'])->count());
+                $data['totalTeacherFemale'] = $this->safeStat(fn() => DB::table('users')->where('user_type', 2)->where('is_delete', 0)->where('school_id', $schoolId)->whereRaw('LOWER(gender) = ?', ['female'])->count());
                 // ── Sexe parents ──
-                $data['totalParentMale']    = $this->safeStat(fn() => DB::table('users')->where('user_type', 4)->where('is_delete', 0)->where('school_id', $schoolId)->where('gender', 'male')->count());
-                $data['totalParentFemale']  = $this->safeStat(fn() => DB::table('users')->where('user_type', 4)->where('is_delete', 0)->where('school_id', $schoolId)->where('gender', 'female')->count());
+                $data['totalParentMale']    = $this->safeStat(fn() => DB::table('users')->where('user_type', 4)->where('is_delete', 0)->where('school_id', $schoolId)->whereRaw('LOWER(gender) = ?', ['male'])->count());
+                $data['totalParentFemale']  = $this->safeStat(fn() => DB::table('users')->where('user_type', 4)->where('is_delete', 0)->where('school_id', $schoolId)->whereRaw('LOWER(gender) = ?', ['female'])->count());
                 // ── Sexe admins ──
-                $data['totalAdminMale']     = $this->safeStat(fn() => DB::table('users')->where('user_type', 1)->where('is_delete', 0)->where('school_id', $schoolId)->where('gender', 'male')->count());
-                $data['totalAdminFemale']   = $this->safeStat(fn() => DB::table('users')->where('user_type', 1)->where('is_delete', 0)->where('school_id', $schoolId)->where('gender', 'female')->count());
+                $data['totalAdminMale']     = $this->safeStat(fn() => DB::table('users')->where('user_type', 1)->where('is_delete', 0)->where('school_id', $schoolId)->whereRaw('LOWER(gender) = ?', ['male'])->count());
+                $data['totalAdminFemale']   = $this->safeStat(fn() => DB::table('users')->where('user_type', 1)->where('is_delete', 0)->where('school_id', $schoolId)->whereRaw('LOWER(gender) = ?', ['female'])->count());
                 // ── Présences par mois ──
                 $data['attendanceByMonth']  = $this->safeStat(fn() => $this->getAttendanceByMonth($schoolId), []);
                 // ── Bulletins ──
@@ -432,7 +435,7 @@ class DashboardController extends Controller
      *
      * @param int|null $teacherId  Si fourni, filtre sur les évaluations de ce prof uniquement.
      */
-    private function countPendingGrades(?int $teacherId = null): int
+    private function countPendingGrades(?string $teacherId = null): int
     {
         $q = DB::table('grades')
             ->join('evaluations', 'evaluations.id', '=', 'grades.evaluation_id')
@@ -458,6 +461,62 @@ class DashboardController extends Controller
         if ($total === 0) return null;
         $pass = BulletinModel::where('is_delete', 0)->where('status', 'published')->where('average', '>=', 10)->count();
         return round(($pass / $total) * 100, 1);
+    }
+
+    /**
+     * Nombre d'évaluations non supprimées par type : [{label, count}].
+     */
+    private function getEvaluationsByType(?string $schoolId = null): array
+    {
+        $labels = [
+            'interrogation'   => 'Interrogation',
+            'devoir_surveille' => 'Devoir surveillé',
+            'travail_maison'  => 'Travail maison',
+            'examen'          => 'Examen',
+        ];
+        $q = DB::table('evaluations')->where('is_delete', 0);
+        if ($schoolId !== null) $q->where('school_id', $schoolId);
+
+        return $q->selectRaw('type, COUNT(*) as total')->groupBy('type')->orderByDesc('total')->get()
+            ->map(fn($r) => [
+                'label' => $labels[$r->type] ?? ucfirst(str_replace('_', ' ', (string) $r->type)),
+                'count' => (int) $r->total,
+            ])->all();
+    }
+
+    /**
+     * Activité de communication sur les 6 derniers mois (mois courant inclus) :
+     * notices, devoirs créés et devoirs rendus, comptés par mois de création.
+     */
+    private function getCommunicationActivity(): array
+    {
+        $frMonths = ['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'];
+        $start = now()->startOfMonth()->subMonths(5);
+
+        $monthly = function (string $table) use ($start): array {
+            $rows = DB::table($table)->where('is_delete', 0)->where('created_at', '>=', $start)
+                ->selectRaw("TO_CHAR(created_at, 'YYYY-MM') as ym, COUNT(*) as total")
+                ->groupBy('ym')->pluck('total', 'ym');
+            $out = [];
+            for ($i = 0; $i < 6; $i++) {
+                $out[] = (int) ($rows[$start->copy()->addMonths($i)->format('Y-m')] ?? 0);
+            }
+            return $out;
+        };
+
+        $labels = [];
+        for ($i = 0; $i < 6; $i++) {
+            $labels[] = $frMonths[$start->copy()->addMonths($i)->month - 1];
+        }
+
+        return [
+            'labels' => $labels,
+            'series' => [
+                ['name' => 'Notices',       'data' => $monthly('communicates')],
+                ['name' => 'Devoirs',       'data' => $monthly('works')],
+                ['name' => 'Devoirs rendus', 'data' => $monthly('homework')],
+            ],
+        ];
     }
 
     /**
@@ -495,7 +554,7 @@ class DashboardController extends Controller
      * Retourne les Présences par mois pour les 12 derniers mois.
      * La table `attendances` stocke attendance_type en string ('present','late','absent','half_day').
      */
-    private function getAttendanceByMonth(?int $schoolId = null): array
+    private function getAttendanceByMonth(?string $schoolId = null): array
     {
         $year = date('Y');
         $q = DB::table('attendances')
@@ -548,7 +607,7 @@ class DashboardController extends Controller
      *
      * @param int|null $schoolId  Si fourni, filtre sur l'école (Admin). Sinon global (SuperAdmin).
      */
-    private function getFeesStats(?int $schoolId = null): array
+    private function getFeesStats(?string $schoolId = null): array
     {
         // Récupérer les IDs des apprenants de l'école pour éviter les ambiguïtés de jointures
         $filterStudentIds = null;
@@ -830,6 +889,9 @@ class DashboardController extends Controller
         try {
             return $fn();
         } catch (\Exception $e) {
+            // On garde la valeur par défaut, mais on trace l'erreur : un 0 silencieux
+            // masquerait une vraie panne (table ou colonne inexistante, etc.).
+            \Illuminate\Support\Facades\Log::warning('Dashboard stat en échec : ' . $e->getMessage());
             return $default;
         }
     }

@@ -101,14 +101,14 @@ class StaffController extends Controller
         }
     }
 
-    public function edit(int $id)
+    public function edit(string $id)
     {
         $staff = StaffModel::getSingle($id);
         if (!$staff) abort(404);
         return response()->json(['staff' => $staff]);
     }
 
-    public function update(Request $request, int $id)
+    public function update(Request $request, string $id)
     {
         $request->validate([
             'user_id' => 'required|uuid|exists:users,id',
@@ -141,7 +141,7 @@ class StaffController extends Controller
         }
     }
 
-    public function delete(int $id)
+    public function delete(string $id)
     {
         $staff = StaffModel::getSingle($id);
         if (!$staff) abort(404);
@@ -194,14 +194,14 @@ class StaffController extends Controller
         }
     }
 
-    public function leaveTypeEdit(int $id)
+    public function leaveTypeEdit(string $id)
     {
         $lt = LeaveTypeModel::getSingle($id);
         if (!$lt) abort(404);
         return response()->json(['leaveType' => $lt]);
     }
 
-    public function leaveTypeUpdate(Request $request, int $id)
+    public function leaveTypeUpdate(Request $request, string $id)
     {
         $request->validate(['name' => 'required|string|max:100']);
 
@@ -232,7 +232,7 @@ class StaffController extends Controller
         }
     }
 
-    public function leaveTypeDelete(int $id)
+    public function leaveTypeDelete(string $id)
     {
         $lt = LeaveTypeModel::getSingle($id);
         if (!$lt) abort(404);
@@ -284,7 +284,7 @@ class StaffController extends Controller
         }
     }
 
-    public function leaveApprove(Request $request, int $id)
+    public function leaveApprove(Request $request, string $id)
     {
         $request->validate(['status' => 'required|in:approved,rejected']);
 
@@ -328,7 +328,7 @@ class StaffController extends Controller
         }
     }
 
-    public function leaveDelete(int $id)
+    public function leaveDelete(string $id)
     {
         $leave = StaffLeaveModel::getSingle($id);
         if (!$leave) abort(404);
@@ -409,14 +409,14 @@ class StaffController extends Controller
         }
     }
 
-    public function eventEdit(int $id)
+    public function eventEdit(string $id)
     {
         $event = StaffEventModel::getSingle($id);
         if (!$event) abort(404);
         return response()->json(['event' => $event]);
     }
 
-    public function eventUpdate(Request $request, int $id)
+    public function eventUpdate(Request $request, string $id)
     {
         $request->validate([
             'title'      => 'required|string|max:200',
@@ -451,7 +451,7 @@ class StaffController extends Controller
         }
     }
 
-    public function eventDelete(int $id)
+    public function eventDelete(string $id)
     {
         $event = StaffEventModel::getSingle($id);
         if (!$event) abort(404);
@@ -519,7 +519,7 @@ class StaffController extends Controller
         }
     }
 
-    public function customEventTypeEdit(int $id)
+    public function customEventTypeEdit(string $id)
     {
         $type = EventTypeCustomModel::getSingle($id);
         if (!$type) abort(404);
@@ -533,7 +533,7 @@ class StaffController extends Controller
         return response()->json(['customEventType' => $type]);
     }
 
-    public function customEventTypeUpdate(Request $request, int $id)
+    public function customEventTypeUpdate(Request $request, string $id)
     {
         $request->validate([
             'name'  => 'required|string|max:100',
@@ -567,7 +567,7 @@ class StaffController extends Controller
         }
     }
 
-    public function customEventTypeDelete(int $id)
+    public function customEventTypeDelete(string $id)
     {
         $type = EventTypeCustomModel::getSingle($id);
         if (!$type) abort(404);

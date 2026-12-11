@@ -88,7 +88,7 @@ class BulletinController extends Controller
     /**
      * Publier un bulletin (le rend visible aux apprenants/parents)
      */
-    public function publish(int $id)
+    public function publish(string $id)
     {
         $bulletin = BulletinModel::getSingle($id);
         if (!$bulletin) abort(404);
@@ -182,7 +182,7 @@ class BulletinController extends Controller
     /**
      * Mettre à jour le commentaire du prof principal
      */
-    public function updateComment(Request $request, int $id)
+    public function updateComment(Request $request, string $id)
     {
         $request->validate(['teacher_comment' => 'nullable|string|max:1000']);
 
@@ -198,7 +198,7 @@ class BulletinController extends Controller
     /**
      * Supprimer un bulletin (soft delete + log)
      */
-    public function delete(int $id)
+    public function delete(string $id)
     {
         $bulletin = BulletinModel::getSingle($id);
         if (!$bulletin) abort(404);
@@ -213,7 +213,7 @@ class BulletinController extends Controller
     /**
      * Vue détaillée d'un bulletin (admin)
      */
-    public function show(int $id)
+    public function show(string $id)
     {
         $detail = BulletinModel::getFullDetail($id);
         if (empty($detail)) abort(404);
@@ -227,7 +227,7 @@ class BulletinController extends Controller
     /**
      * Impression du bulletin — retourne une vue Blade pour l'impression
      */
-    public function print(int $id)
+    public function print(string $id)
     {
         $detail = BulletinModel::getFullDetail($id);
         if (empty($detail)) abort(404);
@@ -253,7 +253,7 @@ class BulletinController extends Controller
         ]);
     }
 
-    public function studentBulletinShow(int $id)
+    public function studentBulletinShow(string $id)
     {
         $bulletin = BulletinModel::getSingle($id);
 
@@ -270,7 +270,7 @@ class BulletinController extends Controller
         ]);
     }
 
-    public function studentBulletinPrint(int $id)
+    public function studentBulletinPrint(string $id)
     {
         $bulletin = BulletinModel::getSingle($id);
         if (!$bulletin || $bulletin->student_id !== Auth::id() || $bulletin->status !== 'published') {
@@ -287,7 +287,7 @@ class BulletinController extends Controller
     // PARENT — Bulletins de son enfant
     // ──────────────────────────────────────────────────────────────────────────
 
-    public function parentStudentBulletins(int $student_id)
+    public function parentStudentBulletins(string $student_id)
     {
         $student = User::find($student_id);
         if (!$student || $student->parent_id !== Auth::id()) abort(403);
@@ -308,7 +308,7 @@ class BulletinController extends Controller
         ]);
     }
 
-    public function parentStudentBulletinShow(int $student_id, int $id)
+    public function parentStudentBulletinShow(string $student_id, string $id)
     {
         $student = User::find($student_id);
         if (!$student || $student->parent_id !== Auth::id()) abort(403);
@@ -336,7 +336,7 @@ class BulletinController extends Controller
         ]);
     }
 
-    public function parentStudentBulletinPrint(int $student_id, int $id)
+    public function parentStudentBulletinPrint(string $student_id, string $id)
     {
         $student = User::find($student_id);
         if (!$student || $student->parent_id !== Auth::id()) abort(403);

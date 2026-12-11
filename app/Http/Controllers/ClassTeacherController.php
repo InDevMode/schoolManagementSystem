@@ -122,7 +122,7 @@ class ClassTeacherController extends Controller
     /**
      * Retourne les classes assignées à un professeur (JSON — pour le modal admin).
      */
-    public function teacherClasses(int $teacher_id): \Illuminate\Http\JsonResponse
+    public function teacherClasses(string $teacher_id): \Illuminate\Http\JsonResponse
     {
         $classes = ClassTeacherModel::select(
                 'class_teacher.id',

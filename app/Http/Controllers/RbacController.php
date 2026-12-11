@@ -373,7 +373,7 @@ class RbacController extends Controller
     }
 
     /** Sync permissions DIRECTES d'un utilisateur (en plus des permissions du rôle) */
-    public function assignUserSync(Request $request, int $userId)
+    public function assignUserSync(Request $request, string $userId)
     {
         $request->validate([
             'permissions'   => 'present|array',

@@ -63,7 +63,7 @@ class LeaveTypeModel extends Model
     /**
      * Vérifie l'unicité du nom dans l'école lors de la création.
      */
-    public static function getNameSingle(string $name, ?int $schoolId = null): ?self
+    public static function getNameSingle(string $name, ?string $schoolId = null): ?self
     {
         $q = self::where('name', $name)->where('is_delete', 0);
 
@@ -77,7 +77,7 @@ class LeaveTypeModel extends Model
     /**
      * Vérifie l'unicité du nom dans l'école lors de la modification.
      */
-    public static function checkNameSingle(string $name, string $id, ?int $schoolId = null): ?self
+    public static function checkNameSingle(string $name, string $id, ?string $schoolId = null): ?self
     {
         $q = self::where('name', $name)->where('id', '!=', $id)->where('is_delete', 0);
 

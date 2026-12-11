@@ -33,7 +33,7 @@ class WorkModel extends Model
         return WorkModel::find($id);
     }
 
-    public static function getWorkIdWithHomeworks(int $workId)
+    public static function getWorkIdWithHomeworks(string $workId)
     {
         $work = WorkModel::select(
             'works.*',
@@ -245,7 +245,7 @@ class WorkModel extends Model
     /**
      * Admin — ses propres travaux uniquement (pour l'édition sécurisée)
      */
-    public static function getWorksByCreator(int $creatorId, int $perpage)
+    public static function getWorksByCreator(string $creatorId, int $perpage)
     {
         $q = static::baseQuery(false)->where('works.created_by', $creatorId);
         static::applyFilters($q);
@@ -255,7 +255,7 @@ class WorkModel extends Model
     /**
      * Teacher — travaux de ses classes uniquement
      */
-    public static function getWorksTeacherOwn(int $teacherId, array $class_ids, int $perpage)
+    public static function getWorksTeacherOwn(string $teacherId, array $class_ids, int $perpage)
     {
         $q = static::baseQuery(false)
             ->whereIn('works.class_id', $class_ids)

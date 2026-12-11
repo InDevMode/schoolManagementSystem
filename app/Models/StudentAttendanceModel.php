@@ -26,7 +26,7 @@ class StudentAttendanceModel extends Model
         'is_delete'
     ];
 
-    public static function checkAlreadyAttendance(int $studentId, int $classId, string $date)
+    public static function checkAlreadyAttendance(string $studentId, string $classId, string $date)
     {
         return StudentAttendanceModel::where('student_id', $studentId)
             ->where('class_id', $classId)
@@ -169,7 +169,7 @@ class StudentAttendanceModel extends Model
         return StudentAttendanceModel::where('attendances.is_delete', '=', 0)->count();
     }
 
-    public static function getTotalAttendanceBySchool(?int $schoolId = null)
+    public static function getTotalAttendanceBySchool(?string $schoolId = null)
     {
         $q = StudentAttendanceModel::join('users', 'users.id', '=', 'attendances.student_id')
             ->where('attendances.is_delete', 0)
@@ -187,7 +187,7 @@ class StudentAttendanceModel extends Model
         return [1 => 'present', 2 => 'late', 3 => 'absent', 4 => 'half_day'][$type] ?? 'present';
     }
 
-    public static function getTotalAttendanceTypeStudentBySchool(int $attendanceType, ?int $schoolId = null)
+    public static function getTotalAttendanceTypeStudentBySchool(int $attendanceType, ?string $schoolId = null)
     {
         $typeStr = self::attTypeStr($attendanceType);
         $q = StudentAttendanceModel::join('users', 'users.id', '=', 'attendances.student_id')

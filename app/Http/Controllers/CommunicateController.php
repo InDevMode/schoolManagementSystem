@@ -65,7 +65,7 @@ class CommunicateController extends Controller
 
     }
 
-    public function edit(int $id)
+    public function edit(string $id)
     {
         $notice = CommunicateModel::getSingleWithRecipients($id);
         abort_unless($notice, 404);

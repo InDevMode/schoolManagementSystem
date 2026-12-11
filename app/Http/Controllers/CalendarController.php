@@ -67,7 +67,7 @@ class CalendarController extends Controller
     // HELPER — matrice matières × semaine
     // ─────────────────────────────────────────────────────────────────────
 
-    public function buildTimetableMatrix(int $class_id): array
+    public function buildTimetableMatrix(string $class_id): array
     {
         $result   = [];
         $subjects = ClassSubjectModel::getSubject($class_id);

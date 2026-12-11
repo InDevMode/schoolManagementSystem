@@ -784,7 +784,7 @@ class UserController extends Controller
     /**
      * Mise à jour d'un utilisateur depuis le panneau super admin.
      */
-    public function updateUserFromPanel(Request $request, int $id): \Illuminate\Http\JsonResponse
+    public function updateUserFromPanel(Request $request, string $id): \Illuminate\Http\JsonResponse
     {
         if (!Auth::check()) {
             return response()->json(['success' => false, 'message' => 'Non authentifié.'], 401);
@@ -858,7 +858,7 @@ class UserController extends Controller
     /**
      * Soft-delete d'un utilisateur (super admin ou utilisateur avec permission action.users.delete).
      */
-    public function deleteUser(int $id): \Illuminate\Http\JsonResponse
+    public function deleteUser(string $id): \Illuminate\Http\JsonResponse
     {
         if (!Auth::check()) {
             return response()->json(['success' => false, 'message' => 'Non authentifié.'], 401);

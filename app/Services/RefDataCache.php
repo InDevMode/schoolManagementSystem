@@ -39,7 +39,7 @@ class RefDataCache
     /**
      * Classes actives de l'école de l'utilisateur connecté.
      */
-    public static function classes(?int $schoolId = null): \Illuminate\Support\Collection
+    public static function classes(?string $schoolId = null): \Illuminate\Support\Collection
     {
         $key = self::key('classes', $schoolId);
         return Cache::remember($key, self::TTL, fn () => ClassModel::getClass($schoolId));
@@ -57,7 +57,7 @@ class RefDataCache
     /**
      * Toutes les périodes actives de l'école de l'utilisateur connecté.
      */
-    public static function periods(?int $schoolId = null): \Illuminate\Support\Collection
+    public static function periods(?string $schoolId = null): \Illuminate\Support\Collection
     {
         $key = self::key('periods', $schoolId);
         return Cache::remember($key, self::TTL, fn () => PeriodModel::getAllPeriods());
@@ -66,7 +66,7 @@ class RefDataCache
     /**
      * Période courante (premier résultat) ou null.
      */
-    public static function currentPeriod(?int $schoolId = null): ?PeriodModel
+    public static function currentPeriod(?string $schoolId = null): ?PeriodModel
     {
         $key = self::key('current_period', $schoolId);
         return Cache::remember($key, self::TTL, fn () => PeriodModel::getCurrentPeriod()->first());
@@ -79,7 +79,7 @@ class RefDataCache
     /**
      * Invalider les classes d'une école (après create/update/delete de classe).
      */
-    public static function forgetClasses(int $schoolId): void
+    public static function forgetClasses(string $schoolId): void
     {
         Cache::forget(self::key('classes', $schoolId));
         // Le super admin voit toutes les classes (clé sans schoolId)
@@ -97,7 +97,7 @@ class RefDataCache
     /**
      * Invalider les périodes d'une école (après create/update/delete/set-current).
      */
-    public static function forgetPeriods(int $schoolId): void
+    public static function forgetPeriods(string $schoolId): void
     {
         Cache::forget(self::key('periods', $schoolId));
         Cache::forget(self::key('current_period', $schoolId));
@@ -108,7 +108,7 @@ class RefDataCache
     /**
      * Invalider toutes les entrées de référence d'une école (ex : lors de la suppression).
      */
-    public static function forgetSchool(int $schoolId): void
+    public static function forgetSchool(string $schoolId): void
     {
         self::forgetClasses($schoolId);
         self::forgetPeriods($schoolId);
@@ -123,7 +123,7 @@ class RefDataCache
      * Construit une clé de cache avec ou sans schoolId.
      * Si $schoolId n'est pas fourni, on le déduit de l'utilisateur connecté.
      */
-    private static function key(string $type, ?int $schoolId = null): string
+    private static function key(string $type, ?string $schoolId = null): string
     {
         if ($schoolId === null) {
             $user = Auth::user();

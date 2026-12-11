@@ -58,7 +58,7 @@ class EventTypeCustomModel extends Model
     /**
      * Types d'une école spécifique (usage contrôleur).
      */
-    public static function getBySchool(int $schoolId)
+    public static function getBySchool(string $schoolId)
     {
         return self::where('school_id', $schoolId)
             ->where('is_delete', 0)
@@ -86,7 +86,7 @@ class EventTypeCustomModel extends Model
     /**
      * Vérification d'unicité du nom dans l'école (pour validation).
      */
-    public static function getByNameAndSchool(string $name, int $schoolId, ?int $excludeId = null): ?self
+    public static function getByNameAndSchool(string $name, string $schoolId, ?string $excludeId = null): ?self
     {
         $q = self::where('name', $name)
             ->where('school_id', $schoolId)

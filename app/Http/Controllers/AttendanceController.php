@@ -90,7 +90,7 @@ class AttendanceController extends Controller
         }
     }
 
-    public function attendanceDelete(int $id): \Illuminate\Http\JsonResponse
+    public function attendanceDelete(string $id): \Illuminate\Http\JsonResponse
     {
         try {
             $attendance = StudentAttendanceModel::find($id);
@@ -220,7 +220,7 @@ class AttendanceController extends Controller
         ]);
     }
 
-    public function parentStudentAttendance(int $student_id)
+    public function parentStudentAttendance(string $student_id)
     {
         $student = User::getSingle($student_id);
 
