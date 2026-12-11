@@ -7,14 +7,12 @@
         "jsx": "preserve",
         "lib": ["ESNext", "DOM"],
         "types": ["vite/client", "node"],
-        "baseUrl": ".",
         "paths": {
-            "@/*": ["resources/js/*"]
+            "@/*": ["./resources/js/*"]
         },
         "allowImportingTsExtensions": true,
         "noEmit": true,
-        "skipLibCheck": true,
-        // "ignoreDeprecations": "6.0"
+        "skipLibCheck": true
     },
     "include": ["resources/js/**/*.ts", "resources/js/**/*.d.ts", "resources/js/**/*.vue"]
 }
