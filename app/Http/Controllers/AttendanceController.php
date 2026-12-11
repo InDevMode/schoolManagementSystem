@@ -200,10 +200,10 @@ class AttendanceController extends Controller
         $counts = StudentAttendanceModel::where('student_id', $studentId)
             ->where('is_delete', 0)
             ->selectRaw("
-                SUM(attendance_type = 'present')  as present,
-                SUM(attendance_type = 'late')     as late,
-                SUM(attendance_type = 'absent')   as absent,
-                SUM(attendance_type = 'half_day') as half_day
+                COUNT(*) FILTER (WHERE attendance_type = 'present')  as present,
+                COUNT(*) FILTER (WHERE attendance_type = 'late')     as late,
+                COUNT(*) FILTER (WHERE attendance_type = 'absent')   as absent,
+                COUNT(*) FILTER (WHERE attendance_type = 'half_day') as half_day
             ")
             ->first();
 
@@ -227,10 +227,10 @@ class AttendanceController extends Controller
         $counts = StudentAttendanceModel::where('student_id', $student_id)
             ->where('is_delete', 0)
             ->selectRaw("
-                SUM(attendance_type = 'present')  as present,
-                SUM(attendance_type = 'late')     as late,
-                SUM(attendance_type = 'absent')   as absent,
-                SUM(attendance_type = 'half_day') as half_day
+                COUNT(*) FILTER (WHERE attendance_type = 'present')  as present,
+                COUNT(*) FILTER (WHERE attendance_type = 'late')     as late,
+                COUNT(*) FILTER (WHERE attendance_type = 'absent')   as absent,
+                COUNT(*) FILTER (WHERE attendance_type = 'half_day') as half_day
             ")
             ->first();
 

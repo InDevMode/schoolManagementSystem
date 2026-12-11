@@ -24,8 +24,8 @@
                 </div>
 
                 <p class="relative z-10 px-12 pt-12 text-[13px] text-center mx-auto max-w-xs leading-relaxed"
-                   style="color: rgba(255,255,255,0.65);">
-                    La gestion scolaire simplifiée — un seul outil pour tout votre établissement.
+                   style="color: rgba(255,255,255,0.8);">
+                    La gestion scolaire simplifiée. <br>Un seul outil pour tout votre établissement.
                 </p>
 
                 <h1 class="relative z-10 mt-10 text-center text-5xl xl:text-6xl font-semibold leading-[1.1] tracking-tight px-8"

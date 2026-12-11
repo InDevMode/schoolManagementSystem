@@ -26,7 +26,7 @@ class ClassTimetableModel extends Model
     protected $hidden = [
     ];
 
-    public static function getClassTimetable(string $class_id, string $subject_id, int $week_id)
+    public static function getClassTimetable(string $class_id, string $subject_id, string $week_id)
     {
         return ClassTimetableModel::where('class_id', '=', $class_id)
             ->where('subject_id', '=', $subject_id)
