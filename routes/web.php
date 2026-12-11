@@ -146,6 +146,11 @@ Route::group(['middleware' => 'admin'], function () {
     Route::get('admin/dashboard',  [DashboardController::class, 'dashboard']);
     Route::get('dashboard',        [DashboardController::class, 'dashboard'])->name('dashboard.default');
 
+    // Documents des utilisateurs (onglet « Documents » des fiches détail)
+    Route::get('admin/users/{userId}/documents',    [\App\Http\Controllers\UserDocumentController::class, 'index']);
+    Route::post('admin/users/{userId}/documents',   [\App\Http\Controllers\UserDocumentController::class, 'store']);
+    Route::post('admin/documents/{id}/delete',      [\App\Http\Controllers\UserDocumentController::class, 'destroy']);
+
     // Admin url
     Route::get('admin/admin/list',         [AdminController::class, 'list'])->middleware('check_perm:view.users.admins');
     Route::post('admin/admin/add',         [AdminController::class, 'create'])->middleware('check_perm:action.admins.create');
