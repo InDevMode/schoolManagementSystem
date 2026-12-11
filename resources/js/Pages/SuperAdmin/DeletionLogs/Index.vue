@@ -48,7 +48,7 @@
             </template>
             <template #cell-deleted_at="{ row }">
                 <span class="text-sm text-gray-600 dark:text-gray-400">
-                    {{ new Date(row.deleted_at).toLocaleString('fr-FR') }}
+                    {{ fmtDateTime(row.deleted_at) }}
                 </span>
             </template>
             <template #cell-reason="{ row }">
@@ -79,7 +79,7 @@
                         </p>
                         <p class="text-xs text-danger-600 dark:text-danger-500 mt-0.5">
                             Par {{ selectedLog.deleter_last_name }} {{ selectedLog.deleter_name }}
-                            le {{ new Date(selectedLog.deleted_at).toLocaleString('fr-FR') }}
+                            le {{ fmtDateTime(selectedLog.deleted_at) }}
                         </p>
                     </div>
                 </div>
@@ -112,6 +112,7 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue';
+import { fmtDateTime } from '@/Utils/dateFormat';
 import { router } from '@inertiajs/vue3';
 import { PageHeader, AppButton, AppInput, AppSelect, AppModal, DataTable } from '@/Components/UI';
 

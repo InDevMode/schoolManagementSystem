@@ -10,5 +10,5 @@ describe('lastSeen', () => {
     it('il y a N min', () => expect(lastSeen(at(9, 48), false, now).label).toBe('Il y a 12 min'));
     it('aujourd’hui', () => expect(lastSeen(at(6, 15), false, now).label).toBe('Aujourd’hui, 06:15'));
     it('hier', () => expect(lastSeen(at(18, 5, -1), false, now).label).toBe('Hier, 18:05'));
-    it('date complète', () => expect(lastSeen(at(8, 0, -30), false, now).label).toBe('03/10/2026'));
+    it('date complète', () => expect(lastSeen(at(8, 0, -30), false, now).label).toBe('3 oct. 2026'));
 });

@@ -286,7 +286,7 @@ const fmt = (n: number) => nf.format(Number(n) || 0);
 const pct = (n: number) => new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(n);
 const ordinal = (n: number) => `${n}<sup class="text-[0.7em]">${n === 1 ? 'er' : 'e'}</sup>`;
 const initiales = (s: string) => s.replace(/^(M\.|Mme|Mlle)\s+/i, '').split(/\s+/).filter(Boolean).map(w => w[0]).slice(0, 2).join('').toUpperCase();
-const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+const fmtDate = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
 function esc(s: string) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string)); }
 
 const ICONS: Record<string, string> = {

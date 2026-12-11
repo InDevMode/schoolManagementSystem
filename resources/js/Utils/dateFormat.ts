@@ -1,42 +1,30 @@
 /**
  * Utilitaire centralisé pour le formatage des dates.
- * Format cible : d-m-Y (ex: 01-06-2026)
+ * Format cible : « 1 juin 2026 » / « 11 déc. 2026 »
  */
 
 /**
- * Formate une date en d-m-Y (ex: "01-06-2026")
+ * Formate une date (ex: "1 juin 2026")
  */
+function toDate(value: string | Date): Date {
+    if (value instanceof Date) return value;
+    const m = String(value).trim().match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/);
+    return m ? new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1])) : new Date(value);
+}
+
 export function fmtDate(value: string | Date | null | undefined): string {
-    if (!value) return '—';
-    try {
-        const d = value instanceof Date ? value : new Date(value);
-        if (isNaN(d.getTime())) return String(value);
-        const day   = String(d.getDate()).padStart(2, '0');
-        const month = String(d.getMonth() + 1).padStart(2, '0');
-        const year  = d.getFullYear();
-        return `${day}-${month}-${year}`;
-    } catch {
-        return String(value);
-    }
+    return fmtDateShort(value);
 }
 
 /**
- * Formate une date+heure en d-m-Y H:i (ex: "01-06-2026 14:30")
+ * Formate une date+heure (ex: "1 juin 2026 14:30")
  */
 export function fmtDateTime(value: string | Date | null | undefined): string {
     if (!value) return '—';
-    try {
-        const d = value instanceof Date ? value : new Date(value);
-        if (isNaN(d.getTime())) return String(value);
-        const day    = String(d.getDate()).padStart(2, '0');
-        const month  = String(d.getMonth() + 1).padStart(2, '0');
-        const year   = d.getFullYear();
-        const hours  = String(d.getHours()).padStart(2, '0');
-        const mins   = String(d.getMinutes()).padStart(2, '0');
-        return `${day}-${month}-${year} ${hours}:${mins}`;
-    } catch {
-        return String(value);
-    }
+    const d = toDate(value);
+    if (isNaN(d.getTime())) return String(value);
+    const hm = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    return `${fmtDateShort(d)} ${hm}`;
 }
 
 /**
@@ -62,7 +50,7 @@ export function fmtDateLong(value: string | Date | null | undefined): string {
 export function fmtDateShort(value: string | Date | null | undefined): string {
     if (!value) return '—';
     try {
-        const d = value instanceof Date ? value : new Date(value);
+        const d = toDate(value);
         if (isNaN(d.getTime())) return String(value);
         return d.toLocaleDateString('fr-FR', {
             day: 'numeric', month: 'short', year: 'numeric',

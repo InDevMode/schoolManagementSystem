@@ -83,14 +83,11 @@
                                         {{ (totalFeesCollectionsAmoutPaidByStudent ?? 0).toLocaleString('fr-FR') }} FCFA
                                     </span>
                                 </div>
-                                <div>
-                                    <div class="flex justify-between text-xs mb-1">
-                                        <span class="text-gray-400">Progression</span>
-                                        <span class="font-semibold text-emerald-600">{{ paymentProgress }}%</span>
-                                    </div>
-                                    <div class="w-full h-3 rounded-full bg-gray-100 dark:bg-gray-700 overflow-hidden">
-                                        <div class="h-3 rounded-full bg-gradient-to-r from-emerald-400 to-emerald-600 transition-all duration-700"
-                                            :style="{ width: paymentProgress + '%' }"/>
+                                <div class="flex items-center gap-4 rounded-xl bg-gray-50 p-3 dark:bg-gray-700/40">
+                                    <ProgressRing :percent="paymentProgress" color="success" :size="64" :stroke="7" />
+                                    <div>
+                                        <p class="text-xs text-gray-400">Progression</p>
+                                        <p class="text-sm font-semibold text-emerald-600">{{ paymentProgress }}% payé</p>
                                     </div>
                                 </div>
                                 <a href="/student/my_fees" class="block w-full text-center py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 text-xs font-semibold hover:bg-emerald-100 dark:hover:bg-emerald-900/30 transition-colors">
@@ -244,6 +241,7 @@ import DashTabs        from '@/Components/Dashboard/DashTabs.vue';
 import DashHeader from '@/Components/Dashboard/DashHeader.vue';
 import PeriodFilter    from '@/Components/Dashboard/PeriodFilter.vue';
 import ProgressBar     from '@/Components/Dashboard/ProgressBar.vue';
+import ProgressRing    from '@/Components/Dashboard/ProgressRing.vue';
 import ApexDonut       from '@/Components/Dashboard/ApexDonut.vue';
 import ApexBar         from '@/Components/Dashboard/ApexBar.vue';
 import ApexArea        from '@/Components/Dashboard/ApexArea.vue';

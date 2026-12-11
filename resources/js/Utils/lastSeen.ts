@@ -24,5 +24,5 @@ export function lastSeen(lastLogin?: string | null, isOnline = false, now = new 
     if (days === 0) return { label: `Aujourd’hui, ${hhmm(d)}`, online: false, never: false };
     if (days === 1) return { label: `Hier, ${hhmm(d)}`, online: false, never: false };
 
-    return { label: `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`, online: false, never: false };
+    return { label: d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }), online: false, never: false };
 }

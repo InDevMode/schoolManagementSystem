@@ -57,17 +57,7 @@
 
                 <!-- Progression -->
                 <template #cell-progress="{ row }">
-                    <div class="w-24">
-                        <div class="flex items-center justify-between text-xs mb-1">
-                            <span class="text-gray-500">{{ progressPercent(row as any) }}%</span>
-                        </div>
-                        <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1.5">
-                            <div
-                                :class="['h-1.5 rounded-full transition-all', progressPercent(row as any) >= 100 ? 'bg-success-500' : 'bg-primary-500']"
-                                :style="{ width: progressPercent(row as any) + '%' }"
-                            />
-                        </div>
-                    </div>
+                    <ProgressRing :percent="progressPercent(row as any)" :color="progressPercent(row as any) >= 100 ? 'success' : 'primary'" :size="38" :stroke="4" />
                 </template>
 
                 <!-- Actions -->
@@ -226,6 +216,7 @@
 </template>
 
 <script setup lang="ts">
+import ProgressRing from '@/Components/Dashboard/ProgressRing.vue';
 import { ref, computed, watch } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
 import { PageHeader, AppSelect, DataTable, AppBadge, AppModal, AppButton, AppInput } from '@/Components/UI';

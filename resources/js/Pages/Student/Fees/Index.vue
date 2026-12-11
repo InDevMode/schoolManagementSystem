@@ -24,17 +24,12 @@
             </div>
         </div>
 
-        <!-- Barre de progression -->
-        <div class="card p-4">
-            <div class="flex items-center justify-between text-sm mb-2">
-                <span class="text-gray-600 dark:text-gray-400">Progression du paiement</span>
-                <span class="font-semibold text-gray-900 dark:text-white">{{ progressPercent }}%</span>
-            </div>
-            <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2.5">
-                <div
-                    :class="['h-2.5 rounded-full transition-all duration-500', progressPercent >= 100 ? 'bg-success-500' : 'bg-primary-500']"
-                    :style="{ width: progressPercent + '%' }"
-                />
+        <!-- Progression -->
+        <div class="card flex items-center gap-4 p-4">
+            <ProgressRing :percent="progressPercent" :color="progressPercent >= 100 ? 'success' : 'primary'" :size="72" :stroke="8" />
+            <div>
+                <p class="text-sm text-gray-600 dark:text-gray-400">Progression du paiement</p>
+                <p class="text-lg font-semibold text-gray-900 dark:text-white">{{ progressPercent }}%</p>
             </div>
         </div>
 
@@ -84,6 +79,7 @@
 </template>
 
 <script setup lang="ts">
+import ProgressRing from '@/Components/Dashboard/ProgressRing.vue';
 import { fmtDate } from '@/Utils/dateFormat';
 import { computed } from 'vue';
 import { PageHeader, DataTable, AppBadge } from '@/Components/UI';

@@ -2,8 +2,9 @@ import { describe, it, expect } from 'vitest';
 import { fmtDate, fmtDateTime, dateToTimestamp } from '@/Utils/dateFormat';
 
 describe('fmtDate', () => {
-    it('formate en d-m-Y', () => expect(fmtDate(new Date(2026, 5, 1))).toBe('01-06-2026'));
-    it('accepte une chaîne ISO locale', () => expect(fmtDate('2026-12-25T10:00:00')).toBe('25-12-2026'));
+    it('formate en « 1 juin 2026 »', () => expect(fmtDate(new Date(2026, 5, 1))).toBe('1 juin 2026'));
+    it('accepte une chaîne d-m-Y', () => expect(fmtDate('11-12-2026')).toBe('11 déc. 2026'));
+    it('accepte une chaîne ISO locale', () => expect(fmtDate('2026-12-25T10:00:00')).toBe('25 déc. 2026'));
     it('renvoie un tiret pour les valeurs vides', () => {
         expect(fmtDate(null)).toBe('—');
         expect(fmtDate(undefined)).toBe('—');
@@ -13,7 +14,7 @@ describe('fmtDate', () => {
 });
 
 describe('fmtDateTime', () => {
-    it('ajoute heures et minutes', () => expect(fmtDateTime(new Date(2026, 0, 5, 9, 7))).toBe('05-01-2026 09:07'));
+    it('ajoute heures et minutes', () => expect(fmtDateTime(new Date(2026, 0, 5, 9, 7)).replace(/\s/g, ' ')).toBe('5 janv. 2026 09:07'));
     it('gère les valeurs vides', () => expect(fmtDateTime(null)).toBe('—'));
 });
 

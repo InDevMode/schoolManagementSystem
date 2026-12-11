@@ -85,7 +85,7 @@ class StaffController extends Controller
                     if ($user) {
                         $roleLabel = StaffModel::$roles[$staff->role] ?? $staff->role;
                         $hireDate  = $staff->hire_date
-                            ? \Carbon\Carbon::parse($staff->hire_date)->format('d-m-Y')
+                            ? \Carbon\Carbon::parse($staff->hire_date)->locale('fr')->isoFormat('D MMM YYYY')
                             : '';
                         $user->notify(new StaffAddedNotification($roleLabel, $hireDate));
                     }
@@ -306,7 +306,7 @@ class StaffController extends Controller
                     if ($user) {
                         $leaveType = LeaveTypeModel::find($leave->leave_type_id);
                         $leaveTypeName = $leaveType?->name ?? 'Congé';
-                        $startDate = \Carbon\Carbon::parse($leave->start_date)->format('d-m-Y');
+                        $startDate = \Carbon\Carbon::parse($leave->start_date)->locale('fr')->isoFormat('D MMM YYYY');
 
                         $user->notify(new LeaveStatusChangedNotification(
                             $request->status,
@@ -386,7 +386,7 @@ class StaffController extends Controller
 
             // Notifier uniquement les utilisateurs actifs de la même école
             try {
-                $eventDate = \Carbon\Carbon::parse($event->event_date)->format('d-m-Y');
+                $eventDate = \Carbon\Carbon::parse($event->event_date)->locale('fr')->isoFormat('D MMM YYYY');
                 $usersQuery = User::where('is_delete', 0)->where('status', 1);
 
                 // Scoping : notifier seulement les utilisateurs de cette école
