@@ -41,6 +41,7 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', [AuthController::class, 'login']);
+Route::get('verification/bulletin/{id}', [\App\Http\Controllers\BulletinController::class, 'verify'])->middleware('throttle:30,1');
 Route::get('login', [AuthController::class, 'login'])->name('login');
 Route::post('login', [AuthController::class, 'authenticate']);
 Route::get('logout', [AuthController::class, 'logout'])->name('logout');

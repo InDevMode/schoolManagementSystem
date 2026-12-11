@@ -220,24 +220,42 @@ class BulletinController extends Controller
 
         return Inertia::render('Admin/Bulletins/Show', [
             'detail'   => $detail,
+            'sheet'    => BulletinModel::getSheetData($id),
             'settings' => SettingModel::getSingle(1),
         ]);
     }
 
     /**
-     * Impression du bulletin — retourne une vue Blade pour l'impression
+     * Vérification publique d'authenticité (QR code) — données minimales, bulletins publiés uniquement.
+     */
+    public function verify(string $id)
+    {
+        $b = \Illuminate\Support\Str::isUuid($id) ? BulletinModel::getSingle($id) : null;
+        $valid = $b && $b->status === 'published';
+        $data = null;
+        if ($valid) {
+            $s = BulletinModel::getSheetData($id);
+            $data = [
+                'numero'  => $s['document']['numero'],
+                'ecole'   => $s['etablissement']['nom'],
+                'eleve'   => trim(($s['eleve']['prenoms'] ?? '') . ' ' . mb_strtoupper($s['eleve']['nom'] ?? '')),
+                'classe'  => $s['classe']['libelle'],
+                'periode' => $s['periode']['numero'] . '/' . $s['periode']['total'] . ' — ' . $s['periode']['anneeScolaire'],
+                'moyenne' => $s['resultats']['moyenne'],
+            ];
+        }
+        return Inertia::render('Bulletins/Verify', ['valid' => (bool) $valid, 'data' => $data]);
+    }
+
+    /**
+     * Impression du bulletin (page Inertia A4)
      */
     public function print(string $id)
     {
         $detail = BulletinModel::getFullDetail($id);
         if (empty($detail)) abort(404);
 
-        $settings = SettingModel::getSingle(1);
-
-        return view('bulletin_print', [
-            'detail'   => $detail,
-            'settings' => $settings,
-        ]);
+        return Inertia::render('Bulletins/Print', ['sheet' => BulletinModel::getSheetData($id)]);
     }
 
     // ──────────────────────────────────────────────────────────────────────────
@@ -266,6 +284,7 @@ class BulletinController extends Controller
 
         return Inertia::render('Student/Bulletins/Show', [
             'detail'   => $detail,
+            'sheet'    => BulletinModel::getSheetData($id),
             'settings' => SettingModel::getSingle(1),
         ]);
     }
@@ -277,10 +296,7 @@ class BulletinController extends Controller
             abort(403);
         }
 
-        $detail   = BulletinModel::getFullDetail($id);
-        $settings = SettingModel::getSingle(1);
-
-        return view('bulletin_print', ['detail' => $detail, 'settings' => $settings]);
+        return Inertia::render('Bulletins/Print', ['sheet' => BulletinModel::getSheetData($id)]);
     }
 
     // ──────────────────────────────────────────────────────────────────────────
@@ -331,6 +347,7 @@ class BulletinController extends Controller
 
         return Inertia::render('Parent/Bulletins/Show', [
             'detail'   => $detail,
+            'sheet'    => BulletinModel::getSheetData($id),
             'student'  => $student,
             'settings' => $settings,
         ]);
@@ -346,10 +363,7 @@ class BulletinController extends Controller
             abort(403);
         }
 
-        $detail   = BulletinModel::getFullDetail($id);
-        $settings = SettingModel::getSingle(1);
-
-        return view('bulletin_print', ['detail' => $detail, 'settings' => $settings]);
+        return Inertia::render('Bulletins/Print', ['sheet' => BulletinModel::getSheetData($id)]);
     }
 
     // ──────────────────────────────────────────────────────────────────────────

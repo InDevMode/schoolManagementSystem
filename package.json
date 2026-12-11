@@ -72,6 +72,7 @@
           "pinia": "^3.0.4",
           "primeicons": "^7.0.0",
           "primevue": "^3.50.0",
+          "qrcode-generator": "^2.0.4",
           "summernote": "^0.8.20",
           "vue-toastification": "^2.0.0-rc.5",
           "xlsx": "^0.18.5"

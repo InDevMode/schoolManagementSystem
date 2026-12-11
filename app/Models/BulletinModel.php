@@ -357,4 +357,150 @@ class BulletinModel extends Model
             'subjects' => $subjectsWithDetail,
         ];
     }
+
+    /**
+     * Données prêtes à afficher pour la feuille de bulletin A4 (aperçu + impression).
+     * Les agrégats (moyennes de classe, effectif, vie scolaire) sont calculés ici.
+     */
+    public static function getSheetData(string $bulletin_id): array
+    {
+        $full = self::getFullDetail($bulletin_id);
+        if (empty($full)) return [];
+
+        $b       = $full['bulletin'];
+        $student = \App\Models\User::find($b->student_id);
+        $school  = $student?->school_id ? \App\Models\School::find($student->school_id) : null;
+        $period  = DB::table('periods')->where('id', $b->period_id)->first();
+
+        $classId  = $student?->class_id;
+        $effectif = $classId
+            ? \App\Models\User::where('class_id', $classId)->where('user_type', 3)->where('is_delete', 0)->count()
+            : 0;
+        $effectif = max($effectif, (int) $b->total_students);
+
+        // Moyenne de classe par matière (bulletins de la même classe et de la même période)
+        $classAvgBySubject = DB::table('bulletin_subjects')
+            ->join('bulletins', 'bulletins.id', '=', 'bulletin_subjects.bulletin_id')
+            ->join('users', 'users.id', '=', 'bulletins.student_id')
+            ->where('users.class_id', $classId)
+            ->where('bulletins.period_id', $b->period_id)
+            ->where('bulletins.is_delete', 0)
+            ->groupBy('bulletin_subjects.subject_id')
+            ->selectRaw('bulletin_subjects.subject_id, AVG(bulletin_subjects.average) as avg')
+            ->pluck('avg', 'subject_id');
+
+        $classStats = DB::table('bulletins')
+            ->join('users', 'users.id', '=', 'bulletins.student_id')
+            ->where('users.class_id', $classId)
+            ->where('bulletins.period_id', $b->period_id)
+            ->where('bulletins.is_delete', 0)
+            ->selectRaw('AVG(bulletins.average) as avg, MAX(bulletins.average) as max, MIN(bulletins.average) as min')
+            ->first();
+
+        $matieres = collect($full['subjects'])->map(function ($sub) use ($classAvgBySubject) {
+            $name  = (string) $sub->subject_name;
+            $words = preg_split('/[\s\-\']+/u', $name, -1, PREG_SPLIT_NO_EMPTY);
+            $code  = count($words) > 1
+                ? implode('', array_map(fn ($w) => mb_substr($w, 0, 1), array_slice($words, 0, 4)))
+                : mb_substr($name, 0, 4);
+            return [
+                'code'         => mb_strtoupper($code),
+                'libelle'      => $name,
+                'note'         => (float) $sub->average,
+                'coef'         => (int) $sub->coefficient,
+                'rang'         => $sub->rank ? (int) $sub->rank : null,
+                'moyClasse'    => round((float) ($classAvgBySubject[$sub->subject_id] ?? $sub->average), 2),
+                'appreciation' => (string) ($sub->appreciation ?? ''),
+            ];
+        })->values()->all();
+
+        // Vie scolaire : absences / retards sur la période
+        $att = DB::table('attendances')->where('student_id', $b->student_id)->where('is_delete', 0);
+        if ($period?->start_date && $period?->end_date) {
+            $att->whereBetween('attendance_date', [$period->start_date, $period->end_date]);
+        }
+        $absences = (clone $att)->where('attendance_type', 'absent')->count();
+        $retards  = (clone $att)->where('attendance_type', 'late')->count();
+
+        // Professeur principal : premier enseignant actif affecté à la classe
+        $pp = $classId ? DB::table('class_teacher')
+            ->join('users', 'users.id', '=', 'class_teacher.teacher_id')
+            ->where('class_teacher.class_id', $classId)->where('class_teacher.is_delete', 0)
+            ->orderBy('class_teacher.created_at')->select('users.name', 'users.last_name')->first() : null;
+
+        // Directeur : premier administrateur de l'école
+        $dir = $student?->school_id ? \App\Models\User::where('school_id', $student->school_id)
+            ->where('user_type', 1)->where('is_delete', 0)->orderBy('created_at')->first() : null;
+
+        $avg = (float) $b->average;
+        $distinctions = [];
+        if ($avg >= 16)      $distinctions[] = 'Félicitations';
+        elseif ($avg >= 14)  $distinctions[] = "Tableau d'honneur";
+        elseif ($avg >= 12)  $distinctions[] = 'Encouragements';
+        elseif ($avg < 8)    $distinctions[] = 'Avertissement';
+
+        $isSemester = ($b->period_type ?? '') === 'semestre';
+        $schoolName = $school?->school_name ?? (SettingModel::getSingle(1)?->school_name ?? 'École');
+        $sigle = mb_strtoupper(implode('', array_map(
+            fn ($w) => mb_substr($w, 0, 1),
+            array_slice(array_filter(preg_split('/\s+/u', $schoolName), fn ($w) => mb_strlen($w) > 2), 0, 4)
+        )));
+        $yy = preg_replace('/\D/', '', (string) $b->school_year);
+        $yy = strlen($yy) >= 8 ? substr($yy, 2, 2) . substr($yy, 6, 2) : $yy;
+
+        return [
+            'etablissement' => [
+                'nom'       => $schoolName,
+                'sigle'     => $sigle,
+                'ministere' => str_contains(mb_strtolower((string) $school?->school_type), 'primaire')
+                    ? 'Ministère des Enseignements Maternel et Primaire'
+                    : 'Ministère des Enseignements Secondaire, Technique et de la Formation Professionnelle',
+                'adresse'   => collect([$school?->address, $school?->phone, $school?->uai_number ? 'N° ' . $school->uai_number : null])
+                    ->filter()->implode(' · '),
+                'logoUrl'   => $school?->logo ? $school->getLogoUrl() : null,
+                'directeur' => ['nom' => $dir ? trim($dir->last_name . ' ' . $dir->name) : '—', 'titre' => 'Directeur'],
+            ],
+            'eleve' => [
+                'nom'           => (string) $b->student_name,
+                'prenoms'       => (string) $b->student_last_name,
+                'matricule'     => (string) ($b->admission_number ?? '—'),
+                'dateNaissance' => $b->date_of_birth ? substr((string) $b->date_of_birth, 0, 10) : null,
+                'lieuNaissance' => null,
+                'photoUrl'      => $b->profile_picture ? url('/upload/profile/' . $b->profile_picture) : null,
+            ],
+            'classe' => [
+                'libelle'  => (string) $b->class_name,
+                'effectif' => $effectif,
+                'professeurPrincipal' => $pp ? [
+                    'nom'   => trim($pp->last_name . ' ' . $pp->name),
+                    'titre' => 'Professeur principal · Titulaire du ' . $b->class_name,
+                ] : null,
+            ],
+            'periode' => [
+                'numero'        => (int) ($b->order_number ?: 1),
+                'total'         => $isSemester ? 2 : 3,
+                'type'          => $isSemester ? 'semestre' : 'trimestre',
+                'anneeScolaire' => (string) $b->school_year,
+            ],
+            'seuils'   => ['excellent' => 14, 'validation' => 10],
+            'matieres' => $matieres,
+            'resultats' => [
+                'rang'              => $b->rank ? (int) $b->rank : null,
+                'moyenne'           => $avg,
+                'moyenneClasse'     => round((float) ($classStats->avg ?? $avg), 2),
+                'plusForteMoyenne'  => round((float) ($classStats->max ?? $avg), 2),
+                'plusFaibleMoyenne' => round((float) ($classStats->min ?? $avg), 2),
+            ],
+            'vieScolaire'  => ['absences' => $absences, 'retards' => $retards, 'conduite' => null],
+            'distinctions' => $distinctions,
+            'appreciationGenerale' => (string) ($b->teacher_comment ?: $b->appreciation ?: ''),
+            'statut'   => (string) $b->status,
+            'document' => [
+                'numero'          => sprintf('BLT-%s-%s%d-%s-%s', $yy, $isSemester ? 'S' : 'T', (int) ($b->order_number ?: 1),
+                    preg_replace('/[^A-Z0-9]/', '', mb_strtoupper((string) $b->class_name)), strtoupper(substr($b->id, 0, 8))),
+                'genereLe'        => optional($b->generated_at ?? $b->created_at)->toIso8601String(),
+                'urlVerification' => url('/verification/bulletin/' . $b->id),
+            ],
+        ];
+    }
 }
