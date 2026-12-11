@@ -675,6 +675,7 @@ class EvaluationController extends Controller
             'classes'       => $classes,
             'currentPeriod' => RefDataCache::currentPeriod(),
             'typeCoeffs'    => EvaluationModel::$typeCoefficients,
+            'typeLabels'    => EvaluationModel::$typeLabels,
         ]);
     }
 

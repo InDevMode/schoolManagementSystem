@@ -136,11 +136,11 @@
                         collapsed ? 'justify-center' : '',
                         isActive(item)
                             ? 'text-white shadow-lg shadow-primary-500/30'
-                            : 'text-gray-600 dark:text-gray-400 hover:text-white',
+                            : 'text-gray-600 dark:text-gray-400 hover:text-white hover:[background:linear-gradient(135deg,#8B4AE3cc,#A874ECcc)]',
                     ]"
                     :style="isActive(item) ? 'background: linear-gradient(135deg, #8B4AE3, #A874EC)' : ''"
-                    @mouseenter="(e: MouseEvent) => { if (!isActive(item)) (e.currentTarget as HTMLElement).style.background = 'linear-gradient(135deg, #8B4AE3cc, #A874ECcc)'; if (collapsed) { hoveredId = item.id; hoveredEl = e.currentTarget as HTMLElement; } }"
-                    @mouseleave="(e: MouseEvent) => { if (!isActive(item)) (e.currentTarget as HTMLElement).style.background = ''; if (collapsed) { hoveredId = null; hoveredEl = null; } }"
+                    @mouseenter="(e: MouseEvent) => { if (collapsed) { hoveredId = item.id; hoveredEl = e.currentTarget as HTMLElement; } }"
+                    @mouseleave="(e: MouseEvent) => { if (collapsed) { hoveredId = null; hoveredEl = null; } }"
                 >
                     <!-- Icône -->
                     <span :class="[
@@ -173,17 +173,15 @@
                             collapsed ? 'justify-center' : '',
                             isParentActive(item)
                                 ? 'text-white shadow-lg shadow-primary-500/30'
-                                : 'text-gray-600 dark:text-gray-400 hover:text-white hover:[&_.chev]:text-white',
+                                : 'text-gray-600 dark:text-gray-400 hover:text-white hover:[&_.chev]:text-white hover:[background:linear-gradient(135deg,#8B4AE3cc,#A874ECcc)]',
                         ]"
                         :style="isParentActive(item) ? 'background: linear-gradient(135deg, #8B4AE3, #A874EC)' : ''"
                         @mouseenter="(e: MouseEvent) => {
-                            if (!isParentActive(item)) (e.currentTarget as HTMLElement).style.background = 'linear-gradient(135deg, #8B4AE3cc, #A874ECcc)';
                             if (collapsed) {
                                 hoveredId = item.id; hoveredEl = e.currentTarget as HTMLElement;
                             }
                         }"
                         @mouseleave="(e: MouseEvent) => {
-                            if (!isParentActive(item)) (e.currentTarget as HTMLElement).style.background = '';
                             if (collapsed) {
                                 hoveredId = null; hoveredEl = null;
                             }
@@ -243,11 +241,9 @@
                                     'group/child relative flex items-center gap-2.5 pl-6 pr-3 py-2 rounded-full text-sm transition-[box-shadow,transform,opacity,background-color,border-color] duration-200',
                                     isActiveChild(child)
                                         ? 'text-white font-medium shadow-md shadow-primary-500/25'
-                                        : 'text-gray-500 dark:text-gray-400 hover:text-white font-normal',
+                                        : 'text-gray-500 dark:text-gray-400 hover:text-white font-normal hover:[background:linear-gradient(135deg,#8B4AE3bb,#A874ECbb)]',
                                 ]"
                                 :style="isActiveChild(child) ? 'background: linear-gradient(135deg, #8B4AE3, #A874EC)' : ''"
-                                @mouseenter="(e: MouseEvent) => !isActiveChild(child) && ((e.currentTarget as HTMLElement).style.background = 'linear-gradient(135deg, #8B4AE3bb, #A874ECbb)')"
-                                @mouseleave="(e: MouseEvent) => !isActiveChild(child) && ((e.currentTarget as HTMLElement).style.background = '')"
                             >
                                 <!-- Connecteur en L arrondi -->
                                 <span class="pointer-events-none absolute left-0 top-0 flex h-full w-6 flex-col items-center" aria-hidden="true">
@@ -320,13 +316,11 @@
                                             'group flex items-center gap-2.5 px-2.5 py-2 rounded-full text-sm font-medium transition-[box-shadow,transform,opacity,background-color,border-color] duration-150',
                                             isActiveChild(child)
                                                 ? 'text-white shadow-sm'
-                                                : 'text-gray-700 dark:text-gray-200 hover:text-white',
+                                                : 'text-gray-700 dark:text-gray-200 hover:text-white hover:[&_.flyout-ico]:bg-white/20 hover:[&_.flyout-ico]:text-white hover:[background:linear-gradient(135deg,#8B4AE3cc,#A874ECcc)]',
                                         ]"
                                         :style="isActiveChild(child)
                                             ? 'background: linear-gradient(135deg, #8B4AE3, #A874EC)'
                                             : ''"
-                                        @mouseenter="(e: MouseEvent) => { if (!isActiveChild(child)) { (e.currentTarget as HTMLElement).style.background = 'linear-gradient(135deg, #8B4AE3cc, #A874ECcc)'; const ico = (e.currentTarget as HTMLElement).querySelector('.flyout-ico') as HTMLElement|null; if (ico) { ico.style.background = 'rgba(255,255,255,0.2)'; ico.style.color = 'white'; } } }"
-                                        @mouseleave="(e: MouseEvent) => { if (!isActiveChild(child)) { (e.currentTarget as HTMLElement).style.background = ''; const ico = (e.currentTarget as HTMLElement).querySelector('.flyout-ico') as HTMLElement|null; if (ico) { ico.style.background = ''; ico.style.color = ''; } } }"
                                     >
                                         <span :class="[
                                             'flyout-ico w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 transition-[box-shadow,transform,opacity,background-color,border-color] duration-150',
