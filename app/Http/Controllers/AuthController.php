@@ -6,6 +6,7 @@ use App\Mail\ForgotPasswordMail;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
@@ -30,7 +31,14 @@ class AuthController extends Controller
             'role'     => 'nullable|in:super_admin,admin,teacher,parent,student',
         ]);
 
+        $key = 'login:' . Str::lower($request->email) . '|' . $request->ip();
+        if (RateLimiter::tooManyAttempts($key, 5)) {
+            $min = (int) ceil(RateLimiter::availableIn($key) / 60);
+            return back()->with('error', "Trop de tentatives. Réessayez dans {$min} minute(s).");
+        }
+
         if (Auth::attempt(['email' => $request->email, 'password' => $request->password])) {
+            RateLimiter::clear($key);
             $user = Auth::user();
 
             // L'onglet de rôle choisi doit correspondre au type du compte
@@ -51,6 +59,8 @@ class AuthController extends Controller
 
             return $this->redirectByRole($user->user_type);
         }
+
+        RateLimiter::hit($key, 900);
 
         return back()->with('error', 'Email ou mot de passe incorrect.');
     }
@@ -87,7 +97,7 @@ class AuthController extends Controller
     public function resetAndChangePassword(Request $request, string $token)
     {
         $request->validate([
-            'password'     => 'required|string|min:6',
+            'password'     => 'required|string|min:8|regex:/[a-z]/|regex:/[A-Z]/|regex:/[0-9]/',
             'confPassword' => 'required|same:password',
         ]);
 
@@ -134,7 +144,7 @@ class AuthController extends Controller
     public function forceChangePasswordUpdate(Request $request)
     {
         $request->validate([
-            'password'     => 'required|string|min:6',
+            'password'     => 'required|string|min:8|regex:/[a-z]/|regex:/[A-Z]/|regex:/[0-9]/',
             'confPassword' => 'required|same:password',
         ]);
 

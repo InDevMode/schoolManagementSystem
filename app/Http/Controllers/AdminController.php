@@ -55,7 +55,7 @@ class AdminController extends Controller
             'name'      => 'required|string|max:100',
             'last_name' => 'required|string|max:100',
             'email'     => 'required|email|unique:users,email',
-            'password'  => 'required|string|min:6',
+            'password'  => 'required|string|min:8|regex:/[a-z]/|regex:/[A-Z]/|regex:/[0-9]/',
             'status'    => 'required|in:0,1',
             'school_id' => 'nullable|integer|exists:schools,id',
         ]);
@@ -101,7 +101,7 @@ class AdminController extends Controller
             'name'      => 'required|string|max:100',
             'last_name' => 'required|string|max:100',
             'email'     => "required|email|unique:users,email,{$id}",
-            'password'  => 'nullable|string|min:6',
+            'password'  => 'nullable|string|min:8|regex:/[a-z]/|regex:/[A-Z]/|regex:/[0-9]/',
             'status'    => 'required|in:0,1',
         ]);
 

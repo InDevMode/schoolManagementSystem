@@ -15,7 +15,7 @@
             </h2>
             <p class="text-sm transition-colors duration-300"
                :style="{ color: isDark ? '#9ca3af' : '#6b7280' }">
-                Choisissez un mot de passe fort d'au moins 6 caractères.
+                Choisissez un mot de passe fort d'au moins 8 caractères avec majuscule, minuscule et chiffre.
             </p>
         </div>
 
@@ -182,7 +182,7 @@ const passwordStrength = computed(() => {
     const p = form.password;
     if (!p) return 0;
     let s = 0;
-    if (p.length >= 6)  s++;
+    if (p.length >= 8)  s++;
     if (p.length >= 10) s++;
     if (/[A-Z]/.test(p) && /[0-9]/.test(p)) s++;
     if (/[^A-Za-z0-9]/.test(p)) s++;

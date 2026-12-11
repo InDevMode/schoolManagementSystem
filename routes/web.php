@@ -43,12 +43,12 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [AuthController::class, 'login']);
 Route::get('verification/bulletin/{id}', [\App\Http\Controllers\BulletinController::class, 'verify'])->middleware('throttle:30,1');
 Route::get('login', [AuthController::class, 'login'])->name('login');
-Route::post('login', [AuthController::class, 'authenticate']);
+Route::post('login', [AuthController::class, 'authenticate'])->middleware('throttle:20,1');
 Route::get('logout', [AuthController::class, 'logout'])->name('logout');
 Route::get('forgot_password', [AuthController::class, 'forgotPassword'])->name('password.request');
-Route::post('forgot_password', [AuthController::class, 'changePassword'])->name('password.email');
+Route::post('forgot_password', [AuthController::class, 'changePassword'])->name('password.email')->middleware('throttle:5,1');
 Route::get('reset/{token}', [AuthController::class, 'resetPassword'])->name('password.reset');
-Route::post('reset/{token}', [AuthController::class, 'resetAndChangePassword'])->name('password.update');
+Route::post('reset/{token}', [AuthController::class, 'resetAndChangePassword'])->name('password.update')->middleware('throttle:10,1');
 
 // Changement de mot de passe forcé (après réinitialisation admin)
 Route::get('force-change-password',  [AuthController::class, 'forceChangePasswordForm'])->name('force-change-password')->middleware('auth');

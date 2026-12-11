@@ -142,8 +142,8 @@
 
             <!-- Règles -->
             <ul class="text-xs space-y-1" :style="{ color: isDark ? '#6b7280' : '#9ca3af' }">
-                <li :class="form.password.length >= 6 ? 'text-green-500' : ''">
-                    {{ form.password.length >= 6 ? '✓' : '○' }} Au moins 6 caractères
+                <li :class="STRONG(form.password) ? 'text-green-500' : ''">
+                    {{ STRONG(form.password) ? '✓' : '○' }} 8 caractères min., majuscule, minuscule et chiffre
                 </li>
                 <li :class="form.password !== '' && form.password === form.confPassword ? 'text-green-500' : ''">
                     {{ form.password !== '' && form.password === form.confPassword ? '✓' : '○' }} Les deux mots de passe correspondent
@@ -182,6 +182,7 @@
 </template>
 
 <script setup lang="ts">
+const STRONG = (p: string) => p.length >= 8 && /[a-z]/.test(p) && /[A-Z]/.test(p) && /\d/.test(p);
 import { ref, computed } from 'vue';
 import { useForm, usePage } from '@inertiajs/vue3';
 import { useDark } from '@vueuse/core';
@@ -233,7 +234,7 @@ const confirmRing = computed(() => {
 });
 
 const canSubmit = computed(() =>
-    form.password.length >= 6 && form.password === form.confPassword
+    STRONG(form.password) && form.password === form.confPassword
 );
 
 const inputStyle = computed(() => ({

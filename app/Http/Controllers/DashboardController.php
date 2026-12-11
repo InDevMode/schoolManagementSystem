@@ -231,10 +231,10 @@ class DashboardController extends Controller
                 $data['totalExamStudent']     = $this->safeStat(fn() => DB::table('class_timetable')->join('users', 'users.class_id', '=', 'class_timetable.class_id')->where('users.id', $student_id)->where('class_timetable.is_delete', 0)->count());
                 $data['totalWorkStudent']     = WorkModel::getTotalWorkStudent();
                 $data['totalAttendanceStudent'] = StudentAttendanceModel::getTotalAttendanceStudent();
-                $data['totalByAttendanceTypeStudentPresent']  = StudentAttendanceModel::getTotalAttendanceTypeByStudent(1, 3);
-                $data['totalByAttendanceTypeStudentLate']     = StudentAttendanceModel::getTotalAttendanceTypeByStudent(2, 3);
-                $data['totalByAttendanceTypeStudentAbsent']   = StudentAttendanceModel::getTotalAttendanceTypeByStudent(3, 3);
-                $data['totalByAttendanceTypeStudentHalfDay']  = StudentAttendanceModel::getTotalAttendanceTypeByStudent(4, 3);
+                $data['totalByAttendanceTypeStudentPresent']  = StudentAttendanceModel::getTotalAttendanceTypeByStudent(1, $student_id);
+                $data['totalByAttendanceTypeStudentLate']     = StudentAttendanceModel::getTotalAttendanceTypeByStudent(2, $student_id);
+                $data['totalByAttendanceTypeStudentAbsent']   = StudentAttendanceModel::getTotalAttendanceTypeByStudent(3, $student_id);
+                $data['totalByAttendanceTypeStudentHalfDay']  = StudentAttendanceModel::getTotalAttendanceTypeByStudent(4, $student_id);
                 $data['upcomingEvents'] = $upcomingEvents;
                 $data['calendarEvents'] = $calendarEvents;
                 $data['currentPeriod']  = $currentPeriod;

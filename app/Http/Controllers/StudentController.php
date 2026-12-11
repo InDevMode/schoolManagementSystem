@@ -51,7 +51,7 @@ class StudentController extends Controller
             'status'           => 'required|in:0,1',
             'gender'           => 'nullable|in:male,female,other',
             'admission_number' => 'nullable|string|max:50',
-            'password'         => 'nullable|string|min:6',
+            'password'         => 'nullable|string|min:8|regex:/[a-z]/|regex:/[A-Z]/|regex:/[0-9]/',
         ]);
 
         try {
@@ -114,7 +114,7 @@ class StudentController extends Controller
             'email'     => "required|email|unique:users,email,{$id}",
             'class_id'  => 'required|exists:class,id',
             'status'    => 'required|in:0,1',
-            'password'  => 'nullable|string|min:6',
+            'password'  => 'nullable|string|min:8|regex:/[a-z]/|regex:/[A-Z]/|regex:/[0-9]/',
         ]);
 
         try {

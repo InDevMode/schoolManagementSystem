@@ -44,7 +44,7 @@ class ParentController extends Controller
             'email'     => 'required|email|unique:users,email',
             'status'    => 'required|in:0,1',
             'gender'    => 'nullable|in:male,female,other',
-            'password'  => 'nullable|string|min:6',
+            'password'  => 'nullable|string|min:8|regex:/[a-z]/|regex:/[A-Z]/|regex:/[0-9]/',
         ]);
 
         try {
@@ -91,7 +91,7 @@ class ParentController extends Controller
             'last_name' => 'required|string|max:100',
             'email'     => "required|email|unique:users,email,{$id}",
             'status'    => 'required|in:0,1',
-            'password'  => 'nullable|string|min:6',
+            'password'  => 'nullable|string|min:8|regex:/[a-z]/|regex:/[A-Z]/|regex:/[0-9]/',
         ]);
 
         try {

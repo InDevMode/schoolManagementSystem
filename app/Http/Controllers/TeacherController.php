@@ -41,7 +41,7 @@ class TeacherController extends Controller
             'name'      => 'required|string|max:100',
             'last_name' => 'required|string|max:100',
             'email'     => 'required|email|unique:users,email',
-            'password'  => 'nullable|string|min:6',
+            'password'  => 'nullable|string|min:8|regex:/[a-z]/|regex:/[A-Z]/|regex:/[0-9]/',
             'status'    => 'required|in:0,1',
             'gender'    => 'nullable|in:male,female,other',
         ]);
@@ -94,7 +94,7 @@ class TeacherController extends Controller
             'name'      => 'required|string|max:100',
             'last_name' => 'required|string|max:100',
             'email'     => "required|email|unique:users,email,{$id}",
-            'password'  => 'nullable|string|min:6',
+            'password'  => 'nullable|string|min:8|regex:/[a-z]/|regex:/[A-Z]/|regex:/[0-9]/',
             'status'    => 'required|in:0,1',
         ]);
 
