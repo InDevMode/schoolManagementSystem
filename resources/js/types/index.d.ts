@@ -64,6 +64,8 @@ export interface NavItem {
     href?: string;
     children?: NavItem[];
     permission?: string;
+    /** 'separator' : simple titre de section, non cliquable */
+    type?: 'separator';
 }
 
 export interface SelectOption {
