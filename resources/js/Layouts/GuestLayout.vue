@@ -23,15 +23,27 @@
                     <div class="absolute inset-[50px] rounded-full border border-white/10" />
                 </div>
 
-                <p class="relative z-10 px-12 pt-12 text-[13px] text-center mx-auto max-w-xs leading-relaxed"
-                   style="color: rgba(255,255,255,0.8);">
-                    La gestion scolaire simplifiée. <br>Un seul outil pour tout votre établissement.
-                </p>
+                <!-- Marque + pastille -->
+                <div class="relative z-10 flex items-center justify-between px-10 pt-9">
+                    <div class="flex items-center gap-3">
+                        <span class="grid h-10 w-10 place-items-center overflow-hidden rounded-xl bg-gradient-to-br from-primary-400 to-primary-600 shadow-lg shadow-primary-600/40">
+                            <img v-if="logoUrl" :src="logoUrl" alt="" class="h-full w-full object-cover" />
+                            <svg v-else class="h-5 w-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>
+                        </span>
+                        <span class="text-[15px] font-semibold tracking-tight text-white">{{ appName }}</span>
+                    </div>
+                    <span class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-white/90 backdrop-blur">
+                        <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>Données en temps réel
+                    </span>
+                </div>
 
-                <h1 class="relative z-10 mt-10 text-center text-5xl xl:text-6xl font-semibold leading-[1.1] tracking-tight px-8"
-                    style="color:#ffffff;">
-                    Pilotez<br />votre école
+                <h1 class="relative z-10 mt-10 px-10 text-5xl xl:text-[3.4rem] font-bold leading-[1.05] tracking-tight" style="color:#ffffff;">
+                    Pilotez votre établissement avec
+                    <span class="bg-gradient-to-r from-primary-300 via-fuchsia-300 to-amber-200 bg-clip-text text-transparent">intelligence.</span>
                 </h1>
+                <p class="relative z-10 mt-5 max-w-md px-10 text-[15px] leading-relaxed" style="color: rgba(255,255,255,0.7);">
+                    Notes, bulletins, présences et finances réunis sur une seule plateforme, pour suivre vos élèves au quotidien.
+                </p>
 
                 <!-- Slider d'images (géré depuis les paramètres super admin) -->
                 <div v-if="slides.length" class="relative z-10 mt-6 flex-1 min-h-0 flex">
@@ -59,6 +71,9 @@
                         <div class="text-[10px]" style="color:rgba(255,255,255,0.6);">Apprenants</div>
                         <div class="text-base font-semibold" style="color:#fff;">1 248</div>
                     </div>
+                </div>
+                <div class="relative z-10 border-t border-white/10 px-10 py-4 text-xs" style="color: rgba(255,255,255,0.65);">
+                    Travail — Discipline — Réussite
                 </div>
             </aside>
 

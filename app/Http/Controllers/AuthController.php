@@ -37,7 +37,7 @@ class AuthController extends Controller
             return back()->with('error', "Trop de tentatives. Réessayez dans {$min} minute(s).");
         }
 
-        if (Auth::attempt(['email' => $request->email, 'password' => $request->password])) {
+        if (Auth::attempt(['email' => $request->email, 'password' => $request->password], $request->boolean('remember'))) {
             RateLimiter::clear($key);
             $user = Auth::user();
 
