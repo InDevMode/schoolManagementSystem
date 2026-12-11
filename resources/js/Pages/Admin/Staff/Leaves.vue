@@ -174,9 +174,7 @@
 
                                     <!-- Note admin si déjà traité -->
                                     <button v-if="row.admin_note"
-                                        class="p-1.5 rounded-xl transition-all duration-150 text-white
-                                               bg-violet-500 hover:bg-violet-600 active:bg-violet-700
-                                               shadow-sm shadow-violet-200 dark:shadow-violet-900/40"
+                                        class="w-7 h-7 inline-flex items-center justify-center rounded-lg transition-colors duration-150 bg-violet-100 text-violet-600 hover:bg-violet-200 dark:bg-violet-500/15 dark:text-violet-300 dark:hover:bg-violet-500/25"
                                         title="Voir la note"
                                         @click="openNote(row)">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -186,9 +184,7 @@
 
                                     <!-- Supprimer -->
                                     <button
-                                        class="p-1.5 rounded-xl transition-all duration-150 text-white
-                                               bg-red-500 hover:bg-red-600 active:bg-red-700
-                                               shadow-sm shadow-red-200 dark:shadow-red-900/40"
+                                        class="w-7 h-7 inline-flex items-center justify-center rounded-lg transition-colors duration-150 bg-red-100 text-red-600 hover:bg-red-200 dark:bg-red-500/15 dark:text-red-300 dark:hover:bg-red-500/25"
                                         title="Supprimer"
                                         @click="openDelete(row)">
                                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

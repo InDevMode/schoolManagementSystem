@@ -30,7 +30,7 @@ defineOptions({ inheritAttrs: false });
 .app-table :deep(thead tr) { border-bottom: 1px solid rgb(243 244 246); }
 .app-table :deep(tbody tr) { transition: background-color 0.15s; }
 .app-table :deep(tbody tr + tr) { border-top: 1px solid rgb(243 244 246); }
-.app-table :deep(tbody td) { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+.app-table :deep(tbody td) { padding-top: 0.5rem; padding-bottom: 0.5rem; }
 .app-table :deep(tbody tr:hover) { background-color: rgb(139 74 227 / 0.05); }
 </style>
 

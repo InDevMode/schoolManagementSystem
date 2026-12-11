@@ -129,9 +129,7 @@
                 <div class="flex items-center justify-end gap-1.5">
                     <!-- Voir le bulletin -->
                     <Link :href="`/admin/bulletins/show/${row.id}`"
-                        class="p-1.5 rounded-xl transition-all duration-150
-                               text-white bg-violet-500 hover:bg-violet-600 active:bg-violet-700
-                               shadow-sm shadow-violet-200 dark:shadow-violet-900/40"
+                        class="w-7 h-7 inline-flex items-center justify-center rounded-lg transition-colors duration-150 bg-violet-100 text-violet-600 hover:bg-violet-200 dark:bg-violet-500/15 dark:text-violet-300 dark:hover:bg-violet-500/25"
                         title="Voir le bulletin">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -140,9 +138,7 @@
                     </Link>
                     <!-- Imprimer -->
                     <a :href="`/admin/bulletins/print/${row.id}`" target="_blank"
-                        class="p-1.5 rounded-xl transition-all duration-150
-                               text-white bg-violet-500 hover:bg-violet-600 active:bg-violet-700
-                               shadow-sm shadow-violet-200 dark:shadow-violet-900/40"
+                        class="w-7 h-7 inline-flex items-center justify-center rounded-lg transition-colors duration-150 bg-violet-100 text-violet-600 hover:bg-violet-200 dark:bg-violet-500/15 dark:text-violet-300 dark:hover:bg-violet-500/25"
                         title="Imprimer">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
@@ -150,9 +146,7 @@
                     </a>
                     <!-- Publier (brouillon uniquement) -->
                     <button v-if="row.status === 'draft' && can('action.bulletins.publish')"
-                        class="p-1.5 rounded-xl transition-all duration-150
-                               text-white bg-emerald-500 hover:bg-emerald-600 active:bg-emerald-700
-                               shadow-sm shadow-emerald-200 dark:shadow-emerald-900/40"
+                        class="w-7 h-7 inline-flex items-center justify-center rounded-lg transition-colors duration-150 bg-emerald-100 text-emerald-600 hover:bg-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/25"
                         title="Publier le bulletin"
                         @click="publishOne(row.id as number)">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

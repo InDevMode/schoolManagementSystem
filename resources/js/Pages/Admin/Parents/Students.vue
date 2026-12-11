@@ -99,9 +99,7 @@
                         <button
                             title="Retirer cet enfant"
                             @click="confirmDeassign(student)"
-                            class="p-1.5 rounded-xl transition-all duration-150 flex-shrink-0
-                                   text-white bg-red-500 hover:bg-red-600 active:bg-red-700
-                                   shadow-sm shadow-red-200 dark:shadow-red-900/40">
+                            class="w-7 h-7 inline-flex items-center justify-center rounded-lg transition-colors duration-150 bg-red-100 text-red-600 hover:bg-red-200 dark:bg-red-500/15 dark:text-red-300 dark:hover:bg-red-500/25">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                       d="M13 7a4 4 0 11-8 0 4 4 0 018 0zM9 14a6 6 0 00-6 6v1h12v-1a6 6 0 00-6-6zM21 12h-6"/>
@@ -178,9 +176,7 @@
                         <button
                             title="Assigner à ce parent"
                             @click="assignStudent(student.id)"
-                            class="p-1.5 rounded-xl transition-all duration-150 flex-shrink-0
-                                   text-white bg-emerald-500 hover:bg-emerald-600 active:bg-emerald-700
-                                   shadow-sm shadow-emerald-200 dark:shadow-emerald-900/40">
+                            class="w-7 h-7 inline-flex items-center justify-center rounded-lg transition-colors duration-150 bg-emerald-100 text-emerald-600 hover:bg-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/25">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                       d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>

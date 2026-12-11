@@ -105,10 +105,7 @@
                                         <!-- ✓ Valider la note -->
                                         <button
                                             v-if="can('action.marks.manage')"
-                                            class="p-1.5 rounded-xl transition-all duration-150
-                                                   text-white bg-emerald-500 hover:bg-emerald-600 active:bg-emerald-700
-                                                   shadow-sm shadow-emerald-200 dark:shadow-emerald-900/40
-                                                   disabled:opacity-50 disabled:cursor-not-allowed"
+                                            class="w-7 h-7 inline-flex items-center justify-center rounded-lg transition-colors duration-150 bg-emerald-100 text-emerald-600 hover:bg-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/25"
                                             :disabled="actioningId === g.id"
                                             title="Valider cette note"
                                             @click="validateSingle(g.id, group.evaluation_id)">
@@ -119,10 +116,7 @@
                                         <!-- ✕ Rejeter la note (devra être re-saisie) -->
                                         <button
                                             v-if="can('action.marks.manage')"
-                                            class="p-1.5 rounded-xl transition-all duration-150
-                                                   text-white bg-red-500 hover:bg-red-600 active:bg-red-700
-                                                   shadow-sm shadow-red-200 dark:shadow-red-900/40
-                                                   disabled:opacity-50 disabled:cursor-not-allowed"
+                                            class="w-7 h-7 inline-flex items-center justify-center rounded-lg transition-colors duration-150 bg-red-100 text-red-600 hover:bg-red-200 dark:bg-red-500/15 dark:text-red-300 dark:hover:bg-red-500/25"
                                             :disabled="actioningId === g.id"
                                             title="Rejeter cette note — devra être re-saisie"
                                             @click="confirmAction('reject', g)">

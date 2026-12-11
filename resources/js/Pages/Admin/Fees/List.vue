@@ -87,9 +87,7 @@
                 <template #actions="{ row }">
                     <button
                         v-if="can('action.fees.delete')"
-                        class="p-1.5 rounded-xl transition-all duration-150 text-white
-                               bg-red-500 hover:bg-red-600 active:bg-red-700
-                               shadow-sm shadow-red-200 dark:shadow-red-900/40"
+                        class="w-7 h-7 inline-flex items-center justify-center rounded-lg transition-colors duration-150 bg-red-100 text-red-600 hover:bg-red-200 dark:bg-red-500/15 dark:text-red-300 dark:hover:bg-red-500/25"
                         title="Supprimer"
                         @click="tableRef?.confirmDelete(row.id as number, `paiement #${row.id}`)"
                     >

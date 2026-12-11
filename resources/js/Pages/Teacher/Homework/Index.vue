@@ -47,9 +47,7 @@
                 <div class="flex items-center justify-end gap-1">
                     <!-- Voir détails -->
                     <button
-                        class="p-1.5 rounded-xl transition-all duration-150
-                               text-white bg-violet-500 hover:bg-violet-600 active:bg-violet-700
-                               shadow-sm shadow-violet-200 dark:shadow-violet-900/40"
+                        class="w-7 h-7 inline-flex items-center justify-center rounded-lg transition-colors duration-150 bg-violet-100 text-violet-600 hover:bg-violet-200 dark:bg-violet-500/15 dark:text-violet-300 dark:hover:bg-violet-500/25"
                         title="Voir les détails"
                         @click="openDetails(row.id as number)"
                     >
@@ -71,9 +69,7 @@
                     </a>
                     <!-- Modifier -->
                     <button
-                        class="p-1.5 rounded-xl transition-all duration-150
-                               text-white bg-amber-500 hover:bg-amber-600 active:bg-amber-700
-                               shadow-sm shadow-amber-200 dark:shadow-amber-900/40"
+                        class="w-7 h-7 inline-flex items-center justify-center rounded-lg transition-colors duration-150 bg-amber-100 text-amber-600 hover:bg-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25"
                         title="Modifier"
                         @click="openEdit(row.id as number)"
                     >
@@ -83,9 +79,7 @@
                     </button>
                     <!-- Supprimer -->
                     <button
-                        class="p-1.5 rounded-xl transition-all duration-150
-                               text-white bg-red-500 hover:bg-red-600 active:bg-red-700
-                               shadow-sm shadow-red-200 dark:shadow-red-900/40"
+                        class="w-7 h-7 inline-flex items-center justify-center rounded-lg transition-colors duration-150 bg-red-100 text-red-600 hover:bg-red-200 dark:bg-red-500/15 dark:text-red-300 dark:hover:bg-red-500/25"
                         title="Supprimer"
                         @click="confirmDelete(row.id as number, row.class_name as string)"
                     >

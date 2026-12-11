@@ -88,9 +88,7 @@
 
             <!-- Genre -->
             <template #cell-gender="{ row }">
-                <AppBadge :variant="row.gender === 'male' ? 'primary' : row.gender === 'female' ? 'warning' : 'gray'">
-                    {{ genderLabel(row.gender as string) }}
-                </AppBadge>
+                <GenderBadge :gender="row.gender as string" />
             </template>
 
             <!-- Date d'embauche -->
@@ -140,18 +138,14 @@
             <template #actions="{ row }">
                 <div class="flex items-center justify-end gap-1.5">
                     <button v-if="canView" title="Voir les détails" @click="openView(row as any)"
-                            class="p-1.5 rounded-xl transition-all duration-150
-                                   text-white bg-violet-500 hover:bg-violet-600 active:bg-violet-700
-                                   shadow-sm shadow-violet-200 dark:shadow-violet-900/40">
+                            class="w-7 h-7 inline-flex items-center justify-center rounded-lg transition-colors duration-150 bg-violet-100 text-violet-600 hover:bg-violet-200 dark:bg-violet-500/15 dark:text-violet-300 dark:hover:bg-violet-500/25">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                   d="M15 12a3 3 0 11-6 0 3 3 0 016 0zM2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
                         </svg>
                     </button>
                     <button v-if="canEdit" title="Modifier" @click="openEdit(row as any)"
-                            class="p-1.5 rounded-xl transition-all duration-150
-                                   text-white bg-emerald-500 hover:bg-emerald-600 active:bg-emerald-700
-                                   shadow-sm shadow-emerald-200 dark:shadow-emerald-900/40">
+                            class="w-7 h-7 inline-flex items-center justify-center rounded-lg transition-colors duration-150 bg-emerald-100 text-emerald-600 hover:bg-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/25">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                   d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
@@ -159,17 +153,13 @@
                     </button>
                     <!-- Réinitialiser MDP -->
                     <button v-if="canResetPassword" title="Réinit. MDP" @click="tableRef?.confirmResetPassword(row.id as number, `${row.last_name} ${row.name}`)"
-                            class="p-1.5 rounded-xl transition-all duration-150
-                                   text-white bg-amber-500 hover:bg-amber-600 active:bg-amber-700
-                                   shadow-sm shadow-amber-200 dark:shadow-amber-900/40">
+                            class="w-7 h-7 inline-flex items-center justify-center rounded-lg transition-colors duration-150 bg-amber-100 text-amber-600 hover:bg-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
                         </svg>
                     </button>
                     <Link :href="`/chat?receiver_id=${row.id_encoded}`" title="Message"
-                       class="p-1.5 rounded-xl transition-all duration-150
-                              text-white bg-violet-500 hover:bg-violet-600 active:bg-violet-700
-                              shadow-sm shadow-violet-200 dark:shadow-violet-900/40">
+                       class="w-7 h-7 inline-flex items-center justify-center rounded-lg transition-colors duration-150 bg-violet-100 text-violet-600 hover:bg-violet-200 dark:bg-violet-500/15 dark:text-violet-300 dark:hover:bg-violet-500/25">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                   d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
@@ -177,9 +167,7 @@
                     </Link>
                     <button v-if="canDelete" title="Supprimer"
                             @click="tableRef?.confirmDelete(row.id as number, `${row.last_name} ${row.name}`)"
-                            class="p-1.5 rounded-xl transition-all duration-150
-                                   text-white bg-red-500 hover:bg-red-600 active:bg-red-700
-                                   shadow-sm shadow-red-200 dark:shadow-red-900/40">
+                            class="w-7 h-7 inline-flex items-center justify-center rounded-lg transition-colors duration-150 bg-red-100 text-red-600 hover:bg-red-200 dark:bg-red-500/15 dark:text-red-300 dark:hover:bg-red-500/25">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                   d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
@@ -461,6 +449,8 @@
 
 <script setup lang="ts">
 import { fmtDate } from '@/Utils/dateFormat';
+import { genderLabel, normalizeGender } from '@/Utils/gender';
+import GenderBadge from '@/Components/Shared/GenderBadge.vue';
 import { ref, computed, h, defineComponent } from 'vue';
 import { router, Link } from '@inertiajs/vue3';
 import { PageHeader, AppButton, AppInput, AppSelect, AppModal, DataTable, AppBadge, DetailModal, AppImageDrop } from '@/Components/UI';
@@ -600,7 +590,7 @@ const columns = computed(() => [
     { key: 'name',          label: '',                  searchable: true,  visible: false },
     { key: 'email',         label: '',                  searchable: true,  visible: false },
     { key: 'mobile_number', label: 'Téléphone',         editable: isSuperAdmin.value, dataType: 'tel' as const, searchable: true, minWidth: '120px' },
-    { key: 'gender',        label: 'Genre',             sortable: true,    searchable: false, minWidth: '80px',  exportFormat: (v: unknown) => ({ male: 'Masculin', female: 'Féminin', other: 'Autre' }[v as string] ?? String(v ?? '—')) },
+    { key: 'gender',        label: 'Genre',             sortable: true,    searchable: false, minWidth: '80px',  exportFormat: (v: unknown) => genderLabel(v as string) },
     { key: 'admission_date', label: 'Date d\'embauche', sortable: true,    searchable: false, minWidth: '120px' },
     ...(isSuperAdmin.value ? [{ key: 'school_name', label: 'École', sortable: false, searchable: false, minWidth: '150px' }] : []),
     { key: 'status',        label: 'Statut',            sortable: true,    searchable: false, minWidth: '80px',  exportFormat: (v: unknown) => (v == 1 ? 'Actif' : 'Inactif') },
@@ -635,7 +625,7 @@ const openEdit = (t: Teacher) => {
     picFile.value = null;
     Object.assign(form.value, {
         name: t.name, last_name: t.last_name, email: t.email, password: '',
-        status: String(t.status), gender: t.gender ?? '',
+        status: String(t.status), gender: normalizeGender(t.gender),
         mobile_number: t.mobile_number ?? '', date_of_birth: t.date_of_birth ?? '',
         admission_date: t.admission_date ?? '', marital_status: t.marital_status ?? '',
         address: t.address ?? '', work_experience: t.work_experience ?? '',
@@ -667,7 +657,6 @@ const confirmDelete = () => {
         onFinish: () => { deleting.value = false; showDelete.value = false; },
     });
 };
-const genderLabel = (g: string) => ({ male: 'Masculin', female: 'Féminin', other: 'Autre' }[g] ?? '—');
 
 const formatDate = fmtDate;
 

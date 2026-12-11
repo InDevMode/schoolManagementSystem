@@ -92,9 +92,7 @@
             <template #actions="{ row }">
                 <div class="flex items-center justify-end gap-1.5">
                     <button title="Voir les détails" @click="openDetails(row as any)"
-                            class="p-1.5 rounded-xl transition-all duration-150
-                                   text-white bg-violet-500 hover:bg-violet-600
-                                   shadow-sm shadow-violet-200 dark:shadow-violet-900/40">
+                            class="w-7 h-7 inline-flex items-center justify-center rounded-lg transition-colors duration-150 bg-violet-100 text-violet-600 hover:bg-violet-200 dark:bg-violet-500/15 dark:text-violet-300 dark:hover:bg-violet-500/25">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                   d="M15 12a3 3 0 11-6 0 3 3 0 016 0zM2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
@@ -102,9 +100,7 @@
                     </button>
                     <Link :href="`/chat?receiver_id=${(row as any).id_encoded}`"
                        title="Envoyer un message"
-                       class="p-1.5 rounded-xl transition-all duration-150
-                              text-white bg-violet-500 hover:bg-violet-600
-                              shadow-sm shadow-violet-200 dark:shadow-violet-900/40">
+                       class="w-7 h-7 inline-flex items-center justify-center rounded-lg transition-colors duration-150 bg-violet-100 text-violet-600 hover:bg-violet-200 dark:bg-violet-500/15 dark:text-violet-300 dark:hover:bg-violet-500/25">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                   d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
@@ -201,6 +197,7 @@
 </template>
 
 <script setup lang="ts">
+import { genderLabel } from '@/Utils/gender';
 import { ref, computed, h, defineComponent } from 'vue';
 import { Link } from '@inertiajs/vue3';
 import { PageHeader, DataTable, AppBadge, AppButton, DetailModal } from '@/Components/UI';
@@ -324,11 +321,6 @@ const avatarColor = (name: string): string => {
     return AVATAR_COLORS[code % AVATAR_COLORS.length];
 };
 
-const genderLabel = (g?: string) => {
-    if (g === 'male')   return 'Masculin';
-    if (g === 'female') return 'Féminin';
-    return g ?? '—';
-};
 
 const formatDate = fmtDate;
 

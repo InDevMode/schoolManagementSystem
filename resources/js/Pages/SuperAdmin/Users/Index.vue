@@ -241,35 +241,35 @@
                                     <div class="flex items-center justify-end gap-1.5">
                                         <!-- Voir -->
                                         <button @click="openView(u)" title="Voir les détails"
-                                                class="p-1.5 rounded-xl text-white bg-violet-500 hover:bg-violet-600 shadow-sm transition-all">
+                                                class="w-7 h-7 inline-flex items-center justify-center rounded-lg transition-colors duration-150 bg-violet-100 text-violet-600 hover:bg-violet-200 dark:bg-violet-500/15 dark:text-violet-300 dark:hover:bg-violet-500/25">
                                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0zM2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
                                             </svg>
                                         </button>
                                         <!-- Modifier -->
                                         <button v-if="canEdit" @click="openEdit(u)" title="Modifier"
-                                                class="p-1.5 rounded-xl text-white bg-emerald-500 hover:bg-emerald-600 shadow-sm transition-all">
+                                                class="w-7 h-7 inline-flex items-center justify-center rounded-lg transition-colors duration-150 bg-emerald-100 text-emerald-600 hover:bg-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/25">
                                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
                                             </svg>
                                         </button>
                                         <!-- Message -->
                                         <Link :href="`/chat?receiver_id=${encodedId(u.id)}`" title="Envoyer un message"
-                                           class="p-1.5 rounded-xl text-white bg-violet-500 hover:bg-violet-600 shadow-sm transition-all">
+                                           class="w-7 h-7 inline-flex items-center justify-center rounded-lg transition-colors duration-150 bg-violet-100 text-violet-600 hover:bg-violet-200 dark:bg-violet-500/15 dark:text-violet-300 dark:hover:bg-violet-500/25">
                                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
                                             </svg>
                                         </Link>
                                         <!-- Réinitialiser MDP -->
                                         <button v-if="canResetUser(u)" @click="openResetConfirm(u)" title="Réinitialiser le mot de passe"
-                                                class="p-1.5 rounded-xl text-white bg-amber-500 hover:bg-amber-600 shadow-sm transition-all">
+                                                class="w-7 h-7 inline-flex items-center justify-center rounded-lg transition-colors duration-150 bg-amber-100 text-amber-600 hover:bg-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25">
                                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
                                             </svg>
                                         </button>
                                         <!-- Supprimer -->
                                         <button v-if="canDelete && u.user_type !== 0" @click="openDeleteConfirm(u)" title="Supprimer"
-                                                class="p-1.5 rounded-xl text-white bg-red-500 hover:bg-red-600 shadow-sm transition-all">
+                                                class="w-7 h-7 inline-flex items-center justify-center rounded-lg transition-colors duration-150 bg-red-100 text-red-600 hover:bg-red-200 dark:bg-red-500/15 dark:text-red-300 dark:hover:bg-red-500/25">
                                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
                                             </svg>

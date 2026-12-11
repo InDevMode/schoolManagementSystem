@@ -121,27 +121,21 @@
             <template #actions="{ row }">
                 <div class="flex items-center justify-end gap-1.5">
                     <button v-if="canView" title="Voir les détails" @click="openView(row as any)"
-                            class="p-1.5 rounded-xl transition-all duration-150
-                                   text-white bg-violet-500 hover:bg-violet-600 active:bg-violet-700
-                                   shadow-sm shadow-violet-200 dark:shadow-violet-900/40">
+                            class="w-7 h-7 inline-flex items-center justify-center rounded-lg transition-colors duration-150 bg-violet-100 text-violet-600 hover:bg-violet-200 dark:bg-violet-500/15 dark:text-violet-300 dark:hover:bg-violet-500/25">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                   d="M15 12a3 3 0 11-6 0 3 3 0 016 0zM2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
                         </svg>
                     </button>
                     <button v-if="canEdit" title="Modifier" @click="openEdit(row as any)"
-                            class="p-1.5 rounded-xl transition-all duration-150
-                                   text-white bg-emerald-500 hover:bg-emerald-600 active:bg-emerald-700
-                                   shadow-sm shadow-emerald-200 dark:shadow-emerald-900/40">
+                            class="w-7 h-7 inline-flex items-center justify-center rounded-lg transition-colors duration-150 bg-emerald-100 text-emerald-600 hover:bg-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/25">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                   d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
                         </svg>
                     </button>
                     <Link v-if="canManageChildren" :href="`/admin/parent/student/${row.id}`" title="Gérer les enfants"
-                       class="p-1.5 rounded-xl transition-all duration-150
-                              text-white bg-indigo-500 hover:bg-indigo-600 active:bg-indigo-700
-                              shadow-sm shadow-indigo-200 dark:shadow-indigo-900/40">
+                       class="w-7 h-7 inline-flex items-center justify-center rounded-lg transition-colors duration-150 bg-indigo-100 text-indigo-600 hover:bg-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:hover:bg-indigo-500/25">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                   d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -149,18 +143,14 @@
                     </Link>
                     <!-- Réinitialiser MDP -->
                     <button v-if="canResetPassword" title="Réinit. MDP" @click="tableRef?.confirmResetPassword(row.id as number, `${row.last_name} ${row.name}`)"
-                            class="p-1.5 rounded-xl transition-all duration-150
-                                   text-white bg-amber-500 hover:bg-amber-600 active:bg-amber-700
-                                   shadow-sm shadow-amber-200 dark:shadow-amber-900/40">
+                            class="w-7 h-7 inline-flex items-center justify-center rounded-lg transition-colors duration-150 bg-amber-100 text-amber-600 hover:bg-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
                         </svg>
                     </button>
                     <button v-if="canDelete" title="Supprimer"
                             @click="tableRef?.confirmDelete(row.id as number, `${row.last_name} ${row.name}`)"
-                            class="p-1.5 rounded-xl transition-all duration-150
-                                   text-white bg-red-500 hover:bg-red-600 active:bg-red-700
-                                   shadow-sm shadow-red-200 dark:shadow-red-900/40">
+                            class="w-7 h-7 inline-flex items-center justify-center rounded-lg transition-colors duration-150 bg-red-100 text-red-600 hover:bg-red-200 dark:bg-red-500/15 dark:text-red-300 dark:hover:bg-red-500/25">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                   d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
@@ -265,7 +255,7 @@
                     <div v-show="activeTab === 'profile'" class="space-y-5">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <InfoCard label="Téléphone" :value="viewTarget.mobile_number" mono />
-                            <InfoCard label="Genre" :value="viewTarget.gender === 'male' ? 'Masculin' : viewTarget.gender === 'female' ? 'Féminin' : viewTarget.gender" />
+                            <InfoCard label="Genre" :value="genderLabel(viewTarget.gender)" />
                             <InfoCard label="Profession" :value="viewTarget.occupation" />
                             <InfoCard label="Statut" :badge="viewTarget.status == 1 ? 'success' : 'danger'" :value="viewTarget.status == 1 ? 'Actif' : 'Inactif'" />
                             <InfoCard v-if="viewTarget.address" label="Adresse" :value="viewTarget.address" />
@@ -429,6 +419,8 @@
 </template>
 
 <script setup lang="ts">
+import { genderLabel, normalizeGender } from '@/Utils/gender';
+import GenderBadge from '@/Components/Shared/GenderBadge.vue';
 import { ref, computed, h, defineComponent } from 'vue';
 import { router, Link } from '@inertiajs/vue3';
 import { PageHeader, AppButton, AppInput, AppSelect, AppModal, DataTable, AppBadge, DetailModal, AppImageDrop } from '@/Components/UI';
@@ -590,7 +582,7 @@ const openEdit = (p: Parent) => {
     picFile.value = null;
     form.value = {
         name: p.name, last_name: p.last_name, email: p.email, password: '',
-        status: String(p.status), gender: p.gender ?? '',
+        status: String(p.status), gender: normalizeGender(p.gender),
         mobile_number: p.mobile_number ?? '', occupation: p.occupation ?? '',
         address: p.address ?? '',
     };

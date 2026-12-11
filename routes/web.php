@@ -86,6 +86,18 @@ Route::group(['middleware' => 'common'], function () {
 // ══════════════════════════════════════════════════════════════════════════════
 // SUPER ADMIN — Configuration RBAC (user_type = 0)
 // ══════════════════════════════════════════════════════════════════════════════
+// Photos de profil : le front pointe vers /upload/profile/{valeur stockee en base}.
+// Les anciens fichiers sont servis directement depuis public/upload/profile ; les
+// nouveaux (ex. "profiles/admin_xxx.png") vivent sur le disque configure (local/Supabase).
+Route::get('upload/profile/{path}', function (string $path) {
+    $disk = \Illuminate\Support\Facades\Storage::disk(config('filesystems.default'));
+    abort_if(str_contains($path, '..'), 404);
+    if ($disk->exists($path)) {
+        return redirect(\App\Services\UploadService::url($path));
+    }
+    return redirect(asset('upload/default.jpg'));
+})->where('path', '.*');
+
 Route::group(['middleware' => 'super_admin', 'prefix' => 'superadmin'], function () {
 
     Route::get('dashboard', [DashboardController::class, 'dashboard'])->name('superadmin.dashboard');
@@ -110,6 +122,13 @@ Route::group(['middleware' => 'super_admin', 'prefix' => 'superadmin'], function
     Route::post('config/assign/user/{userId}/sync',    [RbacController::class, 'assignUserSync'])->name('superadmin.assign.user.sync');
 
     // ── Paramètres système ─────────────────────────────────────────────────
+    // Images défilantes de la page de connexion
+    Route::get('config/login-slides',               [\App\Http\Controllers\LoginSlideController::class, 'index']);
+    Route::post('config/login-slides',              [\App\Http\Controllers\LoginSlideController::class, 'store']);
+    Route::post('config/login-slides/reorder',      [\App\Http\Controllers\LoginSlideController::class, 'reorder']);
+    Route::post('config/login-slides/{id}',         [\App\Http\Controllers\LoginSlideController::class, 'update']);
+    Route::post('config/login-slides/{id}/delete',  [\App\Http\Controllers\LoginSlideController::class, 'destroy']);
+
     Route::get('config/settings',                [UserController::class, 'settings'])->name('superadmin.settings');
     Route::post('config/settings/save',          [UserController::class, 'updateSettingInfo'])->name('superadmin.settings.save');
 

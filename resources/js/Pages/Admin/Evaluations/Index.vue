@@ -125,9 +125,7 @@
                     <!-- Saisie des notes — uniquement si l'éval n'est pas validée ni annulée -->
                     <Link v-if="row.status !== 'validated' && row.status !== 'cancelled'"
                         :href="`/admin/evaluations/grade-entry?evaluation_id=${row.id}`"
-                        class="p-1.5 rounded-xl transition-all duration-150
-                               text-white bg-violet-500 hover:bg-violet-600 active:bg-violet-700
-                               shadow-sm shadow-violet-200 dark:shadow-violet-900/40"
+                        class="w-7 h-7 inline-flex items-center justify-center rounded-lg transition-colors duration-150 bg-violet-100 text-violet-600 hover:bg-violet-200 dark:bg-violet-500/15 dark:text-violet-300 dark:hover:bg-violet-500/25"
                         title="Saisir les notes">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -139,12 +137,10 @@
                     <!-- Voir les notes (lecture seule) si validée ou annulée -->
                     <Link v-else
                         :href="`/admin/evaluations/grade-entry?evaluation_id=${row.id}`"
-                        :class="[
-                            'p-1.5 rounded-xl transition-all duration-150 shadow-sm',
-                            row.status === 'cancelled'
-                                ? 'text-white bg-amber-500 hover:bg-amber-600 active:bg-amber-700 shadow-amber-200 dark:shadow-amber-900/40'
-                                : 'text-white bg-indigo-500 hover:bg-indigo-600 active:bg-indigo-700 shadow-indigo-200 dark:shadow-indigo-900/40'
-                        ]"
+                        class="w-7 h-7 inline-flex items-center justify-center rounded-lg transition-colors duration-150"
+                        :class="row.status === 'cancelled'
+                            ? 'bg-amber-100 text-amber-600 hover:bg-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25'
+                            : 'bg-indigo-100 text-indigo-600 hover:bg-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:hover:bg-indigo-500/25'"
                         :title="row.status === 'cancelled' ? 'Évaluation annulée — lecture seule' : 'Voir les notes (lecture seule — évaluation validée)'">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -156,9 +152,7 @@
                     </Link>
                     <!-- Éditer — masqué si l'éval est validée ou annulée -->
                     <button v-if="can('action.exams.edit') && row.status !== 'validated' && row.status !== 'cancelled'"
-                        class="p-1.5 rounded-xl transition-all duration-150
-                               text-white bg-emerald-500 hover:bg-emerald-600 active:bg-emerald-700
-                               shadow-sm shadow-emerald-200 dark:shadow-emerald-900/40"
+                        class="w-7 h-7 inline-flex items-center justify-center rounded-lg transition-colors duration-150 bg-emerald-100 text-emerald-600 hover:bg-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:hover:bg-emerald-500/25"
                         title="Modifier l'évaluation"
                         @click="openEdit(row as any)">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -168,9 +162,7 @@
                     <!-- Supprimer -->
                     <button
                         v-if="canDeleteEval(row)"
-                        class="p-1.5 rounded-xl transition-all duration-150
-                               text-white bg-red-500 hover:bg-red-600 active:bg-red-700
-                               shadow-sm shadow-red-200 dark:shadow-red-900/40"
+                        class="w-7 h-7 inline-flex items-center justify-center rounded-lg transition-colors duration-150 bg-red-100 text-red-600 hover:bg-red-200 dark:bg-red-500/15 dark:text-red-300 dark:hover:bg-red-500/25"
                         :title="deleteTitle(row)"
                         @click="tableRef?.confirmDelete(row.id as number, row.title || (typeLabels[row.type] ?? row.type) as string)">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

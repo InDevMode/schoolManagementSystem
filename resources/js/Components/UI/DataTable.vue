@@ -274,7 +274,7 @@ const hasTotals = computed(() => Object.keys(columnTotals.value).length>0);
 
 const densityClass = computed(() => ({
   compact:     'px-3 py-2 text-xs',
-  normal:      'px-4 py-3.5 text-sm',
+  normal:      'px-4 py-2.5 text-sm',
   comfortable: 'px-5 py-5 text-sm',
 }[densityMode.value]));
 
@@ -1059,55 +1059,55 @@ defineExpose({ clearSelection, selected, filteredRows, confirmDelete, confirmRes
               <td v-if="actions?.length || $slots['actions']"
                   :class="[densityClass, 'text-right border-b border-gray-100 dark:border-gray-700/60']">
                 <slot name="actions" :row="row" :index="idx">
-                  <div class="flex items-center justify-end gap-1.5">
+                  <div class="flex items-center justify-end gap-1">
                     <!-- Bouton copier la ligne -->
                     <button
-                        class="w-8 h-8 inline-flex items-center justify-center rounded-xl transition-all duration-150 flex-shrink-0"
+                        class="w-7 h-7 inline-flex items-center justify-center rounded-lg transition-all duration-150 flex-shrink-0"
                         :class="dtCopiedRowKey === rowId(row)
                           ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400'
                           : 'bg-gray-100 text-gray-400 hover:bg-violet-100 hover:text-violet-600 dark:bg-gray-700/50 dark:text-gray-500 dark:hover:bg-violet-900/30 dark:hover:text-violet-400'"
                         @click.stop="dtCopyRow(row)"
                         @mouseenter="showDtTip($event, dtCopiedRowKey === rowId(row) ? 'Ligne copiée !' : 'Copier la ligne')"
                         @mouseleave="hideDtTip">
-                      <svg v-if="dtCopiedRowKey !== rowId(row)" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg v-if="dtCopiedRowKey !== rowId(row)" class="w-[15px] h-[15px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
                       </svg>
-                      <svg v-else class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg v-else class="w-[15px] h-[15px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                       </svg>
                     </button>
                     <template v-for="action in actions" :key="action.key">
                       <button v-if="!action.condition || action.condition(row)"
-                              class="w-8 h-8 inline-flex items-center justify-center rounded-xl transition-all duration-150 flex-shrink-0"
+                              class="w-7 h-7 inline-flex items-center justify-center rounded-lg transition-all duration-150 flex-shrink-0"
                               :class="{
-                                'bg-violet-100 text-violet-600 hover:bg-violet-600 hover:text-white dark:bg-violet-900/30 dark:text-violet-400 dark:hover:bg-violet-600 dark:hover:text-white': !action.variant || action.variant === 'primary',
-                                'bg-amber-100 text-amber-600 hover:bg-amber-500 hover:text-white dark:bg-amber-900/30 dark:text-amber-400 dark:hover:bg-amber-500 dark:hover:text-white': action.variant === 'warning',
-                                'bg-red-100 text-red-600 hover:bg-red-500 hover:text-white dark:bg-red-900/30 dark:text-red-400 dark:hover:bg-red-500 dark:hover:text-white': action.variant === 'danger',
-                                'bg-emerald-100 text-emerald-600 hover:bg-emerald-500 hover:text-white dark:bg-emerald-900/30 dark:text-emerald-400 dark:hover:bg-emerald-500 dark:hover:text-white': action.variant === 'success',
-                                'bg-violet-100 text-violet-600 hover:bg-violet-500 hover:text-white dark:bg-violet-900/30 dark:text-violet-400 dark:hover:bg-violet-500 dark:hover:text-white': action.variant === 'info',
+                                'bg-violet-100 text-violet-600 hover:bg-violet-200 dark:bg-violet-900/30 dark:text-violet-400 dark:hover:bg-violet-500/30': !action.variant || action.variant === 'primary',
+                                'bg-amber-100 text-amber-600 hover:bg-amber-200 dark:bg-amber-900/30 dark:text-amber-400 dark:hover:bg-amber-500/30': action.variant === 'warning',
+                                'bg-red-100 text-red-600 hover:bg-red-200 dark:bg-red-900/30 dark:text-red-400 dark:hover:bg-red-500/30': action.variant === 'danger',
+                                'bg-emerald-100 text-emerald-600 hover:bg-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-400 dark:hover:bg-emerald-500/30': action.variant === 'success',
+                                'bg-violet-100 text-violet-600 hover:bg-violet-200 dark:bg-violet-900/30 dark:text-violet-400 dark:hover:bg-violet-500/30': action.variant === 'info',
                               }"
                               @click="handleAction(action, row)"
                               @mouseenter="showDtTip($event, action.label)"
                               @mouseleave="hideDtTip">
                         <!-- Icône selon le key -->
-                        <svg v-if="action.key === 'view' || action.key === 'show'" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg v-if="action.key === 'view' || action.key === 'show'" class="w-[15px] h-[15px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
                           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
                         </svg>
-                        <svg v-else-if="action.key === 'edit' || action.key === 'update'" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg v-else-if="action.key === 'edit' || action.key === 'update'" class="w-[15px] h-[15px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
                         </svg>
-                        <svg v-else-if="action.key === 'assign' || action.key === 'permissions'" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg v-else-if="action.key === 'assign' || action.key === 'permissions'" class="w-[15px] h-[15px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
                         </svg>
-                        <svg v-else-if="action.key === 'delete' || action.key === 'remove'" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg v-else-if="action.key === 'delete' || action.key === 'remove'" class="w-[15px] h-[15px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
                         </svg>
-                        <svg v-else-if="action.key === 'restore'" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg v-else-if="action.key === 'restore'" class="w-[15px] h-[15px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                         </svg>
                         <!-- Icône générique si key inconnu -->
-                        <svg v-else class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg v-else class="w-[15px] h-[15px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"/>
                         </svg>
                       </button>

@@ -58,7 +58,7 @@ import { fmtDate } from '@/Utils/dateFormat';
 
 interface Doc { id: string; title: string; file_name: string; file_size: number; url: string; created_at: string }
 
-const props = defineProps<{ userId: string; active?: boolean }>();
+const props = defineProps<{ userId: string | number; active?: boolean }>();
 
 const toast = useToast();
 const docs = ref<Doc[]>([]);
