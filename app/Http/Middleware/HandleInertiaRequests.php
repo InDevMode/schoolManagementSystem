@@ -69,6 +69,7 @@ class HandleInertiaRequests extends Middleware
                 'status'          => $user->status,
                 'roles'           => $roles,
                 'role_label'      => $roleLabel,
+                'profile_context' => $this->profileContext($user),
                 'permissions'     => $permissions,
                 'perm_refreshed'  => $permissionsRefreshed,
             ];
@@ -183,5 +184,37 @@ class HandleInertiaRequests extends Middleware
                 'location' => $request->url(),
             ],
         ];
+    }
+
+    /** Précision affichée sous le rôle dans la barre latérale (classe, matières, nombre d'enfants…). */
+    private function profileContext($user): ?string
+    {
+        try {
+            return \Illuminate\Support\Facades\Cache::remember('profile_ctx_' . $user->id, 600, function () use ($user) {
+                $db = \Illuminate\Support\Facades\DB::class;
+                switch ((int) $user->user_type) {
+                    case 4:
+                        $n = $db::table('users')->where('parent_id', $user->id)->where('user_type', 3)->where('is_delete', 0)->count();
+                        return $n ? $n . ($n > 1 ? ' enfants' : ' enfant') : null;
+                    case 3:
+                        return $user->class_id ? $db::table('class')->where('id', $user->class_id)->value('name') : null;
+                    case 2:
+                        $names = $db::table('class_subject')->join('subject', 'subject.id', '=', 'class_subject.subject_id')
+                            ->join('class_teacher', 'class_teacher.class_id', '=', 'class_subject.class_id')
+                            ->where('class_teacher.teacher_id', $user->id)->distinct()->orderBy('subject.name')->limit(2)->pluck('subject.name');
+                        if ($names->isEmpty()) {
+                            $names = $db::table('class_timetable')->join('subject', 'subject.id', '=', 'class_timetable.subject_id')
+                                ->where('class_timetable.teacher_id', $user->id)->distinct()->orderBy('subject.name')->limit(2)->pluck('subject.name');
+                        }
+                        return $names->isEmpty() ? null : $names->implode(', ');
+                    case 1:
+                        return $user->school_id ? $db::table('schools')->where('id', $user->school_id)->value('school_name') : null;
+                    default:
+                        return null;
+                }
+            });
+        } catch (\Throwable $e) {
+            return null;
+        }
     }
 }

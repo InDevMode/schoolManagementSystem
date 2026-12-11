@@ -1,303 +1,342 @@
 <template>
     <div class="space-y-5">
 
-        <!-- HEADER -->
+        <!-- ══ En-tête ═══════════════════════════════════════════════════════ -->
+        <header class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <p class="text-xs text-gray-400">Pilotage <span class="mx-1">›</span> <span class="text-gray-600 dark:text-gray-300">Tableau de bord</span></p>
+                <h1 class="mt-2 text-3xl font-bold tracking-tight text-gray-900 dark:text-white">{{ greeting }}, {{ firstName }}</h1>
+                <div class="mt-2 flex flex-wrap items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+                    <span class="capitalize">{{ todayLabel }}</span>
+                    <span v-if="board?.period" class="inline-flex items-center gap-1.5 rounded-full bg-primary-50 px-2.5 py-0.5 text-xs font-medium text-primary-700 ring-1 ring-primary-100 dark:bg-primary-900/20 dark:text-primary-300 dark:ring-primary-800">
+                        <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                        {{ board.period.name }}
+                    </span>
+                    <span v-for="s in (board?.subjects ?? []).slice(0, 3)" :key="s" class="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs text-gray-600 dark:bg-gray-700 dark:text-gray-300">{{ s }}</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <Link href="/teacher/evaluations/grade-entry" class="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3.5 py-2 text-sm font-medium text-gray-700 shadow-sm transition hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+                    Saisir des notes
+                </Link>
+                <Link href="/teacher/evaluations" class="inline-flex items-center gap-2 rounded-full bg-primary-600 px-3.5 py-2 text-sm font-medium text-white shadow-sm shadow-primary-600/30 transition hover:bg-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:ring-offset-2">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                    Nouvelle évaluation
+                </Link>
+            </div>
+        </header>
 
-        <DashHeader role="Professeur" color="emerald" :period="currentPeriod?.name" />
+        <!-- ══ Journée + planning ════════════════════════════════════════════ -->
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
 
+            <!-- Votre journée -->
+            <section class="card p-5">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <span class="grid h-9 w-9 place-items-center rounded-xl bg-primary-50 text-primary-600 dark:bg-primary-900/20"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg></span>
+                        <div>
+                            <h2 class="text-sm font-semibold text-gray-900 dark:text-white">Votre journée</h2>
+                            <p class="text-xs text-gray-400">{{ board?.tasksDone ?? 0 }} sur {{ board?.tasks.length ?? 0 }} terminées</p>
+                        </div>
+                    </div>
+                    <div class="mt-2 h-1.5 w-28 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-700">
+                        <div class="h-full rounded-full bg-primary-600 transition-all" :style="{ width: tasksPct + '%' }"></div>
+                    </div>
+                </div>
 
-        <!-- ══ KPI ═══════════════════════════════════════════════════════════ -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <KpiCard label="Mes apprenants"  :value="totalTeacherStudent" color="violet" href="/teacher/my_student"
-                icon="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
-            <KpiCard label="Mes classes"     :value="totalTeacherClass"   color="info"   href="/teacher/class_subject"
-                icon="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-2 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
-            <KpiCard label="Mes matières"    :value="totalTeacherSubject" color="success" href="/teacher/class_subject"
-                icon="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
-            <KpiCard label="Évals aujourd'hui" :value="totalExamTeacherToday ?? 0" color="warning" href="/teacher/evaluations"
-                icon="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                <p v-if="summary" class="mt-4 rounded-xl bg-primary-50/70 px-3 py-2.5 text-sm text-gray-700 dark:bg-primary-900/15 dark:text-gray-200" v-html="summary"></p>
+
+                <ul v-if="board?.tasks.length" class="mt-4 space-y-2.5">
+                    <li v-for="t in board.tasks" :key="t.key" class="flex items-center gap-3">
+                        <span :class="['grid h-5 w-5 shrink-0 place-items-center rounded-md border', t.done ? 'border-primary-600 bg-primary-600 text-white' : 'border-gray-300 dark:border-gray-600']">
+                            <svg v-if="t.done" class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                        </span>
+                        <span :class="['grid h-9 w-9 shrink-0 place-items-center rounded-xl', t.type === 'call' ? 'bg-rose-50 text-rose-500 dark:bg-rose-900/20' : 'bg-amber-50 text-amber-500 dark:bg-amber-900/20']">
+                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><template v-if="t.type === 'call'"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></template><template v-else><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></template></svg>
+                        </span>
+                        <div class="min-w-0 flex-1">
+                            <p :class="['truncate text-sm font-medium', t.done ? 'text-gray-400 line-through' : 'text-gray-900 dark:text-white']">{{ t.title }}</p>
+                            <p class="truncate text-xs text-gray-400">{{ t.sub }}</p>
+                        </div>
+                        <span v-if="t.tag && !t.done" class="rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-600 ring-1 ring-rose-200 dark:bg-rose-900/20">{{ t.tag }}</span>
+                        <Link v-if="!t.done" :href="t.href" :class="['rounded-xl px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400', t.tag ? 'bg-primary-600 text-white hover:bg-primary-700' : 'border border-gray-200 text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700']">{{ t.cta }}</Link>
+                    </li>
+                </ul>
+                <p v-else class="py-10 text-center text-sm text-gray-400">Aucune tâche prévue aujourd'hui.</p>
+            </section>
+
+            <!-- Planning du jour -->
+            <section class="card p-5">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="grid h-9 w-9 place-items-center rounded-xl bg-primary-50 text-primary-600 dark:bg-primary-900/20"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+                        <div>
+                            <h2 class="text-sm font-semibold text-gray-900 dark:text-white">Planning du jour</h2>
+                            <p class="text-xs capitalize text-gray-400">{{ todayLabel }}</p>
+                        </div>
+                    </div>
+                    <Link href="/teacher/my_calendar" class="text-xs font-medium text-primary-600 hover:underline dark:text-primary-400">Calendrier ›</Link>
+                </div>
+
+                <ul v-if="board?.schedule.length" class="mt-4 space-y-2">
+                    <li v-for="s in board.schedule" :key="s.id"
+                        :class="['flex items-center gap-4 rounded-xl px-3 py-2.5', s.status === 'now' ? 'bg-primary-50 ring-1 ring-primary-200 dark:bg-primary-900/20 dark:ring-primary-800' : '']">
+                        <div class="w-12 shrink-0 text-right text-sm tabular-nums">
+                            <p class="font-semibold text-gray-900 dark:text-white">{{ s.start }}</p>
+                            <p class="text-xs text-gray-400">{{ s.end }}</p>
+                        </div>
+                        <span :class="['h-9 w-0.5 rounded-full', s.status === 'done' ? 'bg-gray-300' : s.status === 'now' ? 'bg-primary-600' : 'bg-rose-500']"></span>
+                        <div class="min-w-0 flex-1">
+                            <p :class="['truncate text-sm font-medium', s.status === 'done' ? 'text-gray-400 line-through' : 'text-gray-900 dark:text-white']">
+                                {{ s.class }} · {{ s.subject }}
+                                <span v-if="s.status === 'now'" class="ml-1.5 rounded-full bg-primary-600 px-1.5 py-0.5 text-[10px] font-semibold text-white">En cours</span>
+                            </p>
+                            <p class="truncate text-xs text-gray-400">
+                                <template v-if="s.room">Salle {{ s.room }}</template>
+                                <template v-if="s.callDone"> · appel fait ✓ · {{ s.present }}/{{ s.total }} présents</template>
+                            </p>
+                        </div>
+                        <Link v-if="s.status !== 'done' && !s.callDone" href="/teacher/attendance/student/list"
+                              :class="['rounded-xl px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400', s.status === 'now' ? 'bg-primary-600 text-white hover:bg-primary-700' : 'bg-primary-50 text-primary-700 hover:bg-primary-100 dark:bg-primary-900/20 dark:text-primary-300']">Appel</Link>
+                    </li>
+                </ul>
+                <p v-else class="py-10 text-center text-sm text-gray-400">Aucun cours programmé aujourd'hui.</p>
+            </section>
         </div>
 
-        <!-- ══ TABS ══════════════════════════════════════════════════════════ -->
-        <DashTabs :tabs="tabs">
-            <template #default="{ active }">
-
-                <!-- ── VUE GÉNÉRALE ───────────────────────────────────────── -->
-                <div v-show="active === 'overview'" class="space-y-4">
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                        <StatCard label="Total évals"     :value="totalExamTeacher ?? 0"        icon="clipboard-document-list" color="primary" href="/teacher/evaluations"/>
-                        <StatCard label="Notifications"   :value="totalNoticeBoardTeacher ?? 0" icon="bell"                    color="secondary" href="/teacher/my_noticeboard"/>
-                        <StatCard label="Devoirs assignés" :value="totalTeacherHomework ?? 0"   icon="pencil"                  color="warning"  href="/teacher/practicalworks/homework/list"/>
-                        <StatCard label="À valider"        :value="totalPendingEvals ?? 0"      icon="check-badge"             color="danger"   href="/teacher/evaluations"/>
-                    </div>
-
-                    <!-- Évals récentes + événements -->
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                        <!-- Évaluations récentes -->
-                        <div class="card p-5">
-                            <div class="flex items-center justify-between mb-4">
-                                <h3 class="text-sm font-semibold text-gray-900 dark:text-white">Mes évaluations récentes</h3>
-                                <a href="/teacher/evaluations" class="text-xs text-primary-600 dark:text-primary-400 hover:underline">Voir tout</a>
-                            </div>
-                            <div v-if="!myRecentEvaluations?.length" class="text-center py-8 text-xs text-gray-400">Aucune évaluation récente</div>
-                            <div v-else class="space-y-2">
-                                <div v-for="ev in myRecentEvaluations.slice(0, 6)" :key="ev.id"
-                                    class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors">
-                                    <span class="w-3 h-3 rounded-full flex-shrink-0" :style="{ background: typeColors[ev.type] ?? '#6366f1' }"/>
-                                    <div class="flex-1 min-w-0">
-                                        <p class="text-xs font-semibold text-gray-900 dark:text-white truncate">
-                                            {{ typeLabels[ev.type] ?? ev.type }}
-                                            <span class="text-gray-400 font-normal"> — {{ ev.subject_name }} · {{ ev.class_name }}</span>
-                                        </p>
-                                        <p class="text-[10px] text-gray-400">{{ fmtDate(ev.eval_date) }}</p>
-                                    </div>
-                                    <span :class="['text-[10px] px-2 py-0.5 rounded-full font-semibold', statusClass(ev.status)]">
-                                        {{ statusLabel(ev.status) }}
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Emploi du temps + événements -->
-                        <div class="space-y-3">
-                            <div class="card p-4">
-                                <div class="flex items-center justify-between mb-3">
-                                    <h3 class="text-sm font-semibold text-gray-900 dark:text-white">Aujourd'hui</h3>
-                                    <span class="text-xs text-gray-400">{{ today.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) }}</span>
-                                </div>
-                                <a href="/teacher/class_subject"
-                                    class="flex items-center gap-3 p-3 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-700 text-white hover:opacity-90 transition-opacity">
-                                    <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0">
-                                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                                        </svg>
-                                    </div>
-                                    <div>
-                                        <p class="text-sm font-semibold">Mon emploi du temps</p>
-                                        <p class="text-xs opacity-80">{{ totalExamTeacher ?? 0 }} cours planifiés</p>
-                                    </div>
-                                </a>
-                            </div>
-
-                            <div v-if="upcomingEvents?.length" class="card p-4">
-                                <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Prochains événements</h3>
-                                <div class="space-y-2">
-                                    <div v-for="ev in (upcomingEvents ?? []).slice(0, 3)" :key="ev.id"
-                                        class="flex items-center gap-2 text-xs text-gray-600 dark:text-gray-300">
-                                        <span class="w-2 h-2 rounded-full flex-shrink-0" :style="{ background: typeColors[ev.event_type ?? ev.extendedProps?.type] ?? '#6366f1' }"/>
-                                        <span class="truncate">{{ ev.title }}</span>
-                                        <span class="ml-auto flex-shrink-0 text-gray-400">{{ fmtDate(ev.event_date ?? ev.start) }}</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Statuts évals -->
-                    <div class="card p-5">
-                        <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-4">Statuts de mes évaluations</h3>
-                        <ApexBar
-                            :series="evalStatusSeries"
-                            :categories="['Interrogation','Devoir surveillé','Travail maison','Examen blanc']"
-                            :colors="['#3B82F6','#F59E0B','#10B981','#EF4444']"
-                            :height="150"
-                            stacked
-                        />
-                    </div>
+        <!-- ══ Indicateurs ═══════════════════════════════════════════════════ -->
+        <div class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+            <article v-for="k in kpis" :key="k.label" class="card p-4">
+                <div class="flex items-start justify-between">
+                    <p class="text-xs text-gray-500 dark:text-gray-400">{{ k.label }}</p>
+                    <span :class="['grid h-7 w-7 place-items-center rounded-lg', k.tone]"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" v-html="k.icon"></svg></span>
                 </div>
+                <p class="mt-3 text-3xl font-bold tracking-tight text-gray-900 dark:text-white">{{ k.value }}<span v-if="k.unit" class="ml-1 text-sm font-medium text-gray-400">{{ k.unit }}</span></p>
+                <p class="mt-1 text-xs text-gray-400">{{ k.sub }}</p>
+            </article>
+        </div>
 
-                <!-- ── ÉVALUATIONS ─────────────────────────────────────────── -->
-                <div v-show="active === 'evaluations'" class="space-y-4">
-                    <div class="flex items-center justify-between">
-                        <h2 class="text-base font-semibold text-gray-900 dark:text-white">Mes évaluations</h2>
-                        <PeriodFilter v-model="evalPeriod" />
-                    </div>
-
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                        <KpiCard label="Total évals"      :value="totalExamTeacher ?? 0"  color="violet" icon="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
-                        <KpiCard label="À valider"        :value="totalPendingEvals ?? 0" color="warning" icon="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                        <KpiCard label="Devoirs"           :value="totalTeacherHomework ?? 0" color="info" icon="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
-                        <KpiCard label="Aujourd'hui"       :value="totalExamTeacherToday ?? 0" color="success" icon="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                    </div>
-
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                        <div class="card p-5">
-                            <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-4">Répartition par type</h3>
-                            <ApexDonut
-                                :series="[8, 5, 10, 3]"
-                                :labels="['Interrogation','Devoir','Travail maison','Examen blanc']"
-                                :colors="['#3B82F6','#F59E0B','#10B981','#EF4444']"
-                                :height="150"
-                            />
-                        </div>
-                        <div class="card p-5">
-                            <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-4">Évaluations par mois</h3>
-                            <ApexArea
-                                :series="[{ name: 'Évaluations', data: [2, 3, 5, 4, 6, 3, 7, 5, 4, 6, 5, 8] }]"
-                                :categories="months"
-                                :colors="['#7C3AED']"
-                                :height="150"
-                            />
+        <!-- ══ Performance + élèves à surveiller ═════════════════════════════ -->
+        <div class="grid grid-cols-1 gap-4 xl:grid-cols-[1.9fr_1fr]">
+            <section class="card p-5">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <span class="grid h-9 w-9 place-items-center rounded-xl bg-primary-50 text-primary-600 dark:bg-primary-900/20"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span>
+                        <div>
+                            <h2 class="text-sm font-semibold text-gray-900 dark:text-white">Performance des classes</h2>
+                            <p class="text-xs text-gray-400">Moyenne par classe · période précédente et période en cours</p>
                         </div>
                     </div>
                 </div>
+                <template v-if="classesWithData.length">
+                    <div class="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
+                        <div v-for="c in classesWithData.slice(0, 4)" :key="c.id" class="rounded-xl bg-gray-50 p-3 dark:bg-gray-700/40">
+                            <div class="flex items-center justify-between text-xs text-gray-500"><span>{{ c.name }}</span>
+                                <span v-if="c.average !== null && c.prevAverage !== null" :class="c.average >= c.prevAverage ? 'font-semibold text-emerald-600' : 'font-semibold text-rose-600'">{{ delta(c.average - c.prevAverage) }}</span></div>
+                            <p class="mt-1 text-xl font-bold text-gray-900 dark:text-white">{{ c.average !== null ? fmt1(c.average) : '—' }}</p>
+                            <p class="text-[11px] text-gray-400">réussite {{ c.successRate !== null ? c.successRate + ' %' : '—' }}</p>
+                        </div>
+                    </div>
+                    <ApexBar class="mt-4" :series="perfSeries" :categories="classesWithData.map(c => c.name)" :height="260" :colors="['#C4B5FD', '#7C3AED']" />
+                </template>
+                <p v-else class="py-16 text-center text-sm text-gray-400">Aucune note saisie pour le moment.</p>
+            </section>
 
-                <!-- ── Présences ───────────────────────────────────────────── -->
-                <div v-show="active === 'attendance'" class="space-y-4">
-                    <div class="flex items-center justify-between">
-                        <h2 class="text-base font-semibold text-gray-900 dark:text-white">Présences de mes classes</h2>
-                        <PeriodFilter v-model="attendancePeriod" />
-                    </div>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                        <AttendanceBadge label="Présents"     :value="totalAttPresent ?? 0"  color="success" icon="user-check"/>
-                        <AttendanceBadge label="En retard"    :value="totalAttLate ?? 0"     color="warning" icon="clock"/>
-                        <AttendanceBadge label="Absents"      :value="totalAttAbsent ?? 0"   color="danger"  icon="user-minus"/>
-                        <AttendanceBadge label="Demi-journée" :value="totalAttHalfDay ?? 0"  color="info"    icon="calendar-days"/>
-                    </div>
-                    <div class="card p-5">
-                        <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-4">Évolution des Présences</h3>
-                        <ApexBar
-                            :series="teacherAttSeries"
-                            :categories="months"
-                            :colors="['#10B981','#F59E0B','#EF4444']"
-                            :height="150"
-                        />
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div class="card p-5">
-                            <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-4">Taux de présence</h3>
-                            <ApexRadial
-                                :series="teacherAttRadial"
-                                :labels="['Présents','Retards','Absents']"
-                                :colors="['#10B981','#F59E0B','#EF4444']"
-                                :height="150"
-                            />
-                        </div>
-                        <div class="card p-5">
-                            <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-4">Progression mensuelle</h3>
-                            <div class="space-y-2.5 mt-1">
-                                <ProgressBar v-for="(m, i) in months.slice(0, 8)" :key="m"
-                                    :label="m" :value="attendanceMonthData[i] ?? 0" :max="totalTeacherStudent || 1"
-                                    :color="['success','success','info','info','warning','warning','violet','violet'][i] as any"
-                                />
-                            </div>
+            <section class="card p-5">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="grid h-9 w-9 place-items-center rounded-xl bg-rose-50 text-rose-500 dark:bg-rose-900/20"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>
+                        <div>
+                            <h2 class="text-sm font-semibold text-gray-900 dark:text-white">Élèves à surveiller</h2>
+                            <p class="text-xs text-gray-400">Moyenne sous 10 ou 3 absences et plus ce mois</p>
                         </div>
                     </div>
+                    <Link href="/teacher/my_student" class="text-xs font-medium text-primary-600 hover:underline dark:text-primary-400">Voir tout ›</Link>
                 </div>
-
-                <!-- ── DEVOIRS ─────────────────────────────────────────────── -->
-                <div v-show="active === 'homework'" class="space-y-4">
-                    <div class="flex items-center justify-between">
-                        <h2 class="text-base font-semibold text-gray-900 dark:text-white">Devoirs & Travaux</h2>
-                        <PeriodFilter v-model="hwPeriod" />
-                    </div>
-                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                        <KpiCard label="Devoirs assignés"   :value="totalTeacherHomework ?? 0" color="violet" href="/teacher/practicalworks/homework/list" icon="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
-                        <KpiCard label="Apprenants"          :value="totalTeacherStudent"       color="info" href="/teacher/my_student" icon="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7"/>
-                        <KpiCard label="Classes"             :value="totalTeacherClass"         color="success" href="/teacher/class_subject" icon="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5"/>
-                    </div>
-                    <div class="card p-5">
-                        <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-4">Devoirs par semaine</h3>
-                        <ApexArea
-                            :series="hwAreaSeries"
-                            :categories="['S1','S2','S3','S4','S5','S6','S7','S8']"
-                            :colors="['#7C3AED','#3B82F6']"
-                            :height="150"
-                        />
-                    </div>
-                    <div class="card p-5">
-                        <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-4">Progression par matière</h3>
-                        <div class="space-y-3">
-                            <ProgressBar label="Travaux assignés / Apprenants" :value="totalTeacherHomework ?? 0" :max="totalTeacherStudent || 1" color="violet" />
+                <ul v-if="board?.atRisk.length" class="mt-4 space-y-4">
+                    <li v-for="s in board.atRisk" :key="s.id" class="flex items-center gap-3">
+                        <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-primary-400 to-primary-600 text-xs font-bold text-white">{{ initials(s.name) }}</span>
+                        <div class="min-w-0 flex-1">
+                            <p class="truncate text-sm font-medium text-gray-900 dark:text-white">{{ s.name }} <span class="font-normal text-gray-400">· {{ s.class }}</span></p>
+                            <p class="truncate text-xs text-gray-400">{{ s.reason }}</p>
                         </div>
+                        <span v-if="s.average !== null" class="text-base font-bold text-rose-600">{{ fmt1(s.average) }}</span>
+                    </li>
+                </ul>
+                <p v-else class="py-14 text-center text-sm text-gray-400">Aucun élève en difficulté détecté.</p>
+            </section>
+        </div>
+
+        <!-- ══ Copies, présences ═════════════════════════════════════════════ -->
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <section class="card p-5">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="grid h-9 w-9 place-items-center rounded-xl bg-amber-50 text-amber-500 dark:bg-amber-900/20"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>
+                        <div><h2 class="text-sm font-semibold text-gray-900 dark:text-white">Notes à saisir</h2><p class="text-xs text-gray-400">Évaluations incomplètes</p></div>
                     </div>
+                    <Link href="/teacher/evaluations/grade-entry" class="text-xs font-medium text-primary-600 hover:underline dark:text-primary-400">Voir tout ›</Link>
                 </div>
+                <ul v-if="board?.toGrade.length" class="mt-4 space-y-3">
+                    <li v-for="g in board.toGrade" :key="g.id" class="rounded-xl border border-gray-100 p-3 dark:border-gray-700">
+                        <div class="flex items-center justify-between gap-2">
+                            <p class="truncate text-sm font-medium text-gray-900 dark:text-white">{{ g.title }} <span class="font-normal text-gray-400">— {{ g.class }}</span></p>
+                            <span class="shrink-0 text-xs text-gray-400">{{ fmtDate(g.date) }}</span>
+                        </div>
+                        <div class="mt-2 flex items-center gap-3">
+                            <div class="h-1.5 flex-1 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-700"><div class="h-full rounded-full bg-primary-600" :style="{ width: (g.total ? g.graded / g.total * 100 : 0) + '%' }"></div></div>
+                            <span class="text-xs tabular-nums text-gray-500">{{ g.graded }} / {{ g.total }} saisies</span>
+                        </div>
+                    </li>
+                </ul>
+                <p v-else class="py-12 text-center text-sm text-gray-400">Toutes vos notes sont saisies.</p>
+            </section>
 
-            </template>
-        </DashTabs>
+            <section class="card p-5">
+                <div class="flex items-center gap-3">
+                    <span class="grid h-9 w-9 place-items-center rounded-xl bg-emerald-50 text-emerald-500 dark:bg-emerald-900/20"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg></span>
+                    <div><h2 class="text-sm font-semibold text-gray-900 dark:text-white">Présences de la semaine</h2><p class="text-xs text-gray-400">Taux par classe et par jour</p></div>
+                </div>
+                <div v-if="board?.week.rows.length" class="mt-4 overflow-x-auto">
+                    <table class="w-full min-w-[320px] border-separate border-spacing-1 text-xs">
+                        <thead><tr><th></th><th v-for="d in board.week.days" :key="d" class="pb-1 font-medium text-gray-400">{{ d }}</th></tr></thead>
+                        <tbody>
+                            <tr v-for="r in board.week.rows" :key="r.class">
+                                <td class="pr-2 text-gray-600 dark:text-gray-300">{{ r.class }}</td>
+                                <td v-for="(v, i) in r.cells" :key="i">
+                                    <div class="grid h-9 place-items-center rounded-lg text-[11px] font-semibold"
+                                         :class="v === null ? 'bg-gray-50 text-gray-300 dark:bg-gray-700/40' : 'text-white'"
+                                         :style="v === null ? {} : { background: heat(v) }" :title="v === null ? 'Appel non fait' : v + ' %'">{{ v === null ? '—' : v + '%' }}</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p class="mt-3 text-[11px] text-gray-400">« — » : aucun appel enregistré ce jour-là.</p>
+                </div>
+                <p v-else class="py-12 text-center text-sm text-gray-400">Aucune classe.</p>
+            </section>
+        </div>
 
+        <!-- ══ Alertes + activités ═══════════════════════════════════════════ -->
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <section class="card p-5">
+                <div class="flex items-center gap-3">
+                    <span class="grid h-9 w-9 place-items-center rounded-xl bg-amber-50 text-amber-500 dark:bg-amber-900/20"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span>
+                    <h2 class="text-sm font-semibold text-gray-900 dark:text-white">Alertes académiques</h2>
+                </div>
+                <ul v-if="board?.alerts.length" class="mt-4 space-y-3">
+                    <li v-for="a in board.alerts" :key="a.title" :class="['rounded-xl border p-3.5', alertTone[a.level]]">
+                        <p class="text-sm font-semibold text-gray-900 dark:text-white">{{ a.title }}</p>
+                        <p class="mt-0.5 text-xs text-gray-600 dark:text-gray-300">{{ a.text }}</p>
+                    </li>
+                </ul>
+                <p v-else class="py-10 text-center text-sm text-gray-400">Aucune alerte.</p>
+            </section>
+
+            <section class="card p-5">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="grid h-9 w-9 place-items-center rounded-xl bg-primary-50 text-primary-600 dark:bg-primary-900/20"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>
+                        <h2 class="text-sm font-semibold text-gray-900 dark:text-white">Dernières activités</h2>
+                    </div>
+                    <Link href="/teacher/evaluations" class="text-xs font-medium text-primary-600 hover:underline dark:text-primary-400">Voir tout ›</Link>
+                </div>
+                <ul v-if="board?.activity.length" class="mt-4 space-y-4">
+                    <li v-for="(a, i) in board.activity" :key="i" class="flex items-start gap-3">
+                        <span class="mt-1 h-2 w-2 shrink-0 rounded-full bg-primary-500"></span>
+                        <div>
+                            <p class="text-sm text-gray-700 dark:text-gray-200">{{ a.text }} : <strong class="font-semibold text-gray-900 dark:text-white">{{ a.strong }}</strong></p>
+                            <p class="text-xs text-gray-400">{{ fmtDateTime(a.at) }}</p>
+                        </div>
+                    </li>
+                </ul>
+                <p v-else class="py-10 text-center text-sm text-gray-400">Aucune activité récente.</p>
+            </section>
+        </div>
     </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue';
-import { usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
+import { Link, usePage } from '@inertiajs/vue3';
 import type { PageProps } from '@/types';
-import StatCard       from '@/Components/Dashboard/StatCard.vue';
-import KpiCard        from '@/Components/Dashboard/KpiCard.vue';
-import AttendanceBadge from '@/Components/Dashboard/AttendanceBadge.vue';
-import DashTabs       from '@/Components/Dashboard/DashTabs.vue';
-import DashHeader from '@/Components/Dashboard/DashHeader.vue';
-import PeriodFilter   from '@/Components/Dashboard/PeriodFilter.vue';
-import ProgressBar    from '@/Components/Dashboard/ProgressBar.vue';
-import ApexDonut      from '@/Components/Dashboard/ApexDonut.vue';
-import ApexBar        from '@/Components/Dashboard/ApexBar.vue';
-import ApexArea       from '@/Components/Dashboard/ApexArea.vue';
-import ApexRadial     from '@/Components/Dashboard/ApexRadial.vue';
+import ApexBar from '@/Components/Dashboard/ApexBar.vue';
+import { fmtDate, fmtDateTime } from '@/Utils/dateFormat';
 
-const $page = usePage<PageProps>();
+interface Board {
+    period: { name: string; id: string } | null;
+    subjects: string[];
+    kpis: { classes: number; students: number; average: number | null; copiesToGrade: number; evaluationsToGrade: number; presenceToday: number | null; pendingValidation: number; hoursPerWeek: number };
+    tasks: { key: string; type: string; done: boolean; title: string; sub: string; cta: string; href: string; tag: string | null }[];
+    tasksDone: number;
+    schedule: { id: string; start: string; end: string; class: string; subject: string; room: string | null; status: 'done' | 'now' | 'next'; callDone: boolean; present: number | null; total: number | null }[];
+    classes: { id: string; name: string; students: number; average: number | null; prevAverage: number | null; successRate: number | null }[];
+    atRisk: { id: string; name: string; class: string; average: number | null; absences: number; reason: string }[];
+    toGrade: { id: string; title: string; class: string; date: string; graded: number; total: number }[];
+    week: { days: string[]; rows: { class: string; cells: (number | null)[] }[] };
+    alerts: { level: 'danger' | 'warning' | 'info'; title: string; text: string }[];
+    activity: { text: string; strong: string; at: string }[];
+}
 
-const props = defineProps<{
-    totalTeacherStudent:    number;
-    totalTeacherClass:      number;
-    totalTeacherSubject:    number;
-    totalExam?:             number;
-    totalExamTeacherToday?: number;
-    totalExamTeacher?:      number;
-    totalNoticeBoardTeacher?: number;
-    totalTeacherHomework?:  number;
-    totalPendingEvals?:     number;
-    totalAttPresent?:       number;
-    totalAttLate?:          number;
-    totalAttAbsent?:        number;
-    totalAttHalfDay?:       number;
-    upcomingEvents?:        any[];
-    calendarEvents?:        any[];
-    currentPeriod?:         any;
-    myRecentEvaluations?:   any[];
-    [key: string]: unknown;
-}>();
+const props = defineProps<{ teacherBoard?: Board | null; [key: string]: unknown }>();
+const board = computed(() => props.teacherBoard ?? null);
 
-const today  = new Date();
-const months = ['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'];
-const evalPeriod       = ref('month');
-const attendancePeriod = ref('month');
-const hwPeriod         = ref('month');
+const page = usePage<PageProps>();
+const firstName = computed(() => {
+    const u: any = page.props.auth?.user;
+    return u?.last_name?.split(' ')[0] || u?.name || '';
+});
+const hour = new Date().getHours();
+const greeting = hour < 12 ? 'Bonjour' : hour < 18 ? 'Bon après-midi' : 'Bonsoir';
+const todayLabel = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
-const tabs = [
-    { key: 'overview',     label: 'Vue générale',  icon: 'chart-bar' },
-    { key: 'evaluations',  label: 'Évaluations',   icon: 'clipboard-document-list', badge: props.totalPendingEvals },
-    { key: 'attendance',   label: 'Présences',      icon: 'user-check' },
-    { key: 'homework',     label: 'Devoirs',        icon: 'pencil' },
-];
+const tasksPct = computed(() => board.value?.tasks.length ? (board.value.tasksDone / board.value.tasks.length) * 100 : 0);
 
-const typeLabels: Record<string, string> = { interrogation: 'Interrogation', devoir_surveille: 'Devoir surveillé', travail_maison: 'Travail maison', examen_blanc: 'Examen blanc' };
-const typeColors: Record<string, string> = { interrogation: '#3b82f6', devoir_surveille: '#f59e0b', travail_maison: '#10b981', examen_blanc: '#ef4444', academic: '#3b82f6', cultural: '#8b5cf6', administrative: '#f59e0b', exam: '#ef4444', ceremony: '#10b981', trip: '#06b6d4' };
-const statusClass = (s: string) => ({ draft: 'bg-gray-100 dark:bg-gray-700 text-gray-600', open: 'bg-violet-100 dark:bg-violet-900/30 text-violet-700', closed: 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700', validated: 'bg-green-100 dark:bg-green-900/30 text-green-700' }[s] ?? 'bg-gray-100 text-gray-600');
-const statusLabel = (s: string) => ({ draft: 'Brouillon', open: 'Ouverte', closed: 'Fermée', validated: 'Validée' }[s] ?? s);
-const fmtDate = (d: string) => d ? new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : '—';
+const summary = computed(() => {
+    const b = board.value; if (!b) return '';
+    const parts: string[] = [];
+    if (b.schedule.length) parts.push(`<b>${b.schedule.length} cours</b> aujourd'hui`);
+    if (b.kpis.copiesToGrade) parts.push(`<b>${b.kpis.copiesToGrade} note(s)</b> à saisir`);
+    if (b.atRisk.length) parts.push(`<b>${b.atRisk.length} élève(s)</b> à surveiller`);
+    const pending = b.schedule.filter(s => s.status !== 'next' && !s.callDone);
+    let txt = parts.join(', ');
+    if (pending.length) txt += (txt ? '. ' : '') + `L'appel de ${pending.map(p => p.class).join(', ')} n'est pas encore fait.`;
+    return txt ? txt + (txt.endsWith('.') ? '' : '.') : '';
+});
 
-const evalStatusSeries = [
-    { name: 'Brouillon', data: [2, 1, 3, 1] },
-    { name: 'Ouvertes',  data: [3, 2, 4, 2] },
-    { name: 'Validées',  data: [5, 4, 6, 3] },
-];
+const fmt1 = (n: number) => n.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const delta = (n: number) => (n >= 0 ? '+' : '') + fmt1(n);
+const initials = (s: string) => s.split(/\s+/).filter(Boolean).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+const heat = (v: number) => `rgba(124,58,237,${0.35 + Math.min(1, Math.max(0, (v - 60) / 40)) * 0.65})`;
 
-const totalAtt = computed(() => (props.totalAttPresent ?? 0) + (props.totalAttLate ?? 0) + (props.totalAttAbsent ?? 0) + (props.totalAttHalfDay ?? 0) || 1);
-const teacherAttSeries = [
-    { name: 'Présents', data: Array(12).fill(0).map((_, i) => Math.max(0, (props.totalAttPresent ?? 0) - i * 1)) },
-    { name: 'Retards',  data: Array(12).fill(0).map((_, i) => Math.max(0, (props.totalAttLate ?? 0) + i * 0)) },
-    { name: 'Absents',  data: Array(12).fill(0).map((_, i) => Math.max(0, (props.totalAttAbsent ?? 0) + i * 0)) },
-];
-const teacherAttRadial = computed(() => [
-    Math.round((props.totalAttPresent ?? 0) / totalAtt.value * 100),
-    Math.round((props.totalAttLate ?? 0)    / totalAtt.value * 100),
-    Math.round((props.totalAttAbsent ?? 0)  / totalAtt.value * 100),
+const classesWithData = computed(() => (board.value?.classes ?? []).filter(c => c.average !== null || c.prevAverage !== null));
+const perfSeries = computed(() => [
+    { name: 'Période précédente', data: classesWithData.value.map(c => c.prevAverage ?? 0) },
+    { name: board.value?.period?.name ?? 'Période en cours', data: classesWithData.value.map(c => c.average ?? 0) },
 ]);
-const attendanceMonthData = Array(12).fill(0).map((_, i) => Math.max(0, (props.totalAttPresent ?? 0) - i * 1));
 
-const hwAreaSeries = [
-    { name: 'Devoirs assignés', data: [2, 3, 2, 4, 3, 5, 4, 6] },
-    { name: 'Rendus',           data: [1, 2, 2, 3, 3, 4, 4, 5] },
-];
+const alertTone = {
+    danger:  'border-rose-200 bg-rose-50/60 dark:border-rose-900/40 dark:bg-rose-900/10',
+    warning: 'border-amber-200 bg-amber-50/60 dark:border-amber-900/40 dark:bg-amber-900/10',
+    info:    'border-sky-200 bg-sky-50/60 dark:border-sky-900/40 dark:bg-sky-900/10',
+};
+
+const ICON = {
+    school: '<path d="m4 6 8-4 8 4"/><path d="M18 10v11M6 10v11M2 21h20M10 21v-5h4v5"/>',
+    people: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
+    pencil: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+    check:  '<circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/>',
+    doc:    '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+};
+const kpis = computed(() => {
+    const k = board.value?.kpis;
+    return [
+        { label: 'Classes actives',  value: k?.classes ?? 0,  unit: '', sub: `${k?.hoursPerWeek ?? 0} h / semaine`, icon: ICON.school, tone: 'bg-primary-50 text-primary-600 dark:bg-primary-900/20' },
+        { label: 'Élèves suivis',    value: k?.students ?? 0, unit: '', sub: k?.average != null ? `moy. ${fmt1(k.average)}` : 'aucune moyenne', icon: ICON.people, tone: 'bg-sky-50 text-sky-600 dark:bg-sky-900/20' },
+        { label: 'Notes à saisir',   value: k?.copiesToGrade ?? 0, unit: '', sub: `${k?.evaluationsToGrade ?? 0} évaluation(s)`, icon: ICON.pencil, tone: 'bg-amber-50 text-amber-500 dark:bg-amber-900/20' },
+        { label: 'Présence du jour', value: k?.presenceToday != null ? fmt1(k.presenceToday) : '—', unit: k?.presenceToday != null ? '%' : '', sub: k?.presenceToday != null ? 'appels du jour' : 'appel non fait', icon: ICON.check, tone: 'bg-emerald-50 text-emerald-500 dark:bg-emerald-900/20' },
+        { label: 'Notes à valider',  value: k?.pendingValidation ?? 0, unit: '', sub: 'en attente administration', icon: ICON.doc, tone: 'bg-rose-50 text-rose-500 dark:bg-rose-900/20' },
+    ];
+});
 </script>

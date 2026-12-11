@@ -470,48 +470,23 @@
             </Transition>
 
         <!-- Bouton profil -->
-        <button :class="[
-                'w-full flex items-center gap-3 p-2.5 rounded-xl transition-colors',
-                'hover:bg-gray-100 dark:hover:bg-gray-800',
+        <button type="button" :class="[
+                'flex w-full items-center gap-3 rounded-2xl border border-gray-100 bg-gray-50 p-2.5 text-left transition-colors dark:border-gray-700 dark:bg-gray-800/60',
+                'hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 dark:hover:bg-gray-800',
                 collapsed ? 'justify-center' : '',
                 profileOpen ? 'bg-gray-100 dark:bg-gray-800' : '',
             ]"
+                    :aria-expanded="profileOpen" aria-haspopup="menu"
                     @click="toggleProfile($event)"
             >
-                <img
-                    :src="avatarUrl"
-                    :alt="user?.name"
-                    class="w-7 h-7 rounded-full object-cover ring-2 ring-primary-200 dark:ring-primary-700 flex-shrink-0"
-                />
-                <Transition
-                    enter-active-class="transition-all duration-500 delay-100"
-                    enter-from-class="opacity-0"
-                    enter-to-class="opacity-100"
-                    leave-active-class="transition-[box-shadow,transform,opacity,background-color,border-color] duration-200"
-                    leave-from-class="opacity-100"
-                    leave-to-class="opacity-0"
-                >
-                    <div v-if="!collapsed" class="flex-1 min-w-0 text-left">
-                        <p class="text-sm font-semibold text-gray-800 dark:text-white truncate leading-tight">
-                            {{ user?.last_name }} {{ user?.name }}
-                        </p>
-                        <p class="text-xs text-primary-600 dark:text-primary-400 truncate">{{ roleLabel }}</p>
-                    </div>
-                </Transition>
-                <Transition
-                    enter-active-class="transition-all duration-500 delay-100"
-                    enter-from-class="opacity-0"
-                    enter-to-class="opacity-100"
-                    leave-active-class="transition-[box-shadow,transform,opacity,background-color,border-color] duration-200"
-                    leave-from-class="opacity-100"
-                    leave-to-class="opacity-0"
-                >
-                    <svg v-if="!collapsed"
-                         :class="['w-3.5 h-3.5 text-gray-400 transition-transform duration-200 flex-shrink-0', profileOpen ? 'rotate-180' : '']"
-                         fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
-                    </svg>
-                </Transition>
+                <img v-if="user?.profile_picture" :src="avatarUrl" :alt="displayName"
+                     class="h-9 w-9 flex-shrink-0 rounded-full object-cover" />
+                <span v-else class="grid h-9 w-9 flex-shrink-0 place-items-center rounded-full bg-gradient-to-br from-primary-400 to-primary-600 text-xs font-bold text-white" aria-hidden="true">{{ initials }}</span>
+                <div v-if="!collapsed" class="min-w-0 flex-1">
+                    <p class="truncate text-sm font-semibold leading-tight text-gray-900 dark:text-white">{{ displayName }}</p>
+                    <p class="truncate text-xs text-gray-500 dark:text-gray-400">{{ roleLabel }}<template v-if="user?.profile_context"> · {{ user.profile_context }}</template></p>
+                </div>
+                <svg v-if="!collapsed" class="h-4 w-4 flex-shrink-0 text-gray-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
             </button>
         </div>
 
@@ -675,6 +650,13 @@ const avatarUrl  = computed(() => {
     const pic = user.value?.profile_picture;
     return pic ? `/upload/profile/${pic}` : '/upload/default.jpg';
 });
+
+const displayName = computed(() => {
+    const u: any = user.value; if (!u) return '';
+    const given = String(u.last_name ?? '').trim().split(/\s+/)[0];
+    return [given, u.name].filter(Boolean).join(' ');
+});
+const initials = computed(() => displayName.value.split(/\s+/).filter(Boolean).map(w => w[0]).slice(0, 2).join('').toUpperCase());
 
 const roleLabelMap: Record<number, string> = {
     0: 'Super Admin',

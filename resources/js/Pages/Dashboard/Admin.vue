@@ -1,736 +1,303 @@
 <template>
-    <div class="space-y-5">
+    <div class="space-y-6">
 
-        <!-- HEADER -->
-
-        <DashHeader role="Administrateur" color="primary" :period="currentPeriod?.name" />
-
-
-        <!-- ══ TABS ══════════════════════════════════════════════════════════ -->
-        <DashTabs :tabs="tabs">
-            <template #default="{ active }">
-
-                <!-- ── VUE GÉNÉRALE ───────────────────────────────────────── -->
-                <div v-show="active === 'overview'" class="space-y-4">
-
-                    <!-- KPI utilisateurs avec breakdown H/F -->
-                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-                        <KpiCard label="Apprenants"      :value="totalStudent"         color="violet" href="/admin/student/list"
-                            trend="+12%" :trendPositive="true"
-                            :genderMale="totalStudentMale" :genderFemale="totalStudentFemale"
-                            icon="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
-                        <KpiCard label="Professeurs"     :value="totalTeacher"         color="info"   href="/admin/teacher/list"
-                            trend="+3%" :trendPositive="true"
-                            :genderMale="totalTeacherMale" :genderFemale="totalTeacherFemale"
-                            icon="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/>
-                        <KpiCard label="Parents"         :value="totalParent"          color="amber"  href="/admin/parent/list"
-                            trend="+8%" :trendPositive="true"
-                            :genderMale="totalParentMale" :genderFemale="totalParentFemale"
-                            icon="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-                        <KpiCard label="Administrateurs" :value="totalAdmin"           color="danger" href="/admin/admin/list"
-                            :genderMale="totalAdminMale" :genderFemale="totalAdminFemale"
-                            icon="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
-                        <KpiCard label="Contributions"   :value="totalFeesCollections" color="success" href="/admin/feescollections/collections/list"
-                            sub="Dossiers enregistrés"
-                            icon="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                    </div>
-
-                    <!-- Ligne stats académiques -->
-                    <div>
-                        <h3 class="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-2 px-0.5">Académique</h3>
-                        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
-                            <MiniCard label="Classes"         :value="totalClass"    icon="building-library"        color="sky"    href="/admin/class/list"/>
-                            <MiniCard label="Matières"        :value="totalSubject"  icon="book-open"               color="teal"   href="/admin/subject/list"/>
-                            <MiniCard label="Sessions examen" :value="totalExam"     icon="clipboard-document-list" color="orange" href="/admin/examinations/period/list"/>
-                            <MiniCard label="Devoirs"         :value="totalHomework" icon="pencil"                  color="rose"   href="/admin/practicalworks/homework/list"/>
-                            <MiniCard label="Travaux"         :value="totalWork ?? 0" icon="document-text"          color="violet" href="/admin/practicalworks/list"/>
-                        </div>
-                    </div>
-
-                    <!-- Alertes & actions -->
-                    <div>
-                        <h3 class="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-2 px-0.5">Alertes & actions</h3>
-                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
-                            <AlertCard label="Personnel actif"     :value="totalStaff ?? 0"          icon="user-group"    variant="default" href="/admin/staff/list"/>
-                            <AlertCard label="Congés en attente"   :value="totalPendingLeaves ?? 0"  icon="calendar-days" variant="warning" href="/admin/staff/leaves/list"/>
-                            <AlertCard label="Évals à valider"     :value="totalOpenEvals ?? 0"      icon="pencil-square" variant="danger"  href="/admin/evaluations/grades/pending"/>
-                            <AlertCard label="Bulletins brouillon" :value="totalDraftBulletins ?? 0" icon="document-text" variant="info"    href="/admin/bulletins/list"/>
-                        </div>
-                    </div>
-
-                    <!-- Présences du jour -->
-                    <div>
-                        <h3 class="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-2 px-0.5">Présences du jour</h3>
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                            <AttendanceBadge label="Présents"     :value="totalAttendanceStudentPresent"  color="success" icon="user-check"/>
-                            <AttendanceBadge label="En retard"    :value="totalAttendanceStudentLate"     color="warning" icon="clock"/>
-                            <AttendanceBadge label="Absents"      :value="totalAttendanceStudentAbsent"   color="danger"  icon="user-minus"/>
-                            <AttendanceBadge label="Demi-journée" :value="totalAttendanceStudentHalfDay"  color="info"    icon="calendar-days"/>
-                        </div>
-                    </div>
-
-                    <!-- Charts : sexe + répartition -->
-                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
-                        <div class="card p-4">
-                            <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-0.5">Apprenants par sexe</h3>
-                            <p class="text-xs text-gray-400 mb-2">Répartition garçons / filles</p>
-                            <ApexDonut
-                                :series="[totalStudentMale ?? 0, totalStudentFemale ?? 0]"
-                                :labels="['Garçons', 'Filles']"
-                                :colors="['#7C3AED', '#F472B6']"
-                                center-label="Total"
-                                :center-value="totalStudent"
-                                :height="150"
-                            />
-                        </div>
-                        <div class="lg:col-span-2 card p-4">
-                            <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Répartition utilisateurs</h3>
-                            <ApexBar
-                                :series="userDistSeries"
-                                :categories="['Apprenants','Professeurs','Parents','Admins']"
-                                :colors="['#7C3AED','#3B82F6','#F59E0B','#EF4444']"
-                                :height="150"
-                                horizontal
-                            />
-                        </div>
-                    </div>
-
-                    <!-- Événements + congés -->
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
-                        <div class="card p-0 overflow-hidden">
-                            <div class="flex items-center justify-between px-4 py-3 border-b border-gray-100 dark:border-gray-700">
-                                <h3 class="text-sm font-semibold text-gray-900 dark:text-white">Prochains événements</h3>
-                                <a href="/admin/staff/events/list" class="text-xs text-primary-600 dark:text-primary-400 hover:underline font-medium">Voir tout →</a>
-                            </div>
-                            <div v-if="!upcomingEvents?.length" class="px-4 py-8 text-center text-xs text-gray-400">Aucun événement à venir</div>
-                            <div v-else class="divide-y divide-gray-50 dark:divide-gray-700/50">
-                                <div v-for="ev in (upcomingEvents ?? []).slice(0,5)" :key="ev.id"
-                                    class="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors">
-                                    <div class="flex-shrink-0 w-10 h-10 rounded-xl flex flex-col items-center justify-center text-white font-bold text-xs shadow-sm"
-                                        :style="{ background: typeColors[ev.event_type ?? ev.extendedProps?.type] ?? '#8B4AE3' }">
-                                        <span class="text-base leading-none">{{ fmtDay(ev.event_date ?? ev.start) }}</span>
-                                        <span class="text-[9px] uppercase">{{ fmtMonth(ev.event_date ?? ev.start) }}</span>
-                                    </div>
-                                    <div class="flex-1 min-w-0">
-                                        <p class="text-xs font-semibold text-gray-900 dark:text-white truncate">{{ ev.title }}</p>
-                                        <p class="text-[10px] text-gray-400">{{ typeLabels[ev.event_type ?? ev.extendedProps?.type] ?? 'Événement' }}</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="card p-0 overflow-hidden">
-                            <div class="flex items-center justify-between px-4 py-3 border-b border-gray-100 dark:border-gray-700">
-                                <h3 class="text-sm font-semibold text-gray-900 dark:text-white">Personnel en congé</h3>
-                                <a href="/admin/staff/leaves/list" class="text-xs text-primary-600 dark:text-primary-400 hover:underline font-medium">Gérer →</a>
-                            </div>
-                            <div v-if="!currentLeaves?.length" class="px-4 py-8 text-center text-xs text-gray-400">Aucun congé en cours</div>
-                            <div v-else class="divide-y divide-gray-50 dark:divide-gray-700/50">
-                                <div v-for="leave in (currentLeaves ?? []).slice(0,5)" :key="leave.id"
-                                    class="flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors">
-                                    <div class="w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center text-white text-xs font-bold shadow-sm"
-                                        :style="{ background: leave.color ?? '#8B4AE3' }">
-                                        {{ ((leave.last_name ?? leave.name ?? '?')[0]).toUpperCase() }}
-                                    </div>
-                                    <div class="flex-1 min-w-0">
-                                        <p class="text-xs font-semibold text-gray-900 dark:text-white truncate">{{ leave.last_name }} {{ leave.name }}</p>
-                                        <p class="text-[10px] text-gray-400">{{ leave.leave_type_name ?? 'Congé' }}</p>
-                                    </div>
-                                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400 font-semibold border border-amber-100 dark:border-amber-800">En cours</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+        <!-- ══ En-tête ═══════════════════════════════════════════════════════ -->
+        <header class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <p class="text-xs text-gray-400">Pilotage <span class="mx-1">›</span> <span class="text-gray-600 dark:text-gray-300">Tableau de bord</span></p>
+                <h1 class="mt-2 text-3xl font-bold tracking-tight text-gray-900 dark:text-white">{{ greeting }}, {{ firstName }}</h1>
+                <div class="mt-2 flex flex-wrap items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+                    <span v-if="tab !== 'overview'">{{ SUBTITLES[tab] }} ·</span> <span class="capitalize">{{ todayLabel }}</span>
+                    <span v-if="currentPeriod?.name" class="inline-flex items-center gap-1.5 rounded-full bg-primary-50 px-2.5 py-0.5 text-xs font-medium text-primary-700 ring-1 ring-primary-100 dark:bg-primary-900/20 dark:text-primary-300 dark:ring-primary-800">{{ currentPeriod.name }}</span>
+                    <span v-if="board?.schoolName" class="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs text-gray-600 dark:bg-gray-700 dark:text-gray-300">{{ board.schoolName }}</span>
                 </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <Link href="/admin/attendance/report" class="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3.5 py-2 text-sm font-medium text-gray-700 shadow-sm transition hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" v-html="IC.chart"></svg>Rapport des présences
+                </Link>
+                <Link href="/admin/communicate/noticeboard/list" class="inline-flex items-center gap-2 rounded-full bg-primary-600 px-3.5 py-2 text-sm font-medium text-white shadow-sm shadow-primary-600/30 transition hover:bg-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:ring-offset-2">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" v-html="IC.plus"></svg>Nouvelle annonce
+                </Link>
+            </div>
+        </header>
 
-                <!-- ── Présences ───────────────────────────────────────────── -->
-                <div v-show="active === 'attendance'" class="space-y-4">
-                    <div class="flex items-center justify-between">
-                        <h2 class="text-base font-semibold text-gray-900 dark:text-white">Statistiques de présence — Mon école</h2>
-                        <PeriodFilter v-model="attendancePeriod" />
-                    </div>
+        <!-- ══ Onglets ═══════════════════════════════════════════════════════ -->
+        <nav class="card sticky top-2 z-10 mx-auto flex w-fit max-w-full gap-1 overflow-x-auto p-1.5" role="tablist" aria-label="Sections du tableau de bord">
+            <button v-for="t in sections" :key="t.id" type="button" role="tab" :aria-selected="tab === t.id" @click="setTab(t.id)"
+                    :class="['inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400', tab === t.id ? 'bg-primary-600 text-white shadow shadow-primary-600/30' : 'text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700']">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" v-html="t.icon"></svg>
+                {{ t.label }}
+                <span v-if="t.count" :class="['rounded-full px-1.5 text-[11px] font-semibold', tab === t.id ? 'bg-white/20' : 'bg-primary-50 text-primary-700 dark:bg-primary-900/30 dark:text-primary-300']">{{ t.count }}</span>
+            </button>
+        </nav>
 
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                        <AttendanceBadge label="Présents"     :value="totalAttendanceStudentPresent"  color="success" icon="user-check"/>
-                        <AttendanceBadge label="En retard"    :value="totalAttendanceStudentLate"     color="warning" icon="clock"/>
-                        <AttendanceBadge label="Absents"      :value="totalAttendanceStudentAbsent"   color="danger"  icon="user-minus"/>
-                        <AttendanceBadge label="Demi-journée" :value="totalAttendanceStudentHalfDay"  color="info"    icon="calendar-days"/>
-                    </div>
+        <!-- ══ Vue générale ══════════════════════════════════════════════════ -->
+        <div v-show="tab === 'overview'" class="space-y-6">
+        <section id="ad-overview" class="scroll-mt-20 space-y-4">
+            <div class="grid grid-cols-1 gap-4 lg:grid-cols-[1.35fr_1fr]">
+                <TaskPanel :tasks="tasks" :banner="banner" />
 
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
-                        <div class="card p-4">
-                            <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Évolution mensuelle</h3>
-                            <div class="overflow-x-auto">
-                                <div style="min-width: 300px;">
-                                    <ApexArea :series="attendanceSeries" :categories="months" :colors="['#10B981','#F59E0B','#EF4444','#3B82F6']" :height="150"/>
-                                </div>
-                            </div>
+                <DashPanel title="Présences du jour" :subtitle="`${att.total} pointage${att.total > 1 ? 's' : ''} · ${todayShort}`" :icon="IC.check" tone="emerald">
+                    <template #action><Link href="/admin/attendance/report" class="text-xs font-medium text-primary-600 hover:underline dark:text-primary-400">Détail ›</Link></template>
+                    <div v-if="att.total" class="flex flex-wrap items-center gap-6">
+                        <div class="relative shrink-0">
+                            <ApexDonut :series="[att.present, att.late, att.absent, att.half_day]" :labels="['Présents','En retard','Absents','Demi-journée']" :colors="['#10B981','#F59E0B','#F43F5E','#0EA5E9']" center-label="présents ou en retard" :center-value="presentPct + ' %'" :height="170" />
                         </div>
-                        <div class="card p-4">
-                            <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Taux de présence</h3>
-                            <ApexRadial :series="attendanceRadial" :labels="['Présents','En retard','Absents','Demi-j.']" :colors="['#10B981','#F59E0B','#EF4444','#3B82F6']"/>
-                        </div>
+                        <ul class="min-w-[180px] flex-1 space-y-2.5">
+                            <li v-for="r in attRows" :key="r.label">
+                                <div class="flex items-center justify-between text-sm"><span class="flex items-center gap-2 text-gray-600 dark:text-gray-300"><span class="h-2 w-2 rounded-full" :style="{ background: r.color }"></span>{{ r.label }}</span><span><b class="text-gray-900 dark:text-white">{{ r.value }}</b> <span class="text-xs text-gray-400">{{ pctAtt(r.value) }} %</span></span></div>
+                                <div class="mt-1 h-1 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-700"><div class="h-full rounded-full" :style="{ width: pctAtt(r.value) + '%', background: r.color }"></div></div>
+                            </li>
+                        </ul>
                     </div>
+                    <p v-else class="py-10 text-center text-sm text-gray-400">Aucun appel enregistré aujourd'hui.</p>
+                    <div class="mt-4 flex flex-wrap gap-2 border-t border-gray-100 pt-3 dark:border-gray-700">
+                        <Link href="/admin/attendance/report" class="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700">Voir les absents</Link>
+                        <Link href="/admin/attendance/students/list" class="inline-flex items-center gap-1.5 rounded-xl bg-primary-50 px-3 py-1.5 text-xs font-semibold text-primary-700 hover:bg-primary-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 dark:bg-primary-900/20 dark:text-primary-300">Saisir les présences</Link>
+                    </div>
+                </DashPanel>
+            </div>
 
-                    <div class="card p-4">
-                        <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Rapport mensuel (présents)</h3>
-                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                            <ProgressBar v-for="(m, i) in months" :key="m" :label="m"
-                                :value="(attendanceByMonth as any)?.present?.[i] ?? 0"
-                                :max="totalAttendanceStudentPresent || 1"
-                                :color="['success','info','violet','warning','primary','amber','success','info','violet','warning','primary','amber'][i] as any"
-                            />
-                        </div>
+            <div class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+                <StatTile label="Apprenants" :value="totalStudent" :male="totalStudentMale" :female="totalStudentFemale" :icon="IC.cap" tone="primary" />
+                <StatTile label="Professeurs" :value="totalTeacher" :male="totalTeacherMale" :female="totalTeacherFemale" male-label="hommes" female-label="femmes" :icon="IC.screen" tone="emerald" />
+                <StatTile label="Parents" :value="totalParent" :male="totalParentMale" :female="totalParentFemale" male-label="pères" female-label="mères" :icon="IC.people" tone="amber" />
+                <StatTile label="Administrateurs" :value="totalAdmin" :male="totalAdminMale" :female="totalAdminFemale" male-label="hommes" female-label="femmes" :icon="IC.shield" tone="rose" />
+                <StatTile label="Contributions" :value="filesTotal" sub="dossiers enregistrés" :icon="IC.wallet" tone="emerald" />
+            </div>
+        </section>
+
+        <!-- ══ Académique ════════════════════════════════════════════════════ -->
+        <section id="ad-academic" class="scroll-mt-20 space-y-3">
+            <div><h2 class="text-lg font-bold text-gray-900 dark:text-white">Académique</h2><p class="text-sm text-gray-400">Classes, matières, examens et travaux</p></div>
+            <div class="grid grid-cols-1 gap-4 xl:grid-cols-[1.9fr_1fr]">
+                <DashPanel title="Modules académiques" subtitle="Accès direct aux données de l'établissement" :icon="IC.book">
+                    <div class="grid grid-cols-2 gap-3 md:grid-cols-5">
+                        <Link v-for="a in academic" :key="a.label" :href="a.href" class="rounded-xl border border-gray-100 p-3 transition hover:border-primary-200 hover:bg-primary-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 dark:border-gray-700 dark:hover:bg-primary-900/10">
+                            <span :class="['grid h-7 w-7 place-items-center rounded-lg', a.tone]"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" v-html="a.icon"></svg></span>
+                            <p class="mt-2 text-2xl font-bold text-gray-900 dark:text-white">{{ a.value }}</p>
+                            <p class="text-xs font-medium text-gray-700 dark:text-gray-200">{{ a.label }}</p><p class="text-[11px] text-gray-400">{{ a.sub }}</p>
+                        </Link>
                     </div>
+                </DashPanel>
+                <DashPanel title="Évaluations & bulletins" :icon="IC.doc">
+                    <ul class="space-y-3">
+                        <li v-for="e in evalRows" :key="e.label" class="flex items-center gap-3">
+                            <span :class="['grid h-8 w-8 shrink-0 place-items-center rounded-lg', e.tone]"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" v-html="e.icon"></svg></span>
+                            <div class="min-w-0 flex-1"><p class="text-sm font-medium text-gray-900 dark:text-white">{{ e.label }}</p><p class="truncate text-xs text-gray-400">{{ e.sub }}</p></div>
+                            <Link v-if="e.cta" :href="e.href" class="rounded-lg bg-primary-50 px-2.5 py-1 text-xs font-semibold text-primary-700 hover:bg-primary-100 dark:bg-primary-900/20 dark:text-primary-300">{{ e.cta }}</Link>
+                            <b v-else class="text-base text-gray-900 dark:text-white">{{ e.value }}</b>
+                        </li>
+                    </ul>
+                </DashPanel>
+            </div>
+        </section>
+
+        <!-- ══ Gestion de l'établissement ════════════════════════════════════ -->
+        <section id="ad-manage" class="scroll-mt-20 space-y-3">
+            <div><h2 class="text-lg font-bold text-gray-900 dark:text-white">Gestion de l'établissement</h2><p class="text-sm text-gray-400">Personnel, finances et communication</p></div>
+            <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+                <DashPanel title="Ressources humaines" :icon="IC.people" tone="primary">
+                    <template #action><Link href="/admin/staff/list" class="text-xs font-medium text-primary-600 hover:underline dark:text-primary-400">Personnel ›</Link></template>
+                    <p class="text-3xl font-bold text-gray-900 dark:text-white">{{ totalStaff ?? 0 }}</p><p class="text-xs text-gray-400">membres du personnel actifs</p>
+                    <ul class="mt-4 space-y-2.5">
+                        <li class="flex items-center gap-3 rounded-xl border border-gray-100 p-3 dark:border-gray-700"><span class="grid h-8 w-8 place-items-center rounded-lg bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" v-html="IC.cal"></svg></span><div class="flex-1"><p class="text-sm font-medium text-gray-900 dark:text-white">Congés en attente</p><p class="text-xs text-gray-400">{{ (board?.pendingLeaves ?? 0) ? 'Demandes à traiter' : 'Aucune demande à traiter' }}</p></div>
+                            <Link v-if="board?.pendingLeaves" href="/admin/staff/leaves/list" class="rounded-lg bg-primary-50 px-2.5 py-1 text-xs font-semibold text-primary-700">{{ board.pendingLeaves }}</Link><span v-else class="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700 ring-1 ring-emerald-200">À jour</span></li>
+                        <li class="flex items-center gap-3 rounded-xl border border-gray-100 p-3 dark:border-gray-700"><span class="grid h-8 w-8 place-items-center rounded-lg bg-rose-50 text-rose-500 dark:bg-rose-900/20"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" v-html="IC.shield"></svg></span><div class="flex-1"><p class="text-sm font-medium text-gray-900 dark:text-white">Administrateurs</p><p class="text-xs text-gray-400">Accès complet à l'établissement</p></div><b class="text-gray-900 dark:text-white">{{ totalAdmin }}</b></li>
+                    </ul>
+                </DashPanel>
+
+                <DashPanel title="Contributions" :icon="IC.wallet" tone="primary">
+                    <template #action><Link href="/admin/feescollections/feescollects/feesList" class="text-xs font-medium text-primary-600 hover:underline dark:text-primary-400">Voir tout ›</Link></template>
+                    <div class="flex items-center gap-4">
+                        <ProgressRing :percent="rate" :size="72" :stroke="8" color="primary" />
+                        <div><p class="text-3xl font-bold text-gray-900 dark:text-white">{{ filesTotal }}</p><p class="text-xs text-gray-400">dossiers enregistrés · {{ fmt1(rate) }} % collecté</p></div>
+                    </div>
+                    <p class="mt-4 text-[11px] font-semibold uppercase tracking-wide text-gray-400">Passerelles de paiement</p>
+                    <ul class="mt-2 space-y-2">
+                        <li v-for="g in board?.gateways ?? []" :key="g.name" class="flex items-center justify-between rounded-xl bg-gray-50 px-3 py-2 text-sm dark:bg-gray-700/40"><span class="font-medium text-gray-800 dark:text-gray-100">{{ g.name }}</span>
+                            <span :class="['rounded-full px-2 py-0.5 text-[11px] font-medium ring-1', g.state === 'ok' ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : g.state === 'warn' ? 'bg-amber-50 text-amber-700 ring-amber-200' : 'bg-gray-100 text-gray-500 ring-gray-200']">{{ g.label }}</span></li>
+                    </ul>
+                    <Link href="/admin/feescollections/collections/list" class="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary-600 px-3 py-2 text-sm font-semibold text-white hover:bg-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:ring-offset-2"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" v-html="IC.plus"></svg>Enregistrer un paiement</Link>
+                </DashPanel>
+
+                <DashPanel title="Communication" subtitle="Envoyez un message en deux clics" :icon="IC.mega" tone="sky">
+                    <template #action><Link href="/admin/communicate/noticeboard/list" class="text-xs font-medium text-primary-600 hover:underline dark:text-primary-400">Historique ›</Link></template>
+                    <ul class="space-y-2">
+                        <li v-for="c in comms" :key="c.label"><Link :href="c.href" class="flex items-center gap-3 rounded-xl border border-gray-100 p-3 transition hover:border-primary-200 hover:bg-primary-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 dark:border-gray-700 dark:hover:bg-primary-900/10">
+                            <span :class="['grid h-8 w-8 place-items-center rounded-lg', c.tone]"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" v-html="c.icon"></svg></span>
+                            <div class="min-w-0 flex-1"><p class="text-sm font-medium text-gray-900 dark:text-white">{{ c.label }}</p><p class="truncate text-xs text-gray-400">{{ c.sub }}</p></div>
+                            <span class="text-gray-300">›</span></Link></li>
+                    </ul>
+                </DashPanel>
+            </div>
+        </section>
+
+        </div>
+
+        <BoardTabs v-if="tabsBoard" :tab="tab" :board="tabsBoard" :stats="tabStats" :academic="academic" :config-rows="[]" />
+
+        <!-- ══ Configuration ═════════════════════════════════════════════════ -->
+        <section v-show="tab === 'config'" id="ad-config" class="scroll-mt-20">
+            <div class="card flex flex-wrap items-center gap-5 p-4">
+                <div class="flex items-center gap-4">
+                    <ProgressRing :percent="stepsPct" :size="58" :stroke="7" color="primary" :show-value="false" />
+                    <div><p class="text-[11px] font-semibold uppercase tracking-wide text-gray-400">Configuration</p><p class="text-lg font-bold text-gray-900 dark:text-white">{{ stepsDone }} étape{{ stepsDone > 1 ? 's' : '' }} sur {{ steps.length }}</p>
+                        <p class="text-xs text-gray-400">{{ stepsDone === steps.length ? 'Établissement entièrement configuré' : `Encore ${steps.length - stepsDone} réglage${steps.length - stepsDone > 1 ? 's' : ''} pour être prêt.` }}</p></div>
                 </div>
-
-                <!-- ── ACADÉMIQUE ──────────────────────────────────────────── -->
-                <div v-show="active === 'academic'" class="space-y-4">
-                    <div class="flex items-center justify-between">
-                        <h2 class="text-base font-semibold text-gray-900 dark:text-white">Évaluations & Bulletins</h2>
-                    </div>
-
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                        <KpiCard label="Sessions examen"    :value="totalExam"             color="violet" href="/admin/examinations/period/list" icon="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
-                        <KpiCard label="Évals ouvertes"     :value="totalOpenEvals ?? 0"  color="info"   href="/admin/evaluations/list" icon="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
-                        <KpiCard label="Notes à valider"    :value="totalPendingGrades ?? 0" color="warning" href="/admin/evaluations/grades/pending" icon="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                        <KpiCard label="Bulletins brouillon":value="totalDraftBulletins ?? 0" color="danger" href="/admin/bulletins/list" icon="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
-                    </div>
-
-                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
-                        <div class="card p-4">
-                            <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Statuts évaluations</h3>
-                            <ApexDonut
-                                :series="[totalOpenEvals ?? 2, totalPendingGrades ?? 3, totalDraftBulletins ?? 1, 5]"
-                                :labels="['Ouvertes','À valider','Brouillon','Validées']"
-                                :colors="['#3B82F6','#F59E0B','#7C3AED','#10B981']"
-                                :height="150"
-                            />
-                        </div>
-                        <div class="lg:col-span-2 card p-4">
-                            <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Évaluations par mois</h3>
-                            <ApexBar
-                                :series="evalMonthSeries"
-                                :categories="months"
-                                :colors="['#7C3AED','#3B82F6']"
-                                :height="150"
-                                stacked
-                            />
-                        </div>
-                    </div>
-
-                    <div class="card p-4">
-                        <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Progression bulletins</h3>
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                            <ProgressBar label="Bulletins générés"    :value="totalDraftBulletins ?? 0"     :max="totalStudent || 1" color="violet" />
-                            <ProgressBar label="Bulletins publiés"    :value="totalPublishedBulletins ?? 0" :max="totalStudent || 1" color="success" />
-                            <ProgressBar label="Devoirs assignés"     :value="totalHomework ?? 0"           :max="totalStudent || 1" color="warning" />
-                        </div>
-                    </div>
+                <div class="flex flex-1 flex-wrap gap-2">
+                    <Link v-for="s in steps" :key="s.label" :href="s.href" :class="['inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400', s.done ? 'border-emerald-200 bg-emerald-50/60 text-emerald-800 dark:border-emerald-900/40 dark:bg-emerald-900/10 dark:text-emerald-300' : 'border-amber-200 bg-amber-50/60 text-amber-800 hover:bg-amber-50 dark:border-amber-900/40 dark:bg-amber-900/10 dark:text-amber-300']">
+                        <svg v-if="s.done" class="h-4 w-4 text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+                        <span v-else class="h-4 w-4 rounded-full border-2 border-amber-400"></span>{{ s.label }}</Link>
                 </div>
+                <Link href="/admin/settings" class="inline-flex items-center gap-2 rounded-xl bg-primary-600 px-3.5 py-2 text-sm font-medium text-white shadow-sm shadow-primary-600/30 hover:bg-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:ring-offset-2"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" v-html="IC.cog"></svg>{{ stepsDone === steps.length ? 'Paramètres' : 'Terminer la configuration' }}</Link>
+            </div>
+        </section>
 
-                <!-- ── RH ──────────────────────────────────────────────────── -->
-                <div v-show="active === 'hr'" class="space-y-4">
-                    <div class="flex items-center justify-between">
-                        <h2 class="text-base font-semibold text-gray-900 dark:text-white">Ressources Humaines</h2>
-                        <PeriodFilter v-model="hrPeriod" />
-                    </div>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                        <KpiCard label="Personnel actif"  :value="totalStaff ?? 0"          color="violet" href="/admin/staff/list" icon="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-                        <KpiCard label="Congés en attente" :value="totalPendingLeaves ?? 0" color="warning" href="/admin/staff/leaves/list" icon="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                        <KpiCard label="Événements prévus" :value="totalUpcomingEvents ?? 0" color="info" href="/admin/staff/events/list" icon="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
-                        <KpiCard label="Total professeurs" :value="totalTeacher" color="success" href="/admin/teacher/list" icon="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/>
-                    </div>
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
-                        <div class="card p-4">
-                            <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Congés en cours</h3>
-                            <div v-if="!currentLeaves?.length" class="flex items-center justify-center h-24 text-xs text-gray-400">Aucun congé en cours</div>
-                            <div v-else class="space-y-2">
-                                <div v-for="leave in currentLeaves.slice(0,6)" :key="leave.id"
-                                    class="flex items-center gap-3 p-2 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700/30">
-                                    <div class="w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center text-white text-xs font-bold"
-                                        :style="{ background: leave.color ?? '#6366f1' }">
-                                        {{ ((leave.last_name ?? leave.name ?? '?')[0]).toUpperCase() }}
-                                    </div>
-                                    <div class="flex-1 min-w-0">
-                                        <p class="text-xs font-semibold truncate">{{ leave.last_name }} {{ leave.name }}</p>
-                                        <p class="text-[10px] text-gray-400">{{ leave.leave_type_name ?? 'Congé' }} · {{ leave.role ?? '' }}</p>
-                                    </div>
-                                    <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-700 font-semibold">En cours</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="card p-4">
-                            <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Personnel vs Apprenants</h3>
-                            <ApexDonut
-                                :series="[totalTeacher, totalStaff ?? 0, totalAdmin]"
-                                :labels="['Professeurs','Personnel','Admins']"
-                                :colors="['#3B82F6','#10B981','#EF4444']"
-                                :height="150"
-                            />
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ── CONTRIBUTIONS ───────────────────────────────────────── -->
-                <div v-show="active === 'finance'" class="space-y-4">
-                    <div class="flex items-center justify-between">
-                        <h2 class="text-base font-semibold text-gray-900 dark:text-white">Contributions scolaires</h2>
-                        <PeriodFilter v-model="financePeriod" />
-                    </div>
-
-                    <!-- KPI principaux -->
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                        <KpiCard label="Dossiers payés"
-                            :value="feesStats?.countPaid ?? totalFeesCollections"
-                            color="success"
-                            icon="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                        <KpiCard label="En attente"
-                            :value="feesStats?.countPending ?? 0"
-                            color="amber"
-                            icon="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                        <KpiCard label="Non payés"
-                            :value="feesStats?.countUnpaid ?? 0"
-                            color="danger"
-                            icon="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                        <KpiCard label="Taux de collecte"
-                            :value="feesRate + '%'"
-                            color="violet"
-                            icon="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2z"/>
-                    </div>
-
-                    <!-- Montants -->
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" v-if="feesStats">
-                        <div class="card p-4 flex flex-col gap-1">
-                            <span class="text-xs text-gray-500 dark:text-gray-400">Montant total attendu</span>
-                            <span class="text-xl font-bold text-gray-900 dark:text-white">{{ fmtAmount(feesStats.totalAmount) }} <span class="text-xs font-normal text-gray-400">FCFA</span></span>
-                        </div>
-                        <div class="card p-4 flex flex-col gap-1">
-                            <span class="text-xs text-gray-500 dark:text-gray-400">Montant collecté</span>
-                            <span class="text-xl font-bold text-green-600 dark:text-green-400">{{ fmtAmount(feesStats.paidAmount) }} <span class="text-xs font-normal text-gray-400">FCFA</span></span>
-                        </div>
-                        <div class="card p-4 flex flex-col gap-1">
-                            <span class="text-xs text-gray-500 dark:text-gray-400">Reste à collecter</span>
-                            <span class="text-xl font-bold text-amber-600 dark:text-amber-400">{{ fmtAmount(feesStats.remainingAmount) }} <span class="text-xs font-normal text-gray-400">FCFA</span></span>
-                        </div>
-                    </div>
-
-                    <!-- Graphiques : évolution mensuelle + donut modes -->
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                        <div class="card p-4">
-                            <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Évolution des contributions (12 mois)</h3>
-                            <ApexArea :series="feesAreaSeries" :categories="months" :colors="['#7C3AED','#10B981']" :height="180"/>
-                        </div>
-                        <div class="card p-4">
-                            <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-1">Répartition par mode de paiement</h3>
-                            <p class="text-xs text-gray-400 mb-3">Tous les modes utilisés dans cet établissement</p>
-                            <div v-if="feesPaymentTypeSeries.length > 0">
-                                <ApexDonut
-                                    :series="feesPaymentTypeSeries"
-                                    :labels="feesPaymentTypeLabels"
-                                    :colors="feesPaymentTypeColors"
-                                    :height="210"/>
-                            </div>
-                            <div v-else class="flex items-center justify-center h-28 text-xs text-gray-400">
-                                Aucune donnée de mode de paiement disponible
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Évolution mensuelle par mode -->
-                    <div class="card p-4" v-if="feesMonthlyByTypeSeries.length > 0">
-                        <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-1">Évolution mensuelle par mode de paiement</h3>
-                        <p class="text-xs text-gray-400 mb-3">Nombre de dossiers par mode sur les 12 derniers mois</p>
-                        <ApexBar
-                            :series="feesMonthlyByTypeSeries"
-                            :categories="months"
-                            :colors="feesPaymentTypeColors"
-                            :height="200"
-                            :stacked="true"/>
-                    </div>
-
-                    <!-- Tableau récapitulatif par classe -->
-                    <div class="card p-4" v-if="feesStats?.byClass?.length">
-                        <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Récapitulatif par classe</h3>
-                        <div class="overflow-x-auto">
-                            <AppTableShell>
-                                <thead>
-                                    <tr class="border-b border-gray-100 dark:border-gray-700">
-                                        <th class="text-left py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">Classe</th>
-                                        <th class="text-right py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">Total</th>
-                                        <th class="text-right py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">Payés</th>
-                                        <th class="text-right py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">En attente</th>
-                                        <th class="text-right py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">Collecté</th>
-                                        <th class="text-right py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">Restant</th>
-                                        <th class="text-right py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">Taux</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr v-for="(cls, i) in feesStats.byClass" :key="cls.class_id"
-                                        class="border-b border-gray-50 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/40 transition-colors">
-                                        <td class="py-2.5 px-3">
-                                            <div class="flex items-center gap-2">
-                                                <span class="w-2 h-2 rounded-full flex-shrink-0"
-                                                    :style="{ background: feesPaymentTypeColors[i % feesPaymentTypeColors.length] }"/>
-                                                <span class="font-medium text-gray-800 dark:text-gray-200">{{ cls.class_name }}</span>
-                                            </div>
-                                        </td>
-                                        <td class="text-right py-2.5 px-3 text-gray-600 dark:text-gray-300">{{ cls.total }}</td>
-                                        <td class="text-right py-2.5 px-3">
-                                            <span class="text-green-600 dark:text-green-400 font-semibold">{{ cls.paid_count }}</span>
-                                        </td>
-                                        <td class="text-right py-2.5 px-3">
-                                            <span class="text-amber-500 font-semibold">{{ cls.pending_count }}</span>
-                                        </td>
-                                        <td class="text-right py-2.5 px-3 text-green-600 dark:text-green-400 font-semibold text-xs">
-                                            {{ fmtAmount(cls.paid_amount) }}
-                                        </td>
-                                        <td class="text-right py-2.5 px-3 text-amber-600 dark:text-amber-400 text-xs">
-                                            {{ fmtAmount(cls.remaining_amount) }}
-                                        </td>
-                                        <td class="text-right py-2.5 px-3">
-                                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold"
-                                                :class="cls.total_amount > 0 && Math.round(cls.paid_amount / cls.total_amount * 100) >= 75
-                                                    ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
-                                                    : cls.total_amount > 0 && Math.round(cls.paid_amount / cls.total_amount * 100) >= 40
-                                                    ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400'
-                                                    : 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400'">
-                                                {{ cls.total_amount > 0 ? Math.round(cls.paid_amount / cls.total_amount * 100) : 0 }}%
-                                            </span>
-                                        </td>
-                                    </tr>
-                                    <!-- Ligne totaux -->
-                                    <tr class="bg-gray-50 dark:bg-gray-800/60 font-semibold">
-                                        <td class="py-2.5 px-3 text-gray-700 dark:text-gray-200">Total</td>
-                                        <td class="text-right py-2.5 px-3 text-gray-700 dark:text-gray-200">
-                                            {{ feesStats.byClass.reduce((s, c) => s + c.total, 0) }}
-                                        </td>
-                                        <td class="text-right py-2.5 px-3 text-green-600 dark:text-green-400">
-                                            {{ feesStats.byClass.reduce((s, c) => s + c.paid_count, 0) }}
-                                        </td>
-                                        <td class="text-right py-2.5 px-3 text-amber-500">
-                                            {{ feesStats.byClass.reduce((s, c) => s + c.pending_count, 0) }}
-                                        </td>
-                                        <td class="text-right py-2.5 px-3 text-green-600 dark:text-green-400 text-xs">
-                                            {{ fmtAmount(feesStats.byClass.reduce((s, c) => s + c.paid_amount, 0)) }}
-                                        </td>
-                                        <td class="text-right py-2.5 px-3 text-amber-600 dark:text-amber-400 text-xs">
-                                            {{ fmtAmount(feesStats.byClass.reduce((s, c) => s + c.remaining_amount, 0)) }}
-                                        </td>
-                                        <td class="text-right py-2.5 px-3 text-violet-600 dark:text-violet-400">
-                                            {{ feesRate }}%
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </AppTableShell>
-                        </div>
-                    </div>
-
-                    <!-- Détail par mode de paiement -->
-                    <div class="card p-4" v-if="feesStats?.paymentTypes?.length">
-                        <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Détail par mode de paiement</h3>
-                        <div class="overflow-x-auto">
-                            <AppTableShell>
-                                <thead>
-                                    <tr class="border-b border-gray-100 dark:border-gray-700">
-                                        <th class="text-left py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">Mode</th>
-                                        <th class="text-right py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">Dossiers</th>
-                                        <th class="text-right py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">Montant collecté</th>
-                                        <th class="text-right py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">% dossiers</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr v-for="(pt, i) in feesStats.paymentTypes" :key="pt.type"
-                                        class="border-b border-gray-50 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
-                                        <td class="py-2.5 px-3 flex items-center gap-2">
-                                            <span class="w-2.5 h-2.5 rounded-full flex-shrink-0" :style="{ background: feesPaymentTypeColors[i % feesPaymentTypeColors.length] }"/>
-                                            <span class="font-medium text-gray-800 dark:text-gray-200">{{ feesPaymentTypeLabels[i] }}</span>
-                                        </td>
-                                        <td class="text-right py-2.5 px-3 text-gray-700 dark:text-gray-300 font-semibold">{{ pt.count }}</td>
-                                        <td class="text-right py-2.5 px-3 text-green-600 dark:text-green-400 font-semibold">{{ fmtAmount(pt.amount) }}</td>
-                                        <td class="text-right py-2.5 px-3 text-gray-500 dark:text-gray-400">
-                                            {{ (feesStats.countPaid + feesStats.countPending + feesStats.countUnpaid) > 0
-                                                ? Math.round(pt.count / (feesStats.countPaid + feesStats.countPending + feesStats.countUnpaid) * 100)
-                                                : 0 }}%
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </AppTableShell>
-                        </div>
-                    </div>
-
-                    <!-- Progression de collecte -->
-                    <div class="card p-4">
-                        <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Progression de collecte</h3>
-                        <div class="space-y-3">
-                            <ProgressBar label="Dossiers payés / Total dossiers"
-                                :value="feesStats?.countPaid ?? totalFeesCollections"
-                                :max="(feesStats ? feesStats.countPaid + feesStats.countPending + feesStats.countUnpaid : totalFeesCollections) || 1"
-                                color="success" />
-                            <ProgressBar label="Dossiers en attente"
-                                :value="feesStats?.countPending ?? 0"
-                                :max="(feesStats ? feesStats.countPaid + feesStats.countPending + feesStats.countUnpaid : totalFeesCollections) || 1"
-                                color="amber" />
-                            <ProgressBar label="Montant collecté / Montant total"
-                                :value="feesStats?.paidAmount ?? 0"
-                                :max="feesStats?.totalAmount || 1"
-                                color="violet" />
-                            <ProgressBar label="Règlements aujourd'hui"
-                                :value="totalFeesCollectionsToday ?? 0"
-                                :max="(feesStats?.countPaid || totalFeesCollections || 1)"
-                                color="info" />
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ── COMMUNICATION ───────────────────────────────────────── -->
-                <div v-show="active === 'comms'" class="space-y-4">
-                    <h2 class="text-base font-semibold text-gray-900 dark:text-white">Communication & Tableaux d'affichage</h2>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                        <KpiCard label="Notices totales"   :value="totalNoticeBoard ?? 0"  color="violet" icon="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/>
-                        <KpiCard label="Devoirs assignés"  :value="totalHomework ?? 0"     color="info"   icon="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
-                        <KpiCard label="Travaux pratiques" :value="totalWork ?? 0"          color="success" icon="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-                        <KpiCard label="Total Présences"   :value="totalAttendance ?? 0"   color="warning" icon="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
-                    </div>
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
-                        <div class="card p-4">
-                            <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Prochains événements</h3>
-                            <div v-if="!upcomingEvents?.length" class="text-center py-8 text-xs text-gray-400">Aucun événement</div>
-                            <div v-else class="space-y-2">
-                                <div v-for="ev in (upcomingEvents ?? []).slice(0, 6)" :key="ev.id"
-                                    class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700/30">
-                                    <div class="flex-shrink-0 w-10 h-10 rounded-xl flex flex-col items-center justify-center text-white font-bold text-xs"
-                                        :style="{ background: typeColors[ev.event_type ?? ev.extendedProps?.type] ?? '#8B4AE3' }">
-                                        <span class="text-base leading-none">{{ fmtDay(ev.event_date ?? ev.start) }}</span>
-                                        <span class="text-[9px] leading-none mt-0.5 uppercase">{{ fmtMonth(ev.event_date ?? ev.start) }}</span>
-                                    </div>
-                                    <div class="flex-1 min-w-0">
-                                        <p class="text-xs font-semibold text-gray-900 dark:text-white truncate">{{ ev.title }}</p>
-                                        <p class="text-[10px] text-gray-400">{{ typeLabels[ev.event_type ?? ev.extendedProps?.type] ?? 'Événement' }}</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="card p-4">
-                            <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Activité communication</h3>
-                            <ApexBar :series="commSeries" :categories="months.slice(0, 6)" :colors="['#7C3AED','#3B82F6','#10B981']" :height="150"/>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ── CONFIGURATION ───────────────────────────────────────── -->
-                <div v-show="active === 'config'" class="space-y-4">
-                    <h2 class="text-base font-semibold text-gray-900 dark:text-white">Configuration — Mon école</h2>
-                    <div class="card p-4">
-                        <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Accès rapides</h3>
-                        <div class="grid grid-cols-1 gap-2">
-                            <a v-for="link in adminQuickLinks" :key="link.href" :href="link.href"
-                                class="flex items-center gap-3 p-3 rounded-xl border border-gray-100 dark:border-gray-700 hover:border-primary-300 dark:hover:border-primary-700 hover:shadow-sm transition-all">
-                                <div class="w-8 h-8 rounded-xl bg-primary-50 dark:bg-primary-900/30 flex items-center justify-center flex-shrink-0">
-                                    <NavIcon :name="link.icon" class="w-4 h-4 text-primary-600 dark:text-primary-400" />
-                                </div>
-                                <span class="text-sm text-gray-700 dark:text-gray-300">{{ link.label }}</span>
-                                <svg class="ml-auto w-4 h-4 text-gray-300 dark:text-gray-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-                                </svg>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-
-            </template>
-        </DashTabs>
-
-        <!-- ── CALENDRIER ──────────────────────────────────────────────────── -->
-        <AppCalendar
-            title="Calendrier scolaire"
-            subtitle="Cours, événements et activités"
-            :course-events="[]"
-            :events="calendarEventsFormatted"
-        />
-
+        <!-- ══ Calendrier ════════════════════════════════════════════════════ -->
+        <section v-show="tab === 'calendar'" id="ad-calendar" class="scroll-mt-20">
+            <AppCalendar title="Calendrier scolaire" subtitle="Cours, examens, événements et jours fériés" :course-events="[]" :events="calendarEventsFormatted" />
+        </section>
     </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue';
-import { useDark } from '@vueuse/core';
-import AttendanceBadge from '@/Components/Dashboard/AttendanceBadge.vue';
-import MiniCard        from '@/Components/Dashboard/MiniCard.vue';
-import AlertCard       from '@/Components/Dashboard/AlertCard.vue';
-import KpiCard         from '@/Components/Dashboard/KpiCard.vue';
-import DashTabs        from '@/Components/Dashboard/DashTabs.vue';
-import DashHeader from '@/Components/Dashboard/DashHeader.vue';
-import PeriodFilter    from '@/Components/Dashboard/PeriodFilter.vue';
-import ProgressBar     from '@/Components/Dashboard/ProgressBar.vue';
-import ApexDonut       from '@/Components/Dashboard/ApexDonut.vue';
-import ApexBar         from '@/Components/Dashboard/ApexBar.vue';
-import ApexArea        from '@/Components/Dashboard/ApexArea.vue';
-import ApexRadial      from '@/Components/Dashboard/ApexRadial.vue';
-import NavIcon         from '@/Components/Layout/NavIcon.vue';
-import { AppCalendar, AppTableShell } from '@/Components/UI';
+import { computed, onMounted, ref } from 'vue';
+import { Link, usePage } from '@inertiajs/vue3';
+import type { PageProps } from '@/types';
+import { AppCalendar } from '@/Components/UI';
 import type { CalEvent } from '@/Components/UI';
+import DashPanel from '@/Components/Dashboard/DashPanel.vue';
+import TaskPanel from '@/Components/Dashboard/TaskPanel.vue';
+import type { DashTask } from '@/Components/Dashboard/TaskPanel.vue';
+import StatTile from '@/Components/Dashboard/StatTile.vue';
+import ProgressRing from '@/Components/Dashboard/ProgressRing.vue';
+import ApexDonut from '@/Components/Dashboard/ApexDonut.vue';
+import BoardTabs from '@/Components/Dashboard/BoardTabs.vue';
+import { IC } from '@/Utils/dashIcons';
 
-const isDark = useDark();
+interface Board {
+    schoolName: string | null; academicYear: string | null;
+    attendanceToday: { present: number; late: number; absent: number; half_day: number; total: number };
+    pendingEvals: number; draftBulletins: number; publishedBulletins: number; periods: number; pendingLeaves: number;
+    classes: number; students: number; teachers: number; parents: number; feesFiles: number;
+    gateways: { name: string; state: 'ok' | 'warn' | 'off'; label: string }[];
+    steps: { label: string; done: boolean; href: string }[];
+}
+
 const props = defineProps<{
-    totalUser: number; totalAdmin: number; totalTeacher: number; totalStudent: number; totalParent: number;
-    totalClass: number; totalSubject: number; totalExam: number; totalFeesCollections: number;
-    totalFeesCollectionsToday?: number; totalHomework?: number; totalWork?: number; totalAttendance?: number; totalNoticeBoard?: number;
-    totalAttendanceStudentPresent: number; totalAttendanceStudentLate: number;
-    totalAttendanceStudentAbsent: number; totalAttendanceStudentHalfDay: number;
-    totalStaff?: number; totalPendingLeaves?: number; totalPendingGrades?: number;
-    totalOpenEvals?: number; totalDraftBulletins?: number; totalPublishedBulletins?: number;
-    totalUpcomingEvents?: number;
-    totalStudentMale?: number; totalStudentFemale?: number;
-    totalTeacherMale?: number; totalTeacherFemale?: number;
-    totalParentMale?: number; totalParentFemale?: number;
-    totalAdminMale?: number; totalAdminFemale?: number;
-    attendanceByMonth?: { present: number[]; late: number[]; absent: number[]; halfday: number[] };
-    feesStats?: {
-        totalAmount: number; paidAmount: number; remainingAmount: number;
-        countPaid: number; countPending: number; countUnpaid: number;
-        collectionRate: number;
-        paymentTypes: { type: string; count: number; amount: number }[];
-        monthlyCount: number[]; monthlyPaid: number[];
-        monthlyByType: { name: string; data: number[] }[];
-        byClass: {
-            class_id: number; class_name: string;
-            total: number; paid_count: number; pending_count: number;
-            paid_amount: number; total_amount: number; remaining_amount: number;
-        }[];
-    };
-    currentLeaves?: any[]; upcomingEvents?: any[]; calendarEvents?: any[]; currentPeriod?: any;
+    schoolBoard?: Board | null;
+    totalAdmin: number; totalTeacher: number; totalStudent: number; totalParent: number;
+    totalClass?: number; totalSubject?: number; totalWork?: number; totalStaff?: number;
+    totalStudentMale: number; totalStudentFemale: number; totalTeacherMale: number; totalTeacherFemale: number;
+    totalParentMale: number; totalParentFemale: number; totalAdminMale: number; totalAdminFemale: number;
+    feesStats?: any; calendarEvents?: any[]; currentPeriod?: any;
     [key: string]: unknown;
 }>();
 
-const today  = new Date();
-const months = ['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'];
-const attendancePeriod = ref('month');
-const hrPeriod         = ref('month');
-const financePeriod    = ref('month');
+const board = computed(() => props.schoolBoard ?? null);
+const page = usePage<PageProps>();
+const firstName = computed(() => { const u: any = page.props.auth?.user; return (u?.last_name ? `M. ${u.name}` : u?.name) || ''; });
+const hour = new Date().getHours();
+const greeting = hour < 12 ? 'Bonjour' : hour < 18 ? 'Bon après-midi' : 'Bonsoir';
+const todayLabel = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const todayShort = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+const fmt1 = (n: number) => n.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
-const tabs = [
-    { key: 'overview',   label: 'Vue générale',       icon: 'chart-bar' },
-    { key: 'attendance', label: 'Présences',           icon: 'user-check',   badge: props.totalAttendanceStudentAbsent },
-    { key: 'academic',   label: 'Académique',          icon: 'academic-cap', badge: (props.totalPendingGrades as number ?? 0) + (props.totalDraftBulletins ?? 0) || undefined },
-    { key: 'hr',         label: 'Ressources humaines', icon: 'user-group',   badge: props.totalPendingLeaves },
-    { key: 'finance',    label: 'Contributions',       icon: 'banknotes' },
-    { key: 'comms',      label: 'Communication',       icon: 'megaphone' },
-    { key: 'config',     label: 'Configuration',       icon: 'cog-6-tooth' },
-];
-
-const userDistSeries = [{ name: 'Utilisateurs', data: [props.totalStudent, props.totalTeacher, props.totalParent, props.totalAdmin] }];
-
-// ── Attendance — données réelles par mois ─────────────────────────────────────
-const attendanceSeries = computed(() => {
-    const att = props.attendanceByMonth;
-    if (att && att.present?.length === 12) {
-        return [
-            { name: 'Présents',     data: att.present },
-            { name: 'Retards',      data: att.late },
-            { name: 'Absents',      data: att.absent },
-            { name: 'Demi-journée', data: att.halfday },
-        ];
-    }
-    return [
-        { name: 'Présents',     data: Array(12).fill(props.totalAttendanceStudentPresent) },
-        { name: 'Retards',      data: Array(12).fill(props.totalAttendanceStudentLate) },
-        { name: 'Absents',      data: Array(12).fill(props.totalAttendanceStudentAbsent) },
-        { name: 'Demi-journée', data: Array(12).fill(props.totalAttendanceStudentHalfDay) },
-    ];
-});
-const totalAtt = computed(() =>
-    props.totalAttendanceStudentPresent + props.totalAttendanceStudentLate +
-    props.totalAttendanceStudentAbsent + props.totalAttendanceStudentHalfDay || 1
-);
-const attendanceRadial = computed(() => [
-    Math.round(props.totalAttendanceStudentPresent / totalAtt.value * 100),
-    Math.round(props.totalAttendanceStudentLate    / totalAtt.value * 100),
-    Math.round(props.totalAttendanceStudentAbsent  / totalAtt.value * 100),
-    Math.round(props.totalAttendanceStudentHalfDay / totalAtt.value * 100),
+// ── Onglets ──────────────────────────────────────────────────────────────────
+type TabId = 'overview' | 'attendance' | 'academic' | 'hr' | 'fees' | 'comm' | 'config' | 'calendar';
+const tabsBoard = computed<any>(() => (props as any).tabsBoard ?? null);
+const SUBTITLES: Record<TabId, string> = {
+    overview: '', attendance: 'Présences', academic: 'Académique & examens', hr: 'Ressources humaines',
+    fees: 'Contributions', comm: 'Communication', config: 'Configuration', calendar: 'Calendrier',
+};
+const sections = computed(() => [
+    { id: 'overview' as TabId,   label: 'Vue générale',        icon: IC.chart,  count: 0 },
+    { id: 'attendance' as TabId, label: 'Présences',           icon: IC.check,  count: tabsBoard.value?.attendance?.callsPending ?? 0 },
+    { id: 'academic' as TabId,   label: 'Académique',          icon: IC.book,   count: tabsBoard.value?.academic?.pendingTotal ?? 0 },
+    { id: 'hr' as TabId,         label: 'Ressources humaines', icon: IC.people, count: tabsBoard.value?.hr?.pending ?? 0 },
+    { id: 'fees' as TabId,       label: 'Contributions',       icon: IC.wallet, count: 0 },
+    { id: 'comm' as TabId,       label: 'Communication',       icon: IC.mega,   count: 0 },
+    { id: 'config' as TabId,     label: 'Configuration',       icon: IC.cog,    count: 0 },
+    { id: 'calendar' as TabId,   label: 'Calendrier',          icon: IC.cal,    count: 0 },
 ]);
-const evalMonthSeries = [
-    { name: 'Brouillon', data: [2, 3, 4, 2, 5, 3, 4, 2, 3, 5, 4, 3] },
-    { name: 'Validées',  data: [1, 2, 3, 5, 4, 6, 5, 7, 6, 4, 5, 6] },
-];
-const feesRate = computed(() => props.feesStats?.collectionRate ?? Math.round(Math.min(100, (props.totalFeesCollections / (props.totalStudent || 1)) * 100)));
+const tab = ref<TabId>('overview');
+const setTab = (id: TabId) => { tab.value = id; history.replaceState(null, '', id === 'overview' ? location.pathname + location.search : '#' + id); };
+onMounted(() => { const h = location.hash.slice(1); if (h in SUBTITLES) tab.value = h as TabId; });
+const tabStats = computed(() => ({
+    totalTeacher: props.totalTeacher, totalTeacherMale: props.totalTeacherMale, totalTeacherFemale: props.totalTeacherFemale,
+    totalExam: board.value?.periods ?? 0, totalClassSubject: (props as any).totalClassSubject ?? 0, totalWork: props.totalWork ?? 0,
+}));
 
-// ── Données contributions réelles ─────────────────────────────────────────────
-const feesAreaSeries = computed(() => {
-    const fs = props.feesStats;
-    if (fs?.monthlyCount?.length === 12) {
-        return [
-            { name: 'Contributions', data: fs.monthlyCount },
-            { name: 'Montant payé',  data: fs.monthlyPaid  },
-        ];
-    }
+// ── Présences du jour ────────────────────────────────────────────────────────
+const att = computed(() => board.value?.attendanceToday ?? { present: 0, late: 0, absent: 0, half_day: 0, total: 0 });
+const pctAtt = (n: number) => att.value.total ? Math.round(n / att.value.total * 100) : 0;
+const presentPct = computed(() => pctAtt(att.value.present + att.value.late));
+const attRows = computed(() => [
+    { label: 'Présents', value: att.value.present, color: '#10B981' }, { label: 'En retard', value: att.value.late, color: '#F59E0B' },
+    { label: 'Absents', value: att.value.absent, color: '#F43F5E' },  { label: 'Demi-journée', value: att.value.half_day, color: '#0EA5E9' },
+]);
+
+// ── À traiter ────────────────────────────────────────────────────────────────
+const tasks = computed<DashTask[]>(() => {
+    const b = board.value, a = att.value;
+    const ev = b?.pendingEvals ?? 0, lv = b?.pendingLeaves ?? 0, dr = b?.draftBulletins ?? 0;
     return [
-        { name: 'Contributions', data: [15, 22, 30, 40, 38, 45, 50, 55, 48, 60, 65, 70] },
-        { name: 'Objectif',      data: [20, 25, 30, 40, 42, 48, 52, 58, 55, 62, 68, 75] },
+        { key: 'evals', done: ev === 0, title: ev ? `Valider ${ev} évaluation${ev > 1 ? 's' : ''}` : 'Évaluations à valider', sub: 'Saisie terminée par les enseignants', cta: 'Valider', href: '/admin/evaluations/grades/pending', icon: IC.doc, primary: true, badge: ev ? 'À valider' : null },
+        { key: 'abs', done: a.absent === 0, title: a.absent ? `Prévenir les parents des ${a.absent} absent${a.absent > 1 ? 's' : ''}` : 'Absences du jour', sub: a.absent ? 'Absences signalées ce jour' : "Aucune absence aujourd'hui", cta: 'Prévenir', href: '/admin/communicate/send_mail', icon: IC.people, tone: 'rose', badge: a.absent ? "Aujourd'hui" : null },
+        { key: 'late', done: a.late === 0, title: a.late ? `Consulter les ${a.late} retard${a.late > 1 ? 's' : ''}` : 'Retards du jour', sub: a.late ? 'Signalés ce jour' : "Aucun retard aujourd'hui", cta: 'Voir', href: '/admin/attendance/report', icon: IC.cal, tone: 'amber' },
+        { key: 'leaves', done: lv === 0, title: 'Demandes de congé', sub: lv ? `${lv} demande(s) en attente` : 'Aucune demande en attente', cta: 'Ouvrir', href: '/admin/staff/leaves/list', icon: IC.cal, tone: 'emerald' },
+        { key: 'bull', done: dr === 0, title: 'Bulletins en brouillon', sub: dr ? `${dr} bulletin(s) à finaliser` : 'Aucun bulletin à finaliser', cta: 'Ouvrir', href: '/admin/bulletins/list', icon: IC.doc, tone: 'sky' },
+    ];
+});
+const banner = computed(() => {
+    const b = board.value, a = att.value;
+    const p: string[] = [];
+    if (b?.pendingEvals) p.push(`<b>${b.pendingEvals} évaluation${b.pendingEvals > 1 ? 's' : ''}</b> attendent votre validation`);
+    if (a.absent) p.push(`<b>${a.absent} élève${a.absent > 1 ? 's' : ''}</b> ${a.absent > 1 ? 'sont absents' : 'est absent'}`);
+    if (a.late) p.push(`<b>${a.late} retard${a.late > 1 ? 's' : ''}</b> ${a.late > 1 ? 'ont été signalés' : 'a été signalé'}`);
+    return p.length ? p.join(', ') + ' ce matin.' : "Rien d'urgent pour le moment.";
+});
+
+// ── Contributions / configuration ────────────────────────────────────────────
+const rate = computed(() => Number(props.feesStats?.collectionRate ?? 0));
+const filesTotal = computed(() => board.value?.feesFiles ?? 0);
+const steps = computed(() => board.value?.steps ?? []);
+const stepsDone = computed(() => steps.value.filter(s => s.done).length);
+const stepsPct = computed(() => steps.value.length ? stepsDone.value / steps.value.length * 100 : 0);
+
+// ── Académique ───────────────────────────────────────────────────────────────
+const academic = computed(() => [
+    { label: 'Classes',  value: board.value?.classes ?? 0, sub: `${board.value?.classes ? fmt1((board.value.students) / board.value.classes) : 0} élèves / classe`, icon: IC.school, tone: 'bg-sky-50 text-sky-600 dark:bg-sky-900/20', href: '/admin/class/list' },
+    { label: 'Matières', value: props.totalSubject ?? 0, sub: 'enseignées', icon: IC.book, tone: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20', href: '/admin/subject/list' },
+    { label: "Sessions d'examen", value: board.value?.periods ?? 0, sub: 'programmées', icon: IC.layers, tone: 'bg-amber-50 text-amber-500 dark:bg-amber-900/20', href: '/admin/examinations/period/list' },
+    { label: 'Devoirs',  value: props.totalWork ?? 0, sub: 'publiés', icon: IC.pencil, tone: 'bg-rose-50 text-rose-500 dark:bg-rose-900/20', href: '/admin/practicalworks/homework/list' },
+    { label: 'Bulletins', value: board.value?.publishedBulletins ?? 0, sub: 'publiés', icon: IC.doc, tone: 'bg-primary-50 text-primary-600 dark:bg-primary-900/20', href: '/admin/bulletins/list' },
+]);
+const evalRows = computed(() => {
+    const b = board.value;
+    return [
+        { label: 'Évaluations à valider', sub: 'Validées, elles seront visibles des parents', value: b?.pendingEvals ?? 0, cta: b?.pendingEvals ? 'Valider' : '', href: '/admin/evaluations/grades/pending', icon: IC.doc, tone: 'bg-primary-50 text-primary-600 dark:bg-primary-900/20' },
+        { label: 'Bulletins en brouillon', sub: b?.draftBulletins ? 'À finaliser avant publication' : 'Tous les bulletins sont finalisés', value: b?.draftBulletins ?? 0, cta: b?.draftBulletins ? 'Ouvrir' : '', href: '/admin/bulletins/list', icon: IC.check, tone: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20' },
+        { label: "Sessions d'examen", sub: 'Programmées sur l\'année', value: b?.periods ?? 0, cta: '', href: '', icon: IC.layers, tone: 'bg-amber-50 text-amber-500 dark:bg-amber-900/20' },
     ];
 });
 
-const feesPaymentTypeSeries = computed(() => {
-    const fs = props.feesStats;
-    if (fs?.paymentTypes?.length) return fs.paymentTypes.map(p => p.count);
-    return [];
-});
-const feesPaymentTypeLabels = computed(() => {
-    const fs = props.feesStats;
-    const labels: Record<string, string> = {
-        cash: 'Espèces', check: 'Chèque', transfer: 'Virement', virement: 'Virement',
-        kkiapay: 'Kkiapay', paypal: 'PayPal', stripe: 'Stripe', fedapay: 'FedaPay',
-    };
-    if (fs?.paymentTypes?.length) return fs.paymentTypes.map(p => labels[p.type] ?? p.type);
-    return [];
-});
-const feesPaymentTypeColors = ['#7C3AED','#10B981','#3B82F6','#F59E0B','#EF4444','#06B6D4','#8B5CF6','#EC4899'];
+const comms = computed(() => [
+    { label: 'Nouvelle annonce', sub: "Toute l'école", href: '/admin/communicate/noticeboard/list', icon: IC.mega, tone: 'bg-primary-50 text-primary-600 dark:bg-primary-900/20' },
+    { label: 'Message aux parents', sub: `${props.totalParent} parents`, href: '/admin/communicate/send_mail', icon: IC.people, tone: 'bg-amber-50 text-amber-500 dark:bg-amber-900/20' },
+    { label: 'Note aux professeurs', sub: `${props.totalTeacher} professeurs`, href: '/admin/communicate/send_mail', icon: IC.screen, tone: 'bg-sky-50 text-sky-600 dark:bg-sky-900/20' },
+    { label: 'Envoyer un mail', sub: 'Message ciblé', href: '/admin/communicate/send_mail', icon: IC.mail, tone: 'bg-rose-50 text-rose-500 dark:bg-rose-900/20' },
+]);
 
-const feesMonthlyByTypeSeries = computed(() => {
-    const fs = props.feesStats;
-    if (fs?.monthlyByType?.length) return fs.monthlyByType;
-    return [];
-});
-
-const fmtAmount = (n: number) => new Intl.NumberFormat('fr-FR').format(n);
-
-
+// ── Calendrier ───────────────────────────────────────────────────────────────
 const typeColors: Record<string, string> = { academic: '#3b82f6', cultural: '#8b5cf6', administrative: '#f59e0b', exam: '#ef4444', ceremony: '#10b981', trip: '#06b6d4' };
-const typeLabels: Record<string, string> = { academic: 'Académique', cultural: 'Culturel', administrative: 'Admin', exam: 'Examen', ceremony: 'Cérémonie', trip: 'Sortie' };
-const fmtDay   = (d: string) => d ? new Date(d).getDate() : '';
-const fmtMonth = (d: string) => d ? months[new Date(d).getMonth()] : '';
-const eventTypeColor = (type: string) => typeColors[type] ?? '#6366f1';
-const eventTypeLabel = (type: string) => typeLabels[type] ?? type ?? '—';
-
-// ── Communication ──────────────────────────────────────────────────────────────
-const commSeries = [
-    { name: 'Notices',  data: [5, 7, 3, 9, 6, 8] },
-    { name: 'Devoirs',  data: [8, 12, 10, 14, 9, 11] },
-    { name: 'Travaux',  data: [3, 5, 4, 6, 5, 7] },
-];
-
-// ── Quick links admin ──────────────────────────────────────────────────────────
-const adminQuickLinks = [
-    { href: '/admin/class/list',                     label: 'Gestion des classes',          icon: 'building-library' },
-    { href: '/admin/subject/list',                   label: 'Gestion des matières',         icon: 'book-open' },
-    { href: '/admin/examinations/period/list',       label: 'Sessions d\'examen',           icon: 'clipboard-document-list' },
-    { href: '/admin/feescollections/collections/list', label: 'Contributions scolaires',    icon: 'banknotes' },
-    { href: '/admin/staff/leaves/list',              label: 'Congés du personnel',          icon: 'calendar-days' },
-    { href: '/admin/bulletins/list',                 label: 'Bulletins scolaires',          icon: 'document-text' },
-];
-const calendarEventsFormatted = computed<CalEvent[]>(() => {
-    if (props.calendarEvents?.length) {
-        return (props.calendarEvents as any[]).map(ev => ({
-            id: ev.id, title: ev.title, start: ev.start ?? ev.event_date,
-            color: ev.color ?? typeColors[ev.extendedProps?.type ?? ev.event_type] ?? '#8B4AE3',
-            start_time: ev.start_time ?? '', end_time: ev.end_time ?? '',
-            extendedProps: { type_label: typeLabels[ev.extendedProps?.type ?? ev.event_type] ?? 'Événement', description: ev.description ?? '', location: ev.location ?? '', start_time: ev.start_time ?? '', end_time: ev.end_time ?? '' },
-        }));
-    }
-    const m = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0');
-    return [
-        { id: 1, title: 'Réunion parents', start: `${m}-03`, color: '#f472b6', start_time: '08:00', end_time: '10:00', extendedProps: { type_label: 'Réunion', location: 'Salle 1' } },
-        { id: 2, title: 'Examen Maths',    start: `${m}-08`, color: '#a78bfa', start_time: '09:00', end_time: '12:00', extendedProps: { type_label: 'Examen',  location: 'Grande salle' } },
-    ] as CalEvent[];
-});
+const typeLabels: Record<string, string> = { academic: 'Académique', cultural: 'Culturel', administrative: 'Administratif', exam: 'Examen', ceremony: 'Cérémonie', trip: 'Sortie' };
+const calendarEventsFormatted = computed<CalEvent[]>(() => (props.calendarEvents ?? []).map((ev: any) => ({
+    id: ev.id, title: ev.title, start: ev.start ?? ev.event_date,
+    color: ev.color ?? typeColors[ev.extendedProps?.type ?? ev.event_type] ?? '#8B4AE3',
+    start_time: ev.start_time ?? '', end_time: ev.end_time ?? '',
+    extendedProps: { type_label: typeLabels[ev.extendedProps?.type ?? ev.event_type] ?? 'Événement', description: ev.description ?? '', location: ev.location ?? '', start_time: ev.start_time ?? '', end_time: ev.end_time ?? '' },
+})));
 </script>

@@ -1,1020 +1,634 @@
 <template>
-    <div class="space-y-5">
+    <div class="space-y-6">
 
-        <!-- HEADER -->
+        <!-- ══ En-tête ═══════════════════════════════════════════════════════ -->
+        <header class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <p class="text-xs text-gray-400">Pilotage <span class="mx-1">›</span> <span class="text-gray-600 dark:text-gray-300">Tableau de bord</span></p>
+                <h1 class="mt-2 text-3xl font-bold tracking-tight text-gray-900 dark:text-white">{{ greeting }}, {{ firstName }}</h1>
+                <div class="mt-2 flex flex-wrap items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+                    <span>{{ subtitle }} · <span>{{ todayLabel }}</span></span>
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-primary-50 px-2.5 py-0.5 text-xs font-medium text-primary-700 ring-1 ring-primary-100 dark:bg-primary-900/20 dark:text-primary-300 dark:ring-primary-800">{{ totalSchools ?? 0 }} école{{ (totalSchools ?? 0) > 1 ? 's' : '' }}</span>
+                    <span class="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs text-gray-600 dark:bg-gray-700 dark:text-gray-300">{{ totalUser }} utilisateurs</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <Link href="/superadmin/users" class="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3.5 py-2 text-sm font-medium text-gray-700 shadow-sm transition hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" v-html="IC.users"></svg>Utilisateurs
+                </Link>
+                <Link href="/superadmin/schools" class="inline-flex items-center gap-2 rounded-full bg-primary-600 px-3.5 py-2 text-sm font-medium text-white shadow-sm shadow-primary-600/30 transition hover:bg-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:ring-offset-2">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" v-html="IC.plus"></svg>Ajouter une école
+                </Link>
+            </div>
+        </header>
 
-        <DashHeader role="Super Admin" color="primary" subtitle="Vue d'ensemble de la plateforme ·" />
+        <!-- ══ Onglets ═══════════════════════════════════════════════════════ -->
+        <nav class="card sticky top-2 z-10 mx-auto flex w-fit max-w-full gap-1 overflow-x-auto p-1.5" role="tablist" aria-label="Sections du tableau de bord">
+            <button v-for="t in sections" :key="t.id" type="button" role="tab" :aria-selected="tab === t.id" @click="setTab(t.id)"
+                    :class="['inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400', tab === t.id ? 'bg-primary-600 text-white shadow shadow-primary-600/30' : 'text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700']">
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" v-html="t.icon"></svg>
+                {{ t.label }}
+                <span v-if="t.count" :class="['rounded-full px-1.5 text-[11px] font-semibold', tab === t.id ? 'bg-white/20' : 'bg-primary-50 text-primary-700 dark:bg-primary-900/30 dark:text-primary-300']">{{ t.count }}</span>
+            </button>
+        </nav>
 
+        <div v-show="tab === 'overview'" class="space-y-6">
 
-        <!-- ══ TABS ══════════════════════════════════════════════════════════ -->
-        <DashTabs :tabs="tabs">
-            <template #default="{ active }">
+        <!-- ══ Vue générale ══════════════════════════════════════════════════ -->
+        <section id="sa-overview" class="scroll-mt-20 space-y-4">
+            <div class="grid grid-cols-1 gap-4 lg:grid-cols-[1.35fr_1fr]">
+                <TaskPanel :tasks="tasks" :banner="banner" />
 
-                <!-- ── TAB : VUE GÉNÉRALE ──────────────────────────────────── -->
-                <div v-show="active === 'overview'" class="space-y-5">
-
-                    <!-- ── SECTION UTILISATEURS ────────────────────────── -->
-                    <div>
-                        <h3 class="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-3 px-0.5">Utilisateurs du système</h3>
-                        <!-- Ligne 1 : Super Admin | Admins | Professeurs | Apprenants | Parents | Personnel -->
-                        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-
-                            <!-- Super Admin -->
-                            <div class="relative overflow-hidden rounded-3xl p-5 bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700/60 shadow-sm">
-                                <div class="absolute -top-4 -right-4 w-24 h-24 rounded-full opacity-10 dark:opacity-5 pointer-events-none bg-slate-400"/>
-                                <div class="w-11 h-11 rounded-2xl flex items-center justify-center bg-slate-100 text-slate-600 dark:bg-slate-700/50 dark:text-slate-300 mb-2">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                </div>
-                                <p class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white leading-none tabular-nums">{{ totalSuperAdmin }}</p>
-                                <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 font-medium">Super Admins</p>
-                                <div class="mt-1.5 space-y-0.5">
-                                    <div class="flex items-center justify-between text-[10px]">
-                                        <span class="text-blue-600 font-semibold">{{ totalSuperAdminMale ?? 0 }}H · {{ safePercent(totalSuperAdminMale, totalSuperAdmin) }}%</span>
-                                    </div>
-                                    <div class="flex items-center justify-between text-[10px]">
-                                        <span class="text-pink-500 font-semibold">{{ totalSuperAdminFemale ?? 0 }}F · {{ safePercent(totalSuperAdminFemale, totalSuperAdmin) }}%</span>
-                                    </div>
-                                    <div class="text-[10px] text-gray-400 font-medium">{{ safePercent(totalSuperAdmin, totalUser) }}% du total</div>
-                                </div>
-                            </div>
-
-                            <!-- Admins -->
-                            <a href="/admin/admin/list" class="relative overflow-hidden rounded-3xl p-5 bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700/60 shadow-sm cursor-pointer hover:shadow-xl hover:shadow-gray-900/[0.06] hover:-translate-y-0.5 transition-all duration-300">
-                                <div class="absolute -top-4 -right-4 w-24 h-24 rounded-full opacity-10 dark:opacity-5 pointer-events-none bg-red-400"/>
-                                <div class="w-11 h-11 rounded-2xl flex items-center justify-center bg-red-50 text-red-600 dark:bg-red-900/30 dark:text-red-300 mb-2">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-                                </div>
-                                <p class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white leading-none tabular-nums">{{ totalAdmin }}</p>
-                                <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 font-medium">Admins</p>
-                                <div class="mt-1.5 space-y-0.5">
-                                    <div class="text-[10px] text-blue-600 font-semibold">{{ totalAdminMale ?? 0 }}H · {{ safePercent(totalAdminMale, totalAdmin) }}%</div>
-                                    <div class="text-[10px] text-pink-500 font-semibold">{{ totalAdminFemale ?? 0 }}F · {{ safePercent(totalAdminFemale, totalAdmin) }}%</div>
-                                    <div class="text-[10px] text-gray-400 font-medium">{{ safePercent(totalAdmin, totalUser) }}% du total</div>
-                                </div>
-                            </a>
-
-                            <!-- Professeurs -->
-                            <a href="/admin/teacher/list" class="relative overflow-hidden rounded-3xl p-5 bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700/60 shadow-sm cursor-pointer hover:shadow-xl hover:shadow-gray-900/[0.06] hover:-translate-y-0.5 transition-all duration-300">
-                                <div class="absolute -top-4 -right-4 w-24 h-24 rounded-full opacity-10 dark:opacity-5 pointer-events-none bg-blue-400"/>
-                                <div class="w-11 h-11 rounded-2xl flex items-center justify-center bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-300 mb-2">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0112 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
-                                </div>
-                                <p class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white leading-none tabular-nums">{{ totalTeacher }}</p>
-                                <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 font-medium">Professeurs</p>
-                                <div class="mt-1.5 space-y-0.5">
-                                    <div class="text-[10px] text-blue-600 font-semibold">{{ totalTeacherMale ?? 0 }}H · {{ safePercent(totalTeacherMale, totalTeacher) }}%</div>
-                                    <div class="text-[10px] text-pink-500 font-semibold">{{ totalTeacherFemale ?? 0 }}F · {{ safePercent(totalTeacherFemale, totalTeacher) }}%</div>
-                                    <div class="text-[10px] text-gray-400 font-medium">{{ safePercent(totalTeacher, totalUser) }}% du total</div>
-                                </div>
-                            </a>
-
-                            <!-- Apprenants -->
-                            <a href="/admin/student/list" class="relative overflow-hidden rounded-3xl p-5 bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700/60 shadow-sm cursor-pointer hover:shadow-xl hover:shadow-gray-900/[0.06] hover:-translate-y-0.5 transition-all duration-300">
-                                <div class="absolute -top-4 -right-4 w-24 h-24 rounded-full opacity-10 dark:opacity-5 pointer-events-none bg-violet-400"/>
-                                <div class="w-11 h-11 rounded-2xl flex items-center justify-center bg-violet-50 text-violet-600 dark:bg-violet-900/30 dark:text-violet-300 mb-2">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                                </div>
-                                <p class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white leading-none tabular-nums">{{ totalStudent }}</p>
-                                <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 font-medium">Apprenants</p>
-                                <div class="mt-1.5 space-y-0.5">
-                                    <div class="text-[10px] text-blue-600 font-semibold">{{ totalStudentMale ?? 0 }}H · {{ safePercent(totalStudentMale, totalStudent) }}%</div>
-                                    <div class="text-[10px] text-pink-500 font-semibold">{{ totalStudentFemale ?? 0 }}F · {{ safePercent(totalStudentFemale, totalStudent) }}%</div>
-                                    <div class="text-[10px] text-gray-400 font-medium">{{ safePercent(totalStudent, totalUser) }}% du total</div>
-                                </div>
-                            </a>
-
-                            <!-- Parents -->
-                            <a href="/admin/parent/list" class="relative overflow-hidden rounded-3xl p-5 bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700/60 shadow-sm cursor-pointer hover:shadow-xl hover:shadow-gray-900/[0.06] hover:-translate-y-0.5 transition-all duration-300">
-                                <div class="absolute -top-4 -right-4 w-24 h-24 rounded-full opacity-10 dark:opacity-5 pointer-events-none bg-amber-400"/>
-                                <div class="w-11 h-11 rounded-2xl flex items-center justify-center bg-amber-50 text-amber-600 dark:bg-amber-900/30 dark:text-amber-300 mb-2">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                                </div>
-                                <p class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white leading-none tabular-nums">{{ totalParent }}</p>
-                                <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 font-medium">Parents</p>
-                                <div class="mt-1.5 space-y-0.5">
-                                    <div class="text-[10px] text-blue-600 font-semibold">{{ totalParentMale ?? 0 }}H · {{ safePercent(totalParentMale, totalParent) }}%</div>
-                                    <div class="text-[10px] text-pink-500 font-semibold">{{ totalParentFemale ?? 0 }}F · {{ safePercent(totalParentFemale, totalParent) }}%</div>
-                                    <div class="text-[10px] text-gray-400 font-medium">{{ safePercent(totalParent, totalUser) }}% du total</div>
-                                </div>
-                            </a>
-
-                            <!-- Personnel -->
-                            <a href="/admin/staff/list" class="relative overflow-hidden rounded-3xl p-5 bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700/60 shadow-sm cursor-pointer hover:shadow-xl hover:shadow-gray-900/[0.06] hover:-translate-y-0.5 transition-all duration-300">
-                                <div class="absolute -top-4 -right-4 w-24 h-24 rounded-full opacity-10 dark:opacity-5 pointer-events-none bg-emerald-400"/>
-                                <div class="w-11 h-11 rounded-2xl flex items-center justify-center bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-300 mb-2">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-                                </div>
-                                <p class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white leading-none tabular-nums">{{ totalStaff ?? 0 }}</p>
-                                <p class="text-xs text-gray-500 dark:text-gray-400 mt-1 font-medium">Personnel</p>
-                                <div class="mt-1.5 space-y-0.5">
-                                    <div class="text-[10px] text-gray-400 font-medium">Staff RH actif</div>
-                                    <div class="text-[10px] text-gray-400 font-medium">{{ safePercent(totalStaff, totalUser) }}% du total</div>
-                                </div>
-                            </a>
-
-                        </div>
-                    </div>
-
-                    <!-- ── SECTION ÉCOLES ────────────────────────────── -->
-                    <div v-if="schoolsStats?.length">
-                        <h3 class="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-3 px-0.5">Écoles</h3>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
-                            <div v-for="school in schoolsStats" :key="school.school_id"
-                                class="relative overflow-hidden rounded-3xl p-5 bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700/60 shadow-sm hover:shadow-md transition-all">
-                                <div class="absolute -top-3 -right-3 w-16 h-16 rounded-full opacity-10 bg-violet-400 pointer-events-none"/>
-                                <!-- Nom de l'école -->
-                                <div class="flex items-start gap-2 mb-3">
-                                    <div class="w-8 h-8 rounded-lg flex-shrink-0 flex items-center justify-center text-white text-xs font-bold shadow-sm"
-                                        :style="{ background: schoolColor(school.school_id) }">
-                                        {{ (school.school_name?.[0] ?? '?').toUpperCase() }}
-                                    </div>
-                                    <div class="flex-1 min-w-0">
-                                        <p class="text-xs font-bold text-gray-900 dark:text-white truncate" :title="school.school_name">{{ school.school_name }}</p>
-                                        <p class="text-[10px] text-gray-400">{{ school.total_users }} utilisateurs</p>
-                                    </div>
-                                </div>
-                                <!-- Stats utilisateurs -->
-                                <div class="grid grid-cols-2 gap-x-3 gap-y-1 text-[10px]">
-                                    <div class="flex justify-between">
-                                        <span class="text-gray-500">Apprenants</span>
-                                        <span class="font-bold text-violet-600">{{ school.total_students }}</span>
-                                    </div>
-                                    <div class="flex justify-between">
-                                        <span class="text-gray-500">Professeurs</span>
-                                        <span class="font-bold text-blue-600">{{ school.total_teachers }}</span>
-                                    </div>
-                                    <div class="flex justify-between">
-                                        <span class="text-gray-500">Parents</span>
-                                        <span class="font-bold text-amber-600">{{ school.total_parents }}</span>
-                                    </div>
-                                    <div class="flex justify-between">
-                                        <span class="text-gray-500">Admins</span>
-                                        <span class="font-bold text-red-600">{{ school.total_admins }}</span>
-                                    </div>
-                                    <div class="flex justify-between col-span-2">
-                                        <span class="text-gray-500">Personnel</span>
-                                        <span class="font-bold text-emerald-600">{{ school.total_staff }}</span>
-                                    </div>
-                                </div>
-                                <!-- Barre de répartition -->
-                                <div class="mt-2 flex h-1.5 rounded-full overflow-hidden gap-px">
-                                    <div class="bg-violet-500 rounded-l-full transition-all" :style="{ width: safePercent(school.total_students, school.total_users) + '%' }"/>
-                                    <div class="bg-blue-500 transition-all"                   :style="{ width: safePercent(school.total_teachers, school.total_users) + '%' }"/>
-                                    <div class="bg-amber-500 transition-all"                   :style="{ width: safePercent(school.total_parents,  school.total_users) + '%' }"/>
-                                    <div class="bg-red-500 rounded-r-full transition-all"      :style="{ width: safePercent(school.total_admins,   school.total_users) + '%' }"/>
-                                </div>
-                                <div class="mt-1 text-[9px] text-gray-400 text-right">{{ safePercent(school.total_students, school.total_users) }}% apprenants</div>
+                <DashPanel title="Contributions" tone="emerald" :icon="IC.wallet">
+                    <template #action><Link href="/admin/feescollections/feescollects/feesList" class="text-xs font-medium text-primary-600 hover:underline dark:text-primary-400">Voir les contributions ›</Link></template>
+                    <div class="flex flex-wrap items-center gap-6">
+                        <div class="relative">
+                            <ProgressRing :percent="rate" color="primary" :size="132" :stroke="14" :show-value="false" />
+                            <div class="absolute inset-0 grid place-items-center text-center">
+                                <div><p class="text-2xl font-bold text-gray-900 dark:text-white">{{ fmt1(rate) }} %</p><p class="text-[11px] text-gray-400">taux de collecte</p></div>
                             </div>
                         </div>
+                        <div class="grid flex-1 grid-cols-2 gap-3">
+                            <div class="rounded-xl bg-gray-50 p-3 dark:bg-gray-700/40"><p class="text-xs text-gray-400">Dossiers</p><p class="text-xl font-bold text-gray-900 dark:text-white">{{ filesTotal }}</p><p class="text-[11px] text-gray-400">au total</p></div>
+                            <div class="rounded-xl bg-gray-50 p-3 dark:bg-gray-700/40"><p class="text-xs text-gray-400">Aujourd'hui</p><p class="text-xl font-bold text-gray-900 dark:text-white">{{ totalFeesCollectionsToday ?? 0 }}</p><p class="text-[11px] text-gray-400">paiement(s) reçu(s)</p></div>
+                            <p class="col-span-2 rounded-xl bg-primary-50/70 p-3 text-xs text-gray-600 dark:bg-primary-900/15 dark:text-gray-300">
+                                {{ fmt1(100 - rate) }} % restent à collecter ({{ money(feesStats?.remainingAmount ?? 0) }} FCFA).
+                            </p>
+                        </div>
                     </div>
+                </DashPanel>
+            </div>
 
-                    <!-- ── SECTION ACADÉMIQUE & EXAMENS ──────────────── -->
-                    <div>
-                        <h3 class="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-3 px-0.5">Académique & Examens</h3>
-                        <div class="grid grid-cols-3 sm:grid-cols-5 gap-2.5">
-                            <MiniCard label="Classes"          :value="totalClass"           icon="building-library"        color="sky"     href="/admin/class/list"/>
-                            <MiniCard label="Matières"         :value="totalSubject"         icon="book-open"               color="teal"    href="/admin/subject/list"/>
-                            <MiniCard label="Assign. matières" :value="totalClassSubject ?? 0" icon="link"                  color="blue"    href="/admin/subject/list"/>
-                            <MiniCard label="Périodes"         :value="totalExam"            icon="clipboard-document-list" color="orange"  href="/admin/examinations/period/list"/>
-                            <MiniCard label="Devoirs"          :value="totalWork ?? 0"   icon="pencil"                  color="rose"    href="/admin/practicalworks/homework/list"/>
-                        </div>
-                    </div>
+            <div class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+                <StatTile label="Écoles" :value="totalSchools ?? 0" sub="toutes actives" :icon="IC.school" />
+                <StatTile label="Utilisateurs" :value="totalUser" :sub="`${roleRows.length - 1} rôles + ${totalStaff ?? 0} membres du personnel`" :icon="IC.people" tone="sky" />
+                <StatTile label="Apprenants" :value="totalStudent" :male="totalStudentMale" :female="totalStudentFemale" :icon="IC.cap" tone="primary" />
+                <StatTile label="Professeurs" :value="totalTeacher" :male="totalTeacherMale" :female="totalTeacherFemale" male-label="hommes" female-label="femmes" :icon="IC.screen" tone="emerald" />
+                <StatTile label="Personnel" :value="totalStaff ?? 0" :sub="`staff RH actif`" :icon="IC.shield" tone="amber" />
+            </div>
+        </section>
 
-                    <!-- ── SECTION CONFIGURATION SYSTÈME ─────────────── -->
-                    <div>
-                        <h3 class="text-xs font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-3 px-0.5">Configuration système</h3>
-                        <div class="grid grid-cols-3 sm:grid-cols-5 gap-2.5">
-                            <MiniCard label="Rôles système"      :value="totalRoles"                   icon="shield-check"   color="violet" href="/superadmin/config/roles"/>
-                            <MiniCard label="Permissions"        :value="totalPermissions"             icon="key"            color="blue"   href="/superadmin/config/permissions"/>
-                            <MiniCard label="Écoles"             :value="totalSchools ?? 0"            icon="building-office" color="slate" href="/superadmin/schools"/>
-                            <MiniCard label="Journaux suppr."    :value="totalDeletionLogs ?? 0"       icon="document-text"  color="orange" href="/superadmin/deletion-logs"/>
-                            <MiniCard label="Attr. permissions"  :value="totalPermissionAssignments ?? 0" icon="user-check"  color="teal"   href="/superadmin/config/assign"/>
-                        </div>
+        <!-- ══ Utilisateurs ══════════════════════════════════════════════════ -->
+        <section id="sa-users" class="scroll-mt-20 space-y-3">
+            <div><h2 class="text-lg font-bold text-gray-900 dark:text-white">Utilisateurs du système</h2><p class="text-sm text-gray-400">{{ totalUser }} comptes répartis sur {{ roleRows.length }} rôles</p></div>
+            <div class="grid grid-cols-1 gap-4 xl:grid-cols-[1.9fr_1fr]">
+                <DashPanel title="Utilisateurs par rôle" subtitle="Part du total et répartition hommes / femmes" :icon="IC.people">
+                    <div class="overflow-x-auto">
+                        <table class="w-full min-w-[520px] text-sm">
+                            <thead><tr class="text-left text-[11px] uppercase tracking-wide text-gray-400"><th class="pb-2 font-medium">Rôle</th><th class="pb-2 text-right font-medium">Comptes</th><th class="pb-2 pl-4 font-medium">Part du total</th><th class="pb-2 pl-4 font-medium">Hommes / Femmes</th></tr></thead>
+                            <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+                                <tr v-for="r in roleRows" :key="r.label">
+                                    <td class="py-3"><span class="mr-2 inline-block h-2 w-2 rounded-full" :style="{ background: r.color }"></span><span class="font-medium text-gray-800 dark:text-gray-100">{{ r.label }}</span></td>
+                                    <td class="py-3 text-right text-base font-bold text-gray-900 dark:text-white">{{ r.count }}</td>
+                                    <td class="py-3 pl-4"><div class="flex items-center gap-2"><div class="h-1.5 w-28 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-700"><div class="h-full rounded-full" :style="{ width: pctOf(r.count) + '%', background: r.color }"></div></div><span class="text-xs text-gray-400">{{ pctOf(r.count) }} %</span></div></td>
+                                    <td class="py-3 pl-4">
+                                        <template v-if="r.male !== null">
+                                            <div class="flex items-center gap-2"><div class="flex h-1.5 w-24 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-700"><div class="bg-sky-500" :style="{ width: split(r.male ?? 0, r.female ?? 0) + '%' }"></div><div class="flex-1 bg-pink-500"></div></div><span class="text-xs tabular-nums"><b class="text-sky-600">{{ r.male }}</b> / <b class="text-pink-600">{{ r.female }}</b></span></div>
+                                        </template>
+                                        <span v-else class="text-xs text-gray-400">non renseigné</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
+                </DashPanel>
 
-                    <!-- ── ALERTES ─────────────────────────────────────── -->
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                        <AlertCard label="Congés en attente"  :value="totalPendingLeaves ?? 0"  icon="calendar-days" variant="warning" href="/admin/staff/leaves/list"/>
-                        <AlertCard label="Notes à valider"    :value="totalPendingGrades ?? 0"  icon="check-badge"   variant="danger"  href="/admin/evaluations/grades/pending"/>
-                        <AlertCard label="Bulletins brouillon":value="totalDraftBulletins ?? 0" icon="document-text" variant="info"    href="/admin/bulletins/list"/>
-                        <AlertCard label="Événements à venir" :value="totalUpcomingEvents ?? 0" icon="sparkles"      variant="default" href="/admin/staff/events/list"/>
+                <DashPanel title="Répartition" :subtitle="`${totalUser} comptes utilisateurs`" :icon="IC.chart" tone="amber">
+                    <ApexDonut :series="roleRows.map(r => r.count)" :labels="roleRows.map(r => r.label)" :colors="roleRows.map(r => r.color)" center-label="utilisateurs" :center-value="String(totalUser)" :height="190" />
+                    <div class="mt-3 rounded-xl bg-gray-50 p-3 dark:bg-gray-700/40">
+                        <div class="flex items-center justify-between text-xs"><span class="font-semibold text-gray-700 dark:text-gray-200">Apprenants par sexe</span><span class="text-gray-400">{{ totalStudent }}</span></div>
+                        <div class="mt-2 flex h-2 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-600"><div class="bg-sky-500" :style="{ width: split(totalStudentMale, totalStudentFemale) + '%' }"></div><div class="flex-1 bg-pink-500"></div></div>
+                        <p class="mt-1.5 flex justify-between text-[11px] text-gray-500"><span><b class="text-sky-600">{{ totalStudentMale }}</b> garçons · {{ split(totalStudentMale, totalStudentFemale) }} %</span><span><b class="text-pink-600">{{ totalStudentFemale }}</b> filles · {{ 100 - split(totalStudentMale, totalStudentFemale) }} %</span></p>
                     </div>
+                </DashPanel>
+            </div>
+        </section>
 
-                    <!-- ── CHARTS ──────────────────────────────────────── -->
-                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
-                        <div class="card p-4">
-                            <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-0.5">Répartition utilisateurs</h3>
-                            <p class="text-xs text-gray-400 mb-2">Par rôle</p>
-                            <ApexDonut
-                                :series="[totalStudent, totalTeacher, totalParent, totalAdmin, totalStaff ?? 0]"
-                                :labels="['Apprenants', 'Professeurs', 'Parents', 'Admins', 'Personnel']"
-                                :colors="['#7C3AED', '#3B82F6', '#F59E0B', '#EF4444', '#10B981']"
-                                center-label="Utilisateurs"
-                                :center-value="totalUser"
-                                :height="150"
-                            />
-                        </div>
-                        <div class="card p-4">
-                            <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-0.5">Apprenants par sexe</h3>
-                            <p class="text-xs text-gray-400 mb-2">Répartition garçons / filles</p>
-                            <ApexDonut
-                                :series="[totalStudentMale ?? 0, totalStudentFemale ?? 0]"
-                                :labels="['Garçons', 'Filles']"
-                                :colors="['#7C3AED', '#F472B6']"
-                                center-label="Total"
-                                :center-value="totalStudent"
-                                :height="150"
-                            />
-                        </div>
-                        <div class="card p-4 flex flex-col">
-                            <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-0.5">Contributions</h3>
-                            <p class="text-xs text-gray-400 mb-3">Paiements collectés</p>
-                            <div class="space-y-3 flex-1">
-                                <div class="flex justify-between">
-                                    <span class="text-xs text-gray-500">Total dossiers</span>
-                                    <span class="text-sm font-bold text-gray-900 dark:text-white">{{ (totalFeesCollections ?? 0).toLocaleString('fr-FR') }}</span>
-                                </div>
-                                <div class="flex justify-between">
-                                    <span class="text-xs text-gray-500">Aujourd'hui</span>
-                                    <span class="text-sm font-bold text-emerald-600">{{ (totalFeesCollectionsToday ?? 0).toLocaleString('fr-FR') }}</span>
-                                </div>
-                                <ProgressBar label="Taux collecte" :value="feesStats?.collectionRate ?? 0" :max="100" color="violet" />
-                            </div>
-                            <a href="/admin/feescollections/collections/list" class="mt-3 text-center text-xs font-medium text-primary-600 dark:text-primary-400 hover:underline block">
-                                Voir les contributions →
-                            </a>
-                        </div>
+        <!-- ══ Écoles ════════════════════════════════════════════════════════ -->
+        <section id="sa-schools" class="scroll-mt-20 space-y-3">
+            <div class="flex items-end justify-between"><div><h2 class="text-lg font-bold text-gray-900 dark:text-white">Écoles</h2><p class="text-sm text-gray-400">Composition des utilisateurs par établissement</p></div>
+                <Link href="/superadmin/schools" class="text-xs font-medium text-primary-600 hover:underline dark:text-primary-400">Toutes les écoles ›</Link></div>
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+                <article v-for="s in schoolsStats ?? []" :key="s.school_id" class="card p-4">
+                    <div class="flex items-center gap-3">
+                        <span class="grid h-10 w-10 place-items-center rounded-xl bg-primary-50 text-sm font-bold text-primary-700 dark:bg-primary-900/20 dark:text-primary-300">{{ initials(s.school_name) }}</span>
+                        <div class="min-w-0"><p class="truncate text-sm font-semibold text-gray-900 dark:text-white">{{ s.school_name }}</p>
+                            <p class="text-xs text-gray-400">{{ s.total_users }} utilisateurs <span class="ml-1 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700 ring-1 ring-emerald-200">Active</span></p></div>
                     </div>
+                    <div class="mt-3 flex h-1.5 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-700">
+                        <div v-for="seg in schoolSegs(s)" :key="seg.label" :style="{ width: seg.pct + '%', background: seg.color }"></div>
+                    </div>
+                    <ul class="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-gray-500 dark:text-gray-300">
+                        <li v-for="seg in schoolSegs(s)" :key="seg.label" class="flex items-center justify-between"><span class="flex items-center gap-1.5"><span class="h-1.5 w-1.5 rounded-full" :style="{ background: seg.color }"></span>{{ seg.label }}</span><b class="text-gray-900 dark:text-white">{{ seg.value }}</b></li>
+                    </ul>
+                    <div class="mt-3 flex items-center justify-between border-t border-gray-100 pt-3 text-xs dark:border-gray-700"><span class="text-gray-400">{{ ratio(s) }} élèves / professeur</span><Link href="/superadmin/schools" class="font-semibold text-primary-600 hover:underline dark:text-primary-400">Ouvrir →</Link></div>
+                </article>
+                <Link href="/superadmin/schools" class="card grid min-h-[210px] place-items-center border-dashed p-4 text-center transition hover:border-primary-300">
+                    <div><span class="mx-auto grid h-11 w-11 place-items-center rounded-xl bg-gray-100 text-gray-500 dark:bg-gray-700"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" v-html="IC.plus"></svg></span>
+                        <p class="mt-3 text-sm font-semibold text-gray-700 dark:text-gray-200">Ajouter une école</p><p class="text-xs text-gray-400">Créer un nouvel établissement</p></div>
+                </Link>
+            </div>
+        </section>
+
+        <!-- ══ Académique & configuration ════════════════════════════════════ -->
+        <section id="sa-config" class="scroll-mt-20 space-y-3">
+            <h2 class="text-lg font-bold text-gray-900 dark:text-white">Académique &amp; configuration</h2>
+            <div class="grid grid-cols-1 gap-4 xl:grid-cols-[1.5fr_1fr]">
+                <DashPanel title="Académique & examens" :subtitle="`Données consolidées des ${totalSchools ?? 0} écoles`" :icon="IC.book">
+                    <div class="grid grid-cols-2 gap-3 md:grid-cols-5">
+                        <Link v-for="a in academic" :key="a.label" :href="a.href" class="rounded-xl border border-gray-100 p-3 transition hover:border-primary-200 hover:bg-primary-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 dark:border-gray-700 dark:hover:bg-primary-900/10">
+                            <span :class="['grid h-7 w-7 place-items-center rounded-lg', a.tone]"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" v-html="a.icon"></svg></span>
+                            <p class="mt-2 text-2xl font-bold text-gray-900 dark:text-white">{{ a.value }}</p>
+                            <p class="text-xs font-medium text-gray-700 dark:text-gray-200">{{ a.label }}</p><p class="text-[11px] text-gray-400">{{ a.sub }}</p>
+                        </Link>
+                    </div>
+                </DashPanel>
+                <DashPanel title="Configuration système" subtitle="Sécurité et contrôle d'accès" :icon="IC.cog" tone="slate">
+                    <template #action><Link href="/superadmin/config/settings" class="text-xs font-medium text-primary-600 hover:underline dark:text-primary-400">Paramètres ›</Link></template>
+                    <ul class="divide-y divide-gray-100 dark:divide-gray-700">
+                        <li v-for="c in configRows" :key="c.label"><Link :href="c.href" class="flex items-center gap-3 py-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400">
+                            <span :class="['grid h-8 w-8 place-items-center rounded-lg', c.tone]"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" v-html="c.icon"></svg></span>
+                            <div class="min-w-0 flex-1"><p class="text-sm font-medium text-gray-900 dark:text-white">{{ c.label }}</p><p class="truncate text-xs text-gray-400">{{ c.sub }}</p></div>
+                            <b class="text-base text-gray-900 dark:text-white">{{ c.value }}</b></Link></li>
+                    </ul>
+                </DashPanel>
+            </div>
+        </section>
+
+        <!-- ══ Calendrier ════════════════════════════════════════════════════ -->
+        <section id="sa-calendar" class="scroll-mt-20">
+            <AppCalendar title="Calendrier scolaire" subtitle="Cours, examens, événements et jours fériés" :course-events="[]" :events="calendarEventsFormatted" />
+        </section>
+        </div>
+
+        <!-- ══ Présences ═════════════════════════════════════════════════════ -->
+        <div v-show="tab === 'attendance'" class="space-y-4">
+            <template v-if="att">
+                <p v-if="!att.isToday" class="rounded-xl bg-amber-50 px-4 py-2.5 text-sm text-amber-800 ring-1 ring-amber-200">Aucun appel enregistré aujourd'hui : les chiffres ci-dessous sont ceux du <b>{{ shortDate(att.day) }}</b>, dernier jour avec des présences.</p>
+                <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
+                    <StatTile label="Taux de présence" :value="att.rate === null ? '—' : fmt1(att.rate) + ' %'" :sub="`${att.present + att.late} / ${att.total} appelés`" :icon="IC.check" tone="emerald" />
+                    <StatTile label="Présents" :value="att.present" sub="à l'heure" :icon="IC.people" tone="emerald" />
+                    <StatTile label="En retard" :value="att.late" :sub="att.isToday ? 'aujourd\'hui' : shortDate(att.day)" :icon="IC.cal" tone="amber" />
+                    <StatTile label="Absents" :value="att.absent" :sub="att.isToday ? 'aujourd\'hui' : shortDate(att.day)" :icon="IC.shield" tone="rose" />
                 </div>
 
-                <!-- ── TAB : Présences ───────────────────────────────────── -->
-                <div v-show="active === 'attendance'" class="space-y-4">
-                    <div class="flex items-center justify-between">
-                        <h2 class="text-base font-semibold text-gray-900 dark:text-white">Statistiques de présence — Tous les apprenants</h2>
-                        <PeriodFilter v-model="attendancePeriod" />
-                    </div>
-
-                    <!-- Badges résumé global -->
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                        <AttendanceBadge label="Présents"     :value="totalAttendanceStudentPresent"  color="success" icon="user-check"/>
-                        <AttendanceBadge label="En retard"    :value="totalAttendanceStudentLate"     color="warning" icon="clock"/>
-                        <AttendanceBadge label="Absents"      :value="totalAttendanceStudentAbsent"   color="danger"  icon="user-minus"/>
-                        <AttendanceBadge label="Demi-journée" :value="totalAttendanceStudentHalfDay"  color="info"    icon="calendar-days"/>
-                    </div>
-
-                    <!-- Tableau par école — amélioré avec totaux -->
-                    <div class="card overflow-hidden">
-                        <div class="px-4 py-3 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between">
-                            <h3 class="text-sm font-semibold text-gray-900 dark:text-white">Présences par école</h3>
-                            <span class="text-xs text-gray-400">{{ attendanceBySchool?.length ?? 0 }} école(s)</span>
-                        </div>
-                        <div v-if="attendanceBySchool?.length" class="overflow-x-auto">
-                            <AppTableShell>
-                                <thead class="bg-gray-50 dark:bg-gray-700/40">
-                                    <tr>
-                                        <th class="text-left px-4 py-2.5 text-xs font-bold text-gray-600 dark:text-gray-300 border-b border-gray-100 dark:border-gray-700">École</th>
-                                        <th class="text-right px-3 py-2.5 text-xs font-bold text-emerald-600 border-b border-gray-100 dark:border-gray-700">
-                                            <div class="flex items-center justify-end gap-1">
-                                                <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"/>Présents
-                                            </div>
-                                        </th>
-                                        <th class="text-right px-3 py-2.5 text-xs font-bold text-amber-600 border-b border-gray-100 dark:border-gray-700">
-                                            <div class="flex items-center justify-end gap-1">
-                                                <span class="w-2 h-2 rounded-full bg-amber-500 inline-block"/>Retards
-                                            </div>
-                                        </th>
-                                        <th class="text-right px-3 py-2.5 text-xs font-bold text-red-600 border-b border-gray-100 dark:border-gray-700">
-                                            <div class="flex items-center justify-end gap-1">
-                                                <span class="w-2 h-2 rounded-full bg-red-500 inline-block"/>Absents
-                                            </div>
-                                        </th>
-                                        <th class="text-right px-4 py-2.5 text-xs font-bold text-blue-600 border-b border-gray-100 dark:border-gray-700">
-                                            <div class="flex items-center justify-end gap-1">
-                                                <span class="w-2 h-2 rounded-full bg-blue-500 inline-block"/>Demi-j.
-                                            </div>
-                                        </th>
-                                        <th class="text-right px-4 py-2.5 text-xs font-bold text-gray-500 border-b border-gray-100 dark:border-gray-700">Total</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="divide-y divide-gray-50 dark:divide-gray-700/40">
-                                    <tr v-for="school in attendanceBySchool" :key="school.school_id"
-                                        class="hover:bg-gray-50 dark:hover:bg-gray-700/30 transition-colors group">
-                                        <td class="px-4 py-3">
-                                            <div class="flex items-center gap-2">
-                                                <span class="w-6 h-6 rounded-md flex-shrink-0 flex items-center justify-center text-white text-[9px] font-bold shadow-sm"
-                                                    :style="{ background: schoolColor(school.school_id) }">
-                                                    {{ (school.school_name?.[0] ?? '?').toUpperCase() }}
-                                                </span>
-                                                <span class="text-xs font-semibold text-gray-700 dark:text-gray-300 truncate max-w-[160px]" :title="school.school_name">{{ school.school_name }}</span>
-                                            </div>
-                                        </td>
-                                        <td class="px-3 py-3 text-right">
-                                            <span class="text-sm font-bold text-emerald-600">{{ school.present.toLocaleString('fr-FR') }}</span>
-                                        </td>
-                                        <td class="px-3 py-3 text-right">
-                                            <span class="text-sm font-bold text-amber-600">{{ school.late.toLocaleString('fr-FR') }}</span>
-                                        </td>
-                                        <td class="px-3 py-3 text-right">
-                                            <span class="text-sm font-bold text-red-600">{{ school.absent.toLocaleString('fr-FR') }}</span>
-                                        </td>
-                                        <td class="px-4 py-3 text-right">
-                                            <span class="text-sm font-bold text-blue-600">{{ school.halfday.toLocaleString('fr-FR') }}</span>
-                                        </td>
-                                        <td class="px-4 py-3 text-right">
-                                            <span class="text-xs font-bold text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 px-2 py-0.5 rounded-full">
-                                                {{ (school.present + school.late + school.absent + school.halfday).toLocaleString('fr-FR') }}
-                                            </span>
-                                        </td>
-                                    </tr>
-                                    <!-- Ligne total -->
-                                    <tr class="bg-gray-50 dark:bg-gray-700/20 font-bold">
-                                        <td class="px-4 py-2.5 text-xs font-bold text-gray-700 dark:text-gray-200">TOTAL SYSTÈME</td>
-                                        <td class="px-3 py-2.5 text-right text-xs font-bold text-emerald-700">{{ totalAttendanceStudentPresent.toLocaleString('fr-FR') }}</td>
-                                        <td class="px-3 py-2.5 text-right text-xs font-bold text-amber-700">{{ totalAttendanceStudentLate.toLocaleString('fr-FR') }}</td>
-                                        <td class="px-3 py-2.5 text-right text-xs font-bold text-red-700">{{ totalAttendanceStudentAbsent.toLocaleString('fr-FR') }}</td>
-                                        <td class="px-4 py-2.5 text-right text-xs font-bold text-blue-700">{{ totalAttendanceStudentHalfDay.toLocaleString('fr-FR') }}</td>
-                                        <td class="px-4 py-2.5 text-right">
-                                            <span class="text-xs font-bold text-gray-700 dark:text-gray-200 bg-gray-200 dark:bg-gray-600 px-2 py-0.5 rounded-full">
-                                                {{ (totalAttendanceStudentPresent + totalAttendanceStudentLate + totalAttendanceStudentAbsent + totalAttendanceStudentHalfDay).toLocaleString('fr-FR') }}
-                                            </span>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </AppTableShell>
-                        </div>
-                        <div v-else class="px-4 py-8 text-center text-xs text-gray-400">
-                            Aucune donnée de présence par école disponible
-                        </div>
-                    </div>
-
-                    <!-- Charts -->
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
-                        <div class="card p-4">
-                            <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Évolution mensuelle</h3>
-                            <div class="overflow-x-auto">
-                                <div style="min-width: 320px;">
-                                    <ApexArea :series="attendanceSeries" :categories="months" :colors="['#10B981','#F59E0B','#EF4444','#3B82F6']" :height="150"/>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="card p-4">
-                            <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Taux de présence</h3>
-                            <ApexRadial :series="attendanceRadial" :labels="['Présents','En retard','Absents','Demi-j.']" :colors="['#10B981','#F59E0B','#EF4444','#3B82F6']"/>
-                        </div>
-                    </div>
-
-                    <!-- Rapport mensuel présents -->
-                    <div class="card p-4">
-                        <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Rapport mensuel (présents)</h3>
-                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                            <ProgressBar v-for="(m, i) in months" :key="m" :label="m"
-                                :value="(attendanceByMonth as any)?.present?.[i] ?? 0"
-                                :max="totalAttendanceStudentPresent || 1"
-                                :color="['success','info','violet','warning','primary','amber','success','info','violet','warning','primary','amber'][i] as any"
-                            />
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ── TAB : ACADÉMIQUE ──────────────────────────────────── -->
-                <div v-show="active === 'academic'" class="space-y-4">
-                    <div class="flex items-center justify-between">
-                        <h2 class="text-base font-semibold text-gray-900 dark:text-white">Sessions & Évaluations</h2>
-                    </div>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                        <KpiCard label="Périodes"           :value="totalExam"           color="violet" icon="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
-                        <KpiCard label="Évals ouvertes"      :value="totalOpenEvals ?? 0" color="info"   icon="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
-                        <KpiCard label="Notes à valider"     :value="totalPendingGrades ?? 0" color="warning" icon="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                        <KpiCard label="Bulletins brouillon" :value="totalDraftBulletins ?? 0" color="danger"  icon="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
-                    </div>
-                    <div class="card p-4">
-                        <div class="flex items-center justify-between mb-3">
-                            <h3 class="text-sm font-semibold text-gray-900 dark:text-white">Évaluations par type</h3>
-                        </div>
-                        <ApexBar v-if="evalTypeCategories.length" :series="evalTypeSeries" :categories="evalTypeCategories" :colors="['#8B4AE3','#3B82F6','#10B981','#F59E0B']" :height="150"/>
-                        <p v-else class="py-10 text-center text-sm text-gray-400">Aucune évaluation enregistrée</p>
-                    </div>
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
-                        <div class="card p-4">
-                            <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Sessions académiques</h3>
-                            <div class="space-y-3">
-                                <div class="flex items-center justify-between p-3 rounded-xl bg-gray-50 dark:bg-gray-700/40">
-                                    <span class="text-sm text-gray-700 dark:text-gray-300">Période courante</span>
-                                    <span class="text-sm font-bold text-violet-600 dark:text-violet-400">{{ currentPeriod?.name ?? '—' }}</span>
-                                </div>
-                                <div class="flex items-center justify-between p-3 rounded-xl bg-gray-50 dark:bg-gray-700/40">
-                                    <span class="text-sm text-gray-700 dark:text-gray-300">Année scolaire</span>
-                                    <span class="text-sm font-bold text-gray-900 dark:text-white">{{ currentPeriod?.school_year ?? '—' }}</span>
-                                </div>
-                                <ProgressBar label="Bulletins publiés" :value="totalPublishedBulletins ?? 0" :max="bulletinsTotal" color="success" />
-                                <ProgressBar label="Bulletins brouillon" :value="totalDraftBulletins ?? 0" :max="bulletinsTotal" color="warning" />
-                            </div>
-                        </div>
-                        <div class="card p-4">
-                            <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Moyennes remarquables</h3>
-                            <div class="space-y-3">
-                                <div class="flex items-center justify-between p-3 rounded-xl bg-emerald-50 dark:bg-emerald-900/20">
-                                    <span class="text-sm text-gray-700 dark:text-gray-300">Meilleure moyenne</span>
-                                    <span class="text-lg font-bold text-emerald-600 dark:text-emerald-400">{{ topAverage ?? '—' }}/20</span>
-                                </div>
-                                <div class="flex items-center justify-between p-3 rounded-xl bg-red-50 dark:bg-red-900/20">
-                                    <span class="text-sm text-gray-700 dark:text-gray-300">Moyenne la plus faible</span>
-                                    <span class="text-lg font-bold text-red-600 dark:text-red-400">{{ lowAverage ?? '—' }}/20</span>
-                                </div>
-                                <div class="flex items-center justify-between p-3 rounded-xl bg-violet-50 dark:bg-violet-900/20">
-                                    <span class="text-sm text-gray-700 dark:text-gray-300">Taux de réussite</span>
-                                    <span class="text-lg font-bold text-violet-600 dark:text-violet-400">{{ successRate ?? '—' }}%</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ── TAB : RH ──────────────────────────────────────────── -->
-                <div v-show="active === 'hr'" class="space-y-4">
-                    <div class="flex items-center justify-between">
-                        <h2 class="text-base font-semibold text-gray-900 dark:text-white">Ressources Humaines</h2>
-                        <PeriodFilter v-model="hrPeriod" />
-                    </div>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                        <KpiCard label="Personnel total"  :value="totalStaff ?? 0"         color="violet" href="/admin/staff/list" icon="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
-                        <KpiCard label="Congés en attente" :value="totalPendingLeaves ?? 0" color="warning" href="/admin/staff/leaves/list" icon="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                        <KpiCard label="Congés approuvés" :value="totalApprovedLeaves ?? 0" color="success" href="/admin/staff/leaves/list" icon="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                        <KpiCard label="Événements" :value="totalUpcomingEvents ?? 0" color="info" href="/admin/staff/events/list" icon="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                    </div>
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
-                        <div class="card p-4">
-                            <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Personnel par fonction</h3>
-                            <ApexDonut :series="staffRoleSeries" :labels="staffRoleLabels" :colors="['#7C3AED','#3B82F6','#10B981','#F59E0B','#EF4444','#06B6D4']" :height="150"/>
-                        </div>
-                        <div class="card p-4">
-                            <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Personnel en congé actuellement</h3>
-                            <div v-if="!currentLeaves?.length" class="flex items-center justify-center h-32 text-xs text-gray-400">Aucun congé en cours</div>
-                            <div v-else class="space-y-2">
-                                <div v-for="leave in (currentLeaves ?? []).slice(0, 6)" :key="leave.id ?? leave.staff_id"
-                                    class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700/30">
-                                    <div class="w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center text-white text-xs font-bold"
-                                        :style="{ background: leave.color ?? '#6366f1' }">
-                                        {{ ((leave.last_name ?? leave.name ?? '?')[0]).toUpperCase() }}
-                                    </div>
-                                    <div class="flex-1 min-w-0">
-                                        <p class="text-xs font-semibold text-gray-900 dark:text-white truncate">{{ leave.last_name }} {{ leave.name }}</p>
-                                        <p class="text-[10px] text-gray-400">{{ leave.leave_type_name ?? 'Congé' }}</p>
-                                    </div>
-                                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400 font-semibold">En cours</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ── TAB : FINANCES ────────────────────────────────────── -->
-                <div v-show="active === 'finance'" class="space-y-4">
-                    <div class="flex items-center justify-between">
-                        <h2 class="text-base font-semibold text-gray-900 dark:text-white">Contributions & Paiements</h2>
-                        <PeriodFilter v-model="financePeriod" />
-                    </div>
-
-                    <!-- KPI globaux -->
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                        <KpiCard label="Dossiers payés"
-                            :value="feesStats?.countPaid ?? totalFeesCollections"
-                            color="success"
-                            icon="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                        <KpiCard label="En attente"
-                            :value="feesStats?.countPending ?? 0"
-                            color="amber"
-                            icon="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                        <KpiCard label="Non payés"
-                            :value="feesStats?.countUnpaid ?? 0"
-                            color="danger"
-                            icon="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                        <KpiCard label="Taux de collecte"
-                            :value="feesRate + '%'"
-                            color="violet"
-                            icon="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
-                    </div>
-
-                    <!-- Montants globaux -->
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" v-if="feesStats">
-                        <div class="card p-4 flex flex-col gap-1">
-                            <span class="text-xs text-gray-500 dark:text-gray-400">Montant total attendu</span>
-                            <span class="text-xl font-bold text-gray-900 dark:text-white">{{ fmtAmount(feesStats.totalAmount) }} <span class="text-xs font-normal text-gray-400">FCFA</span></span>
-                        </div>
-                        <div class="card p-4 flex flex-col gap-1">
-                            <span class="text-xs text-gray-500 dark:text-gray-400">Montant collecté</span>
-                            <span class="text-xl font-bold text-green-600 dark:text-green-400">{{ fmtAmount(feesStats.paidAmount) }} <span class="text-xs font-normal text-gray-400">FCFA</span></span>
-                        </div>
-                        <div class="card p-4 flex flex-col gap-1">
-                            <span class="text-xs text-gray-500 dark:text-gray-400">Reste à collecter</span>
-                            <span class="text-xl font-bold text-amber-600 dark:text-amber-400">{{ fmtAmount(feesStats.remainingAmount) }} <span class="text-xs font-normal text-gray-400">FCFA</span></span>
-                        </div>
-                    </div>
-
-                    <!-- Évolution mensuelle + Donut tous modes par école -->
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                        <div class="card p-4">
-                            <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Évolution des contributions (12 mois)</h3>
-                            <ApexArea :series="feesAreaSeries" :categories="months" :colors="['#7C3AED','#10B981']" :height="180"/>
-                        </div>
-                        <!-- Donut : tous modes × toutes écoles -->
-                        <div class="card p-4">
-                            <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-1">Répartition par mode & école</h3>
-                            <p class="text-xs text-gray-400 dark:text-gray-500 mb-3">Chaque segment = un mode dans une école</p>
-                            <div v-if="feesSchoolDonutSeries.length > 0">
-                                <ApexDonut
-                                    :series="feesSchoolDonutSeries"
-                                    :labels="feesSchoolDonutLabels"
-                                    :colors="feesSchoolDonutColors"
-                                    :height="220"/>
-                            </div>
-                            <div v-else class="flex items-center justify-center h-32 text-xs text-gray-400">
-                                Aucune donnée de paiement disponible
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Bar chart : modes de paiement par école -->
-                    <div class="card p-4" v-if="feesSchoolBarSeries.length > 0">
-                        <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-1">Modes de paiement par école</h3>
-                        <p class="text-xs text-gray-400 dark:text-gray-500 mb-3">Nombre de dossiers par mode selon l'établissement</p>
-                        <ApexBar
-                            :series="feesSchoolBarSeries"
-                            :categories="feesSchoolBarCategories"
-                            :colors="feesPaymentTypeColors"
-                            :height="220"
-                            :stacked="true"/>
-                    </div>
-
-                    <!-- Contributions mensuel tous modes (global) -->
-                    <div class="card p-4" v-if="feesMonthlyByTypeSeries.length > 0">
-                        <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-1">Évolution mensuelle par mode de paiement</h3>
-                        <p class="text-xs text-gray-400 dark:text-gray-500 mb-3">Tous les modes sur les 12 derniers mois</p>
-                        <ApexBar
-                            :series="feesMonthlyByTypeSeries"
-                            :categories="months"
-                            :colors="feesPaymentTypeColors"
-                            :height="200"
-                            :stacked="true"/>
-                    </div>
-
-                    <!-- Tableau par école -->
-                    <div class="card p-4" v-if="feesStatsBySchool?.bySchool?.length">
-                        <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Récapitulatif par école</h3>
+                <div class="grid grid-cols-1 gap-4 xl:grid-cols-[1.4fr_1fr]">
+                    <DashPanel title="Présences par école" :subtitle="att.isToday ? 'Aujourd\'hui · appel du jour' : 'Dernier appel enregistré · ' + shortDate(att.day)" :icon="IC.school">
                         <div class="overflow-x-auto">
-                            <AppTableShell>
-                                <thead>
-                                    <tr class="border-b border-gray-100 dark:border-gray-700">
-                                        <th class="text-left py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">École</th>
-                                        <th class="text-right py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">Total</th>
-                                        <th class="text-right py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">Payés</th>
-                                        <th class="text-right py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">En attente</th>
-                                        <th class="text-right py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">Collecté</th>
-                                        <th class="text-right py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">Restant</th>
-                                        <th class="text-right py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">Taux</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr v-for="(school, i) in feesStatsBySchool.bySchool" :key="school.school_id"
-                                        class="border-b border-gray-50 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/40 transition-colors">
-                                        <td class="py-2.5 px-3">
-                                            <div class="flex items-center gap-2">
-                                                <span class="w-2 h-2 rounded-full flex-shrink-0" :style="{ background: schoolPalette[i % schoolPalette.length] }"/>
-                                                <span class="font-medium text-gray-800 dark:text-gray-200 truncate max-w-[160px]">{{ school.school_name }}</span>
-                                            </div>
-                                            <!-- Modes de paiement de cette école -->
-                                            <div v-if="school.payment_types?.length" class="flex flex-wrap gap-1 mt-1 pl-4">
-                                                <span v-for="pt in school.payment_types" :key="pt.type"
-                                                    class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300">
-                                                    {{ { cash:'Espèces', check:'Chèque', transfer:'Virement', virement:'Virement', kkiapay:'Kkiapay', paypal:'PayPal', stripe:'Stripe', fedapay:'FedaPay' }[pt.type] ?? pt.type }}
-                                                    <span class="text-violet-500 font-bold">×{{ pt.count }}</span>
-                                                </span>
-                                            </div>
-                                        </td>
-                                        <td class="text-right py-2.5 px-3 text-gray-600 dark:text-gray-300">{{ school.total }}</td>
-                                        <td class="text-right py-2.5 px-3">
-                                            <span class="text-green-600 dark:text-green-400 font-semibold">{{ school.paid_count }}</span>
-                                        </td>
-                                        <td class="text-right py-2.5 px-3">
-                                            <span class="text-amber-500 font-semibold">{{ school.pending_count }}</span>
-                                        </td>
-                                        <td class="text-right py-2.5 px-3 text-green-600 dark:text-green-400 font-semibold text-xs">{{ fmtAmount(school.paid_amount) }}</td>
-                                        <td class="text-right py-2.5 px-3 text-amber-600 dark:text-amber-400 text-xs">{{ fmtAmount(school.remaining_amount) }}</td>
-                                        <td class="text-right py-2.5 px-3">
-                                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold"
-                                                :class="school.collection_rate >= 75 ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'
-                                                    : school.collection_rate >= 40 ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400'
-                                                    : 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400'">
-                                                {{ school.collection_rate }}%
-                                            </span>
-                                        </td>
+                            <table class="w-full min-w-[480px] text-sm">
+                                <thead><tr class="text-left text-[11px] uppercase tracking-wide text-gray-400"><th class="pb-2 font-medium">École</th><th class="pb-2 text-right font-medium">Présents</th><th class="pb-2 pl-4 font-medium">Taux</th><th class="pb-2 text-right font-medium">Retards</th><th class="pb-2 text-right font-medium">Absents</th><th class="pb-2 pl-4 font-medium">Appel</th></tr></thead>
+                                <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+                                    <tr v-for="s in att.schools" :key="s.id">
+                                        <td class="py-3 font-medium text-gray-800 dark:text-gray-100">{{ s.name }}</td>
+                                        <td class="py-3 text-right tabular-nums"><b>{{ s.present + s.late }}</b> <span class="text-gray-400">/ {{ s.registered }}</span></td>
+                                        <td class="py-3 pl-4"><div class="flex items-center gap-2"><div class="h-1.5 w-20 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-700"><div class="h-full rounded-full" :class="rateBar(s.rate)" :style="{ width: (s.rate ?? 0) + '%' }"></div></div><span class="text-xs font-semibold">{{ s.rate === null ? '—' : s.rate + ' %' }}</span></div></td>
+                                        <td class="py-3 text-right font-semibold text-amber-600">{{ s.late }}</td>
+                                        <td class="py-3 text-right font-semibold" :class="s.absent ? 'text-rose-600' : 'text-gray-400'">{{ s.absent }}</td>
+                                        <td class="py-3 pl-4"><span :class="['rounded-full px-2 py-0.5 text-[11px] font-medium ring-1', s.done ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-amber-50 text-amber-700 ring-amber-200']">{{ s.done ? 'Fait' : att.isToday ? 'En attente' : 'Aucun appel' }}</span></td>
                                     </tr>
                                 </tbody>
-                            </AppTableShell>
+                            </table>
                         </div>
-                    </div>
+                    </DashPanel>
 
-                    <!-- Tableau détail modes de paiement (global) -->
-                    <div class="card p-4" v-if="feesStats?.paymentTypes?.length">
-                        <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Détail global par mode de paiement</h3>
-                        <div class="overflow-x-auto">
-                            <AppTableShell>
-                                <thead>
-                                    <tr class="border-b border-gray-100 dark:border-gray-700">
-                                        <th class="text-left py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">Mode</th>
-                                        <th class="text-right py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">Dossiers</th>
-                                        <th class="text-right py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">Montant collecté</th>
-                                        <th class="text-right py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">% dossiers</th>
-                                        <th class="text-left py-2 px-3 text-gray-500 dark:text-gray-400 font-medium">Écoles concernées</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr v-for="(pt, i) in feesStats.paymentTypes" :key="pt.type"
-                                        class="border-b border-gray-50 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
-                                        <td class="py-2.5 px-3 flex items-center gap-2">
-                                            <span class="w-2.5 h-2.5 rounded-full flex-shrink-0" :style="{ background: feesPaymentTypeColors[i % feesPaymentTypeColors.length] }"/>
-                                            <span class="font-medium text-gray-800 dark:text-gray-200">{{ feesPaymentTypeLabels[i] }}</span>
-                                        </td>
-                                        <td class="text-right py-2.5 px-3 text-gray-700 dark:text-gray-300 font-semibold">{{ pt.count }}</td>
-                                        <td class="text-right py-2.5 px-3 text-green-600 dark:text-green-400 font-semibold">{{ fmtAmount(pt.amount) }}</td>
-                                        <td class="text-right py-2.5 px-3 text-gray-500 dark:text-gray-400">
-                                            {{ (feesStats.countPaid + feesStats.countPending + feesStats.countUnpaid) > 0
-                                                ? Math.round(pt.count / (feesStats.countPaid + feesStats.countPending + feesStats.countUnpaid) * 100)
-                                                : 0 }}%
-                                        </td>
-                                        <td class="py-2.5 px-3">
-                                            <div class="flex flex-wrap gap-1">
-                                                <span v-for="entry in (feesStatsBySchool?.modeSchoolMap?.[pt.type] ?? [])" :key="entry.school_name"
-                                                    class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300">
-                                                    {{ entry.school_name }}
-                                                    <span class="font-bold text-violet-500">×{{ entry.count }}</span>
-                                                </span>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </AppTableShell>
-                        </div>
-                    </div>
+                    <DashPanel title="Absences répétées" subtitle="3 absences ou plus sur 30 jours" :icon="IC.shield" tone="rose">
+                        <ul v-if="att.repeated.length" class="space-y-2">
+                            <li v-for="r in att.repeated" :key="r.name + r.school" class="flex items-center justify-between rounded-xl border border-gray-100 p-3 dark:border-gray-700">
+                                <div class="min-w-0"><p class="truncate text-sm font-semibold text-gray-900 dark:text-white">{{ r.name }}</p><p class="truncate text-xs text-gray-400">{{ r.school }} · {{ r.class }}</p></div>
+                                <span class="rounded-full bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-600 ring-1 ring-rose-200">{{ r.count }} absences</span>
+                            </li>
+                        </ul>
+                        <p v-else class="rounded-xl bg-gray-50 p-4 text-sm text-gray-500 dark:bg-gray-700/40">Aucun apprenant n'a cumulé 3 absences ces 30 derniers jours.</p>
+                    </DashPanel>
                 </div>
 
-                <!-- ── TAB : COMMUNICATION ───────────────────────────────── -->
-                <div v-show="active === 'comms'" class="space-y-4">
-                    <h2 class="text-base font-semibold text-gray-900 dark:text-white">Communication & Tableaux d'affichage</h2>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                        <KpiCard label="Notices totales"    :value="totalNoticeBoard ?? 0"  color="violet" icon="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/>
-                        <KpiCard label="Devoirs assignés"   :value="totalWork ?? 0"     color="info"   icon="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
-                        <KpiCard label="Devoirs rendus"     :value="totalHomework ?? 0"           color="success" icon="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-                        <KpiCard label="Total Présences"   :value="totalAttendance ?? 0"    color="warning" icon="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                <DashPanel title="Taux de présence · 10 derniers jours ouvrés" subtitle="Par école et par jour" :icon="IC.layers" tone="emerald">
+                    <div class="overflow-x-auto">
+                        <table class="w-full min-w-[560px] border-separate border-spacing-1 text-xs">
+                            <thead><tr><th></th><th v-for="d in att.days" :key="d" class="pb-1 text-center font-medium text-gray-400">{{ dayLabel(d) }}</th></tr></thead>
+                            <tbody>
+                                <tr v-for="h in att.heat" :key="h.name">
+                                    <td class="whitespace-nowrap pr-3 text-gray-600 dark:text-gray-300">{{ h.name }}</td>
+                                    <td v-for="(c, i) in h.cells" :key="i" :title="c === null ? 'Pas d\'appel' : c + ' %'" :class="['h-7 rounded-md text-center font-semibold', heatClass(c)]">{{ c === null ? '' : (c < 70 ? '!' : '') }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p class="mt-3 flex items-center gap-3 text-[11px] text-gray-400"><span class="inline-flex items-center gap-1"><i class="h-2.5 w-2.5 rounded bg-emerald-200"></i> &lt; 70 %</span><span class="inline-flex items-center gap-1"><i class="h-2.5 w-2.5 rounded bg-emerald-500"></i> 100 %</span><span class="inline-flex items-center gap-1"><i class="h-2.5 w-2.5 rounded bg-gray-100 ring-1 ring-gray-200"></i> pas d'appel</span></p>
                     </div>
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
-                        <div class="card p-4">
-                            <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Prochains événements</h3>
-                            <div v-if="!upcomingEvents?.length" class="text-center py-8 text-xs text-gray-400">Aucun événement</div>
-                            <div v-else class="space-y-2">
-                                <div v-for="ev in (upcomingEvents ?? []).slice(0, 6)" :key="ev.id"
-                                    class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700/30">
-                                    <div class="flex-shrink-0 w-10 h-10 rounded-xl flex flex-col items-center justify-center text-white font-bold text-xs"
-                                        :style="{ background: eventTypeColor(ev.event_type ?? ev.extendedProps?.type) }">
-                                        <span class="text-base leading-none">{{ fmtDay(ev.event_date ?? ev.start) }}</span>
-                                        <span class="text-[9px] leading-none mt-0.5 uppercase">{{ fmtMonth(ev.event_date ?? ev.start) }}</span>
-                                    </div>
-                                    <div class="flex-1 min-w-0">
-                                        <p class="text-xs font-semibold text-gray-900 dark:text-white truncate">{{ ev.title }}</p>
-                                        <p class="text-[10px] text-gray-400">{{ eventTypeLabel(ev.event_type ?? ev.extendedProps?.type) }}</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="card p-4">
-                            <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Activité communication</h3>
-                            <ApexBar :series="commSeries" :categories="commCategories" :colors="['#7C3AED','#3B82F6','#10B981']" :height="150"/>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ── TAB : CONFIGURATION ───────────────────────────────── -->
-                <div v-show="active === 'config'" class="space-y-4">
-                    <h2 class="text-base font-semibold text-gray-900 dark:text-white">Configuration système & RBAC</h2>
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
-                        <div class="card p-4">
-                            <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Rôles & Permissions</h3>
-                            <div class="space-y-3">
-                                <ProgressBar label="Rôles définis" :value="totalRoles" :max="20" color="violet" />
-                                <ProgressBar label="Permissions configurées" :value="totalPermissions" :max="200" color="info" />
-                            </div>
-                            <div class="mt-4 grid grid-cols-2 gap-2">
-                                <a href="/superadmin/config/roles" class="block p-3 rounded-xl border border-gray-100 dark:border-gray-700 hover:border-violet-300 dark:hover:border-violet-700 text-center text-xs font-semibold text-violet-600 dark:text-violet-400 transition-colors">
-                                    Gérer les rôles
-                                </a>
-                                <a href="/superadmin/config/permissions" class="block p-3 rounded-xl border border-gray-100 dark:border-gray-700 hover:border-violet-300 dark:hover:border-violet-700 text-center text-xs font-semibold text-violet-600 dark:text-violet-400 transition-colors">
-                                    Gérer les permissions
-                                </a>
-                            </div>
-                        </div>
-                        <div class="card p-4">
-                            <h3 class="text-sm font-semibold text-gray-900 dark:text-white mb-3">Accès rapides</h3>
-                            <div class="grid grid-cols-1 gap-2">
-                                <a v-for="link in quickLinks" :key="link.href" :href="link.href"
-                                    class="flex items-center gap-3 p-3 rounded-xl border border-gray-100 dark:border-gray-700 hover:border-primary-300 dark:hover:border-primary-700 hover:shadow-sm transition-all">
-                                    <div class="w-8 h-8 rounded-xl bg-primary-50 dark:bg-primary-900/30 flex items-center justify-center flex-shrink-0">
-                                        <NavIcon :name="link.icon" class="w-4 h-4 text-primary-600 dark:text-primary-400" />
-                                    </div>
-                                    <span class="text-sm text-gray-700 dark:text-gray-300">{{ link.label }}</span>
-                                    <svg class="ml-auto w-4 h-4 text-gray-300 dark:text-gray-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-                                    </svg>
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
+                </DashPanel>
             </template>
-        </DashTabs>
+            <p v-else class="card p-6 text-sm text-gray-500">Données de présence indisponibles.</p>
+        </div>
 
-        <!-- ── CALENDRIER ──────────────────────────────────────────────────── -->
-        <AppCalendar
-            title="Calendrier scolaire"
-            subtitle="Cours, événements et activités de l'établissement"
-            :course-events="[]"
-            :events="calendarEventsFormatted"
-        />
+        <!-- ══ Académique ════════════════════════════════════════════════════ -->
+        <div v-show="tab === 'academic'" class="space-y-4">
+            <div class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+                <Link v-for="a in academic" :key="a.label" :href="a.href" class="card p-4 transition hover:border-primary-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400">
+                    <span :class="['grid h-8 w-8 place-items-center rounded-lg', a.tone]"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" v-html="a.icon"></svg></span>
+                    <p class="mt-3 text-2xl font-bold text-gray-900 dark:text-white">{{ a.value }}</p>
+                    <p class="text-sm font-medium text-gray-700 dark:text-gray-200">{{ a.label }}</p><p class="text-xs text-gray-400">{{ a.sub }}</p>
+                </Link>
+            </div>
 
+            <template v-if="acad">
+                <div class="grid grid-cols-1 gap-4 xl:grid-cols-[1.6fr_1fr]">
+                    <DashPanel title="Notes à valider" :subtitle="`${acad.pendingTotal} évaluation(s) saisie(s), en attente de validation`" :icon="IC.doc">
+                        <template #action><Link href="/admin/evaluations/grades/pending" class="rounded-lg bg-primary-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary-700">Tout valider</Link></template>
+                        <div v-if="acad.pending.length" class="overflow-x-auto">
+                            <table class="w-full min-w-[560px] text-sm">
+                                <thead><tr class="text-left text-[11px] uppercase tracking-wide text-gray-400"><th class="pb-2 font-medium">École</th><th class="pb-2 font-medium">Classe</th><th class="pb-2 font-medium">Évaluation</th><th class="pb-2 font-medium">Enseignant</th><th class="pb-2 text-right font-medium">Moyenne</th><th class="pb-2 pl-3 font-medium">Saisie</th></tr></thead>
+                                <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+                                    <tr v-for="p in acad.pending" :key="p.id">
+                                        <td class="py-2.5 text-xs text-gray-500">{{ p.school }}</td>
+                                        <td class="py-2.5 font-medium text-gray-800 dark:text-gray-100">{{ p.class }}</td>
+                                        <td class="py-2.5"><p class="font-medium text-gray-900 dark:text-white">{{ p.subject }}</p><p class="text-xs text-gray-400">{{ p.title }}</p></td>
+                                        <td class="py-2.5 text-gray-600 dark:text-gray-300">{{ p.teacher }}</td>
+                                        <td class="py-2.5 text-right"><span :class="['rounded-md px-1.5 py-0.5 text-xs font-bold', avgClass(p.avg20)]">{{ p.avg20 === null ? '—' : p.avg20.toLocaleString('fr-FR') }}</span></td>
+                                        <td class="py-2.5 pl-3 text-xs text-gray-400">{{ shortDate(p.date) }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p v-else class="rounded-xl bg-gray-50 p-4 text-sm text-gray-500 dark:bg-gray-700/40">Aucune note en attente de validation.</p>
+                    </DashPanel>
+
+                    <DashPanel title="Périodes" :subtitle="`${totalExam ?? 0} périodes`" :icon="IC.cal" tone="amber">
+                        <div class="space-y-4">
+                            <div v-for="g in acad.periods" :key="g.school">
+                                <p class="mb-1.5 text-xs font-semibold text-gray-700 dark:text-gray-200">{{ g.school }}</p>
+                                <div class="grid grid-cols-3 gap-2">
+                                    <div v-for="p in g.items" :key="p.name" :class="['rounded-lg border p-2', p.state === 'current' ? 'border-primary-200 bg-primary-50/60 dark:border-primary-800 dark:bg-primary-900/10' : 'border-gray-100 dark:border-gray-700']">
+                                        <div class="flex items-center justify-between text-[11px]"><b class="text-gray-800 dark:text-gray-100">{{ p.name }}</b><span class="text-gray-400">{{ p.state === 'current' ? 'En cours' : p.state === 'done' ? 'Terminé' : 'À venir' }}</span></div>
+                                        <div class="mt-1.5 h-1 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-700"><div class="h-full rounded-full" :class="p.state === 'done' ? 'bg-emerald-500' : 'bg-primary-500'" :style="{ width: p.pct + '%' }"></div></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </DashPanel>
+                </div>
+
+                <div class="grid grid-cols-1 gap-4 xl:grid-cols-[1.4fr_1fr]">
+                    <DashPanel title="Assignations matières ↔ classes" :subtitle="`${totalClassSubject ?? 0} assignations sur ${acad.assign.length} classes`" :icon="IC.layers">
+                        <ul class="space-y-2.5">
+                            <li v-for="c in acad.assign" :key="c.school + c.class" class="flex items-center gap-3 text-sm">
+                                <span class="w-28 shrink-0 truncate font-medium text-gray-800 dark:text-gray-100">{{ c.class }}</span>
+                                <div class="flex h-2 flex-1 gap-0.5"><i v-for="n in Math.max(acad.totalSubjects, c.count)" :key="n" :class="['flex-1 rounded-sm', n <= c.count ? 'bg-primary-500' : 'bg-gray-100 dark:bg-gray-700']"></i></div>
+                                <span class="w-12 shrink-0 text-right text-xs tabular-nums text-gray-500">{{ c.count }} / {{ acad.totalSubjects }}</span>
+                            </li>
+                        </ul>
+                    </DashPanel>
+
+                    <DashPanel title="Devoirs publiés" :subtitle="`${totalWork ?? 0} devoirs`" :icon="IC.pencil" tone="rose">
+                        <template #action><Link href="/admin/practicalworks/homework/list" class="text-xs font-medium text-primary-600 hover:underline">Voir tout ›</Link></template>
+                        <ul v-if="acad.homework.length" class="space-y-3">
+                            <li v-for="w in acad.homework" :key="w.id">
+                                <div class="flex items-start justify-between gap-3"><div class="min-w-0"><p class="truncate text-sm font-semibold text-gray-900 dark:text-white">{{ w.title }}</p><p class="truncate text-xs text-gray-400">{{ w.class }} · pour le {{ shortDate(w.due) }}</p></div><span class="shrink-0 text-xs text-gray-500">{{ w.done }}/{{ w.expected }} rendus</span></div>
+                                <div class="mt-1.5 h-1 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-700"><div class="h-full rounded-full bg-primary-500" :style="{ width: (w.expected ? Math.min(100, w.done / w.expected * 100) : 0) + '%' }"></div></div>
+                            </li>
+                        </ul>
+                        <p v-else class="rounded-xl bg-gray-50 p-4 text-sm text-gray-500 dark:bg-gray-700/40">Aucun devoir publié.</p>
+                    </DashPanel>
+                </div>
+            </template>
+        </div>
+
+        <!-- ══ Ressources humaines ═══════════════════════════════════════════ -->
+        <div v-show="tab === 'hr'" class="space-y-4">
+            <template v-if="hr">
+                <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
+                    <StatTile label="Personnel actif" :value="hr.total" :male="hr.male" :female="hr.female" male-label="hommes" female-label="femmes" :icon="IC.people" tone="primary" />
+                    <StatTile label="Professeurs" :value="totalTeacher" :male="totalTeacherMale" :female="totalTeacherFemale" male-label="hommes" female-label="femmes" :icon="IC.cap" tone="sky" />
+                    <StatTile label="Présents aujourd'hui" :value="`${hr.present} / ${hr.total}`" :sub="hr.total - hr.present ? `${hr.total - hr.present} en congé` : 'aucune absence'" :icon="IC.check" tone="emerald" />
+                    <StatTile label="Congés en attente" :value="hr.pending" sub="décision requise" :icon="IC.cal" tone="amber" />
+                </div>
+
+                <div class="grid grid-cols-1 gap-4 xl:grid-cols-[1fr_1fr]">
+                    <DashPanel title="Demandes de congé en attente" :subtitle="`${hr.pending} demande(s)`" :icon="IC.cal" tone="amber">
+                        <template #action><Link href="/admin/staff/leaves/list" class="text-xs font-medium text-primary-600 hover:underline">Gérer ›</Link></template>
+                        <ul v-if="hr.leaves.length" class="space-y-3">
+                            <li v-for="l in hr.leaves" :key="l.id" class="rounded-xl border border-gray-100 p-3.5 dark:border-gray-700">
+                                <div class="flex items-start justify-between gap-3"><div class="min-w-0"><p class="text-sm font-semibold text-gray-900 dark:text-white">{{ l.name }}</p><p class="text-xs text-gray-400">{{ roleLabel(l.role) }} · {{ l.school }}</p></div><span class="shrink-0 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-700 ring-1 ring-amber-200">en attente</span></div>
+                                <dl class="mt-3 grid grid-cols-3 gap-2 text-xs"><div class="rounded-lg bg-gray-50 p-2 dark:bg-gray-700/40"><dt class="text-gray-400">Type</dt><dd class="font-semibold text-gray-800 dark:text-gray-100">{{ l.type }}</dd></div><div class="rounded-lg bg-gray-50 p-2 dark:bg-gray-700/40"><dt class="text-gray-400">Période</dt><dd class="font-semibold text-gray-800 dark:text-gray-100">{{ shortDate(l.start) }}<template v-if="l.end"> → {{ shortDate(l.end) }}</template></dd></div><div class="rounded-lg bg-gray-50 p-2 dark:bg-gray-700/40"><dt class="text-gray-400">Durée</dt><dd class="font-semibold text-gray-800 dark:text-gray-100">{{ l.days }} jour{{ l.days > 1 ? 's' : '' }}</dd></div></dl>
+                                <p v-if="l.reason" class="mt-2 line-clamp-2 text-xs text-gray-500">{{ l.reason }}</p>
+                            </li>
+                        </ul>
+                        <p v-else class="rounded-xl bg-gray-50 p-4 text-sm text-gray-500 dark:bg-gray-700/40">Aucune demande de congé en attente.</p>
+                    </DashPanel>
+
+                    <DashPanel title="Répartition par fonction" :subtitle="`${hr.total} personnes`" :icon="IC.chart">
+                        <ApexDonut :series="hr.roles.map((r: any) => r.count)" :labels="hr.roles.map((r: any) => roleLabel(r.role))" :colors="roleColors.slice(0, hr.roles.length)" center-label="personnes" :center-value="String(hr.total)" :height="200" />
+                        <ul class="mt-3 space-y-1.5 text-sm"><li v-for="(r, i) in hr.roles" :key="r.role" class="flex items-center justify-between"><span class="flex items-center gap-2 text-gray-600 dark:text-gray-300"><i class="h-2 w-2 rounded-full" :style="{ background: roleColors[Number(i)] }"></i>{{ roleLabel(r.role) }}</span><b class="text-gray-900 dark:text-white">{{ r.count }}</b></li></ul>
+                    </DashPanel>
+                </div>
+
+                <DashPanel title="Personnel" :subtitle="`${hr.total} membres actifs`" :icon="IC.people">
+                    <template #action><Link href="/admin/staff/list" class="rounded-lg bg-primary-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary-700">Voir le personnel</Link></template>
+                    <div class="overflow-x-auto">
+                        <table class="w-full min-w-[560px] text-sm">
+                            <thead><tr class="text-left text-[11px] uppercase tracking-wide text-gray-400"><th class="pb-2 font-medium">Nom</th><th class="pb-2 font-medium">Fonction</th><th class="pb-2 font-medium">École</th><th class="pb-2 font-medium">Ancienneté</th><th class="pb-2 font-medium">Statut</th></tr></thead>
+                            <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+                                <tr v-for="s in hr.staff" :key="s.name + s.school">
+                                    <td class="py-2.5"><span class="flex items-center gap-2.5"><span class="grid h-7 w-7 place-items-center rounded-full bg-primary-100 text-[10px] font-bold text-primary-700">{{ initials(s.name) }}</span><b class="font-semibold text-gray-900 dark:text-white">{{ s.name }}</b></span></td>
+                                    <td class="py-2.5 text-gray-600 dark:text-gray-300">{{ roleLabel(s.role) }}</td>
+                                    <td class="py-2.5 text-gray-600 dark:text-gray-300">{{ s.school }}</td>
+                                    <td class="py-2.5 text-gray-500">{{ s.years === null ? '—' : s.years === 0 ? "< 1 an" : s.years + (s.years > 1 ? ' ans' : ' an') }}</td>
+                                    <td class="py-2.5"><span :class="['rounded-full px-2 py-0.5 text-[11px] font-medium ring-1', statusClass(s.status)]">{{ statusLabel(s.status) }}</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </DashPanel>
+            </template>
+        </div>
+
+        <!-- ══ Contributions ═════════════════════════════════════════════════ -->
+        <div v-show="tab === 'fees'" class="space-y-4">
+            <template v-if="fees">
+                <div class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+                    <StatTile label="Montant attendu" :value="money(fees.expected) + ' F'" :sub="`${fees.files} dossiers`" :icon="IC.doc" tone="primary" />
+                    <StatTile label="Collecté" :value="money(fees.collected) + ' F'" :sub="fmt1(fees.rate) + ' %'" :icon="IC.wallet" tone="emerald" />
+                    <StatTile label="Reste à collecter" :value="money(fees.remaining) + ' F'" :sub="`${fees.partial} dossier(s) partiel(s)`" :icon="IC.shield" tone="amber" />
+                    <StatTile label="Dossiers soldés" :value="`${fees.settled} / ${fees.files}`" :sub="(fees.files ? Math.round(fees.settled / fees.files * 100) : 0) + ' %'" :icon="IC.check" tone="primary" />
+                    <StatTile label="Paiements aujourd'hui" :value="fees.today" :sub="fees.last ? 'dernier : ' + shortDate(fees.last) : 'aucun paiement'" :icon="IC.cal" tone="sky" />
+                </div>
+                <div class="grid grid-cols-1 gap-4 xl:grid-cols-[1.7fr_1fr]">
+                    <DashPanel title="Collecte cumulée" subtitle="Depuis la rentrée · en milliers de FCFA" :icon="IC.chart">
+                        <ApexArea :series="[{ name: 'Collecté', data: fees.cumulative.map((v: number) => Math.round(v / 1000)) }]" :categories="fees.labels" :height="230" />
+                    </DashPanel>
+                    <DashPanel title="Moyens de paiement" subtitle="Passerelles disponibles" :icon="IC.key" tone="amber">
+                        <ul class="space-y-2.5">
+                            <li v-for="g in fees.gateways" :key="g.name" class="flex items-center justify-between rounded-xl border border-gray-100 p-3 dark:border-gray-700">
+                                <span class="flex items-center gap-2.5"><i :class="['h-2 w-2 rounded-full', g.state === 'ok' ? 'bg-emerald-500' : g.state === 'partial' ? 'bg-amber-500' : 'bg-gray-300']"></i><span><b class="text-sm text-gray-900 dark:text-white">{{ g.name }}</b><br><span class="text-xs text-gray-400">{{ g.sub }}</span></span></span>
+                                <Link href="/superadmin/schools" class="rounded-lg border border-gray-200 px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-200">{{ g.state === 'ok' ? 'Gérer' : 'Configurer' }}</Link>
+                            </li>
+                        </ul>
+                    </DashPanel>
+                </div>
+                <DashPanel title="Dossiers de contribution" :subtitle="`${fees.files} dossiers · les plus gros restes à payer`" :icon="IC.doc">
+                    <template #action><Link href="/admin/feescollections/feescollects/feesList" class="text-xs font-medium text-primary-600 hover:underline">Tous les dossiers ›</Link></template>
+                    <div class="overflow-x-auto">
+                        <table class="w-full min-w-[640px] text-sm">
+                            <thead><tr class="text-left text-[11px] uppercase tracking-wide text-gray-400"><th class="pb-2 font-medium">Apprenant</th><th class="pb-2 font-medium">École</th><th class="pb-2 font-medium">Classe</th><th class="pb-2 text-right font-medium">Attendu</th><th class="pb-2 text-right font-medium">Payé</th><th class="pb-2 pl-4 font-medium">Progression</th><th class="pb-2 font-medium">Dernier paiement</th></tr></thead>
+                            <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+                                <tr v-for="f in fees.list" :key="f.id">
+                                    <td class="py-2.5 font-medium text-gray-900 dark:text-white">{{ f.name }}</td><td class="py-2.5 text-xs text-gray-500">{{ f.school }}</td><td class="py-2.5 text-gray-600 dark:text-gray-300">{{ f.class }}</td>
+                                    <td class="py-2.5 text-right tabular-nums text-gray-500">{{ money(f.total) }}</td><td class="py-2.5 text-right font-semibold tabular-nums">{{ money(f.paid) }}</td>
+                                    <td class="py-2.5 pl-4"><div class="flex items-center gap-2"><div class="h-1.5 w-20 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-700"><div class="h-full rounded-full" :class="f.pct >= 100 ? 'bg-emerald-500' : f.pct >= 50 ? 'bg-amber-500' : 'bg-rose-500'" :style="{ width: Math.min(100, f.pct) + '%' }"></div></div><span class="text-xs text-gray-500">{{ f.pct }} %</span></div></td>
+                                    <td class="py-2.5 text-xs text-gray-400">{{ f.last ? shortDate(f.last) : '—' }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </DashPanel>
+            </template>
+        </div>
+
+        <!-- ══ Communication ═════════════════════════════════════════════════ -->
+        <div v-show="tab === 'comm'" class="space-y-4">
+            <template v-if="comm">
+                <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
+                    <StatTile label="Annonces publiées" :value="comm.published" sub="actives" :icon="IC.mega" tone="primary" />
+                    <StatTile label="Annonces · 30 jours" :value="comm.last30" sub="nouvelles" :icon="IC.doc" tone="sky" />
+                    <StatTile label="Envoyées par e-mail" :value="comm.emailed" sub="annonces diffusées par mail" :icon="IC.mail" tone="emerald" />
+                    <StatTile label="Messages échangés" :value="comm.messages30" sub="30 derniers jours" :icon="IC.people" tone="amber" />
+                </div>
+                <div class="grid grid-cols-1 gap-4 xl:grid-cols-[1fr_1fr]">
+                    <DashPanel title="Annonces récentes" subtitle="Les 5 dernières publications" :icon="IC.mega">
+                        <template #action><Link href="/admin/communicate/noticeboard/list" class="text-xs font-medium text-primary-600 hover:underline">Voir tout ›</Link></template>
+                        <ul v-if="comm.recent.length" class="space-y-2.5">
+                            <li v-for="c in comm.recent" :key="c.id" class="rounded-xl border border-gray-100 p-3 dark:border-gray-700">
+                                <div class="flex items-start justify-between gap-3"><p class="text-sm font-semibold text-gray-900 dark:text-white">{{ c.title }}</p><span v-if="c.emailed" class="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700 ring-1 ring-emerald-200">e-mail envoyé</span></div>
+                                <p class="mt-0.5 text-xs text-gray-400">{{ c.school }} · {{ c.audience.join(', ') || 'aucun destinataire' }} · {{ shortDate(c.date) }}</p>
+                            </li>
+                        </ul>
+                        <p v-else class="rounded-xl bg-gray-50 p-4 text-sm text-gray-500 dark:bg-gray-700/40">Aucune annonce publiée.</p>
+                    </DashPanel>
+                    <DashPanel title="Rédiger et diffuser" subtitle="Annonces, e-mails et messages" :icon="IC.mail" tone="sky">
+                        <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                            <Link v-for="m in commLinks" :key="m.label" :href="m.href" class="flex items-center gap-3 rounded-xl border border-gray-100 p-3 transition hover:border-primary-200 hover:bg-primary-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 dark:border-gray-700">
+                                <span :class="['grid h-9 w-9 place-items-center rounded-lg', m.tone]"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" v-html="m.icon"></svg></span>
+                                <span><b class="block text-sm text-gray-900 dark:text-white">{{ m.label }}</b><span class="text-xs text-gray-400">{{ m.sub }}</span></span>
+                            </Link>
+                        </div>
+                    </DashPanel>
+                </div>
+            </template>
+        </div>
+
+        <!-- ══ Configuration ═════════════════════════════════════════════════ -->
+        <div v-show="tab === 'config'" class="space-y-4">
+            <div class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+                <Link v-for="c in configRows" :key="c.label" :href="c.href" class="card p-4 transition hover:border-primary-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400">
+                    <span :class="['grid h-8 w-8 place-items-center rounded-lg', c.tone]"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" v-html="c.icon"></svg></span>
+                    <p class="mt-3 text-2xl font-bold text-gray-900 dark:text-white">{{ c.value }}</p><p class="text-sm font-medium text-gray-700 dark:text-gray-200">{{ c.label }}</p>
+                </Link>
+            </div>
+            <template v-if="cfg">
+                <DashPanel title="Rôles & permissions" :subtitle="`${cfg.roles.length} rôles · ${totalPermissions ?? 0} permissions · ${totalPermissionAssignments ?? 0} attributions`" :icon="IC.shield">
+                    <template #action><Link href="/superadmin/config/roles" class="rounded-lg bg-primary-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary-700">Gérer les rôles</Link></template>
+                    <div class="overflow-x-auto">
+                        <table class="w-full min-w-[760px] text-sm">
+                            <thead><tr class="text-left text-[11px] uppercase tracking-wide text-gray-400"><th class="pb-2 font-medium">Rôle</th><th class="pb-2 text-right font-medium">Permissions</th><th v-for="m in cfg.modules" :key="m" class="pb-2 pl-3 font-medium">{{ m }}</th></tr></thead>
+                            <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
+                                <tr v-for="r in cfg.roles" :key="r.role">
+                                    <td class="py-2.5 font-medium text-gray-900 dark:text-white">{{ roleName(r.role) }}</td>
+                                    <td class="py-2.5 text-right font-bold tabular-nums">{{ r.permissions }}</td>
+                                    <td v-for="m in cfg.modules" :key="m" class="py-2.5 pl-3"><span :class="['inline-block rounded-md px-2 py-0.5 text-[11px] font-semibold', levelClass(r.levels[m])]">{{ levelLabel(r.levels[m]) }}</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="mt-3 flex gap-4 text-[11px] text-gray-400"><span><b class="text-primary-600">Complet</b> : toutes les permissions du module</span><span><b>Modifier</b> : au moins une action d'écriture</span><span><b>Lecture</b> : consultation seule</span></p>
+                </DashPanel>
+
+                <div class="grid grid-cols-1 gap-4 xl:grid-cols-[1fr_1fr]">
+                    <DashPanel title="Paramètres de la plateforme" :icon="IC.cog" tone="slate">
+                        <dl class="divide-y divide-gray-100 text-sm dark:divide-gray-700">
+                            <div class="flex justify-between py-2.5"><dt class="text-gray-500">Année scolaire active</dt><dd class="font-semibold text-gray-900 dark:text-white">{{ cfg.year || 'non définie' }}</dd></div>
+                            <div class="flex justify-between py-2.5"><dt class="text-gray-500">Découpage</dt><dd class="font-semibold text-gray-900 dark:text-white">{{ cfg.periodsPerSchool }} périodes par école</dd></div>
+                            <div class="flex justify-between py-2.5"><dt class="text-gray-500">Langue et fuseau</dt><dd class="font-semibold text-gray-900 dark:text-white">{{ cfg.locale }} · {{ cfg.timezone }}</dd></div>
+                            <div class="flex justify-between py-2.5"><dt class="text-gray-500">Types d'événements</dt><dd :class="['font-semibold', cfg.eventTypes ? 'text-gray-900 dark:text-white' : 'text-amber-600']">{{ cfg.eventTypes ? cfg.eventTypes + ' configurés' : 'Aucun type configuré' }}</dd></div>
+                        </dl>
+                    </DashPanel>
+                    <DashPanel title="Intégrations" :icon="IC.key" tone="amber">
+                        <ul class="space-y-2">
+                            <li v-for="g in fees?.gateways ?? []" :key="g.name" class="flex items-center justify-between rounded-xl border border-gray-100 p-3 text-sm dark:border-gray-700"><span class="font-medium text-gray-900 dark:text-white">{{ g.name }} <span class="text-xs font-normal text-gray-400">· paiements</span></span><span :class="['rounded-full px-2 py-0.5 text-[11px] font-medium ring-1', g.state === 'ok' ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : g.state === 'partial' ? 'bg-amber-50 text-amber-700 ring-amber-200' : 'bg-gray-100 text-gray-500 ring-gray-200']">{{ g.state === 'ok' ? 'Configuré' : g.state === 'partial' ? 'Incomplet' : 'Non connecté' }}</span></li>
+                            <li class="flex items-center justify-between rounded-xl border border-gray-100 p-3 text-sm dark:border-gray-700"><span class="font-medium text-gray-900 dark:text-white">E-mail (SMTP) <span class="text-xs font-normal text-gray-400">· annonces, mots de passe</span></span><span :class="['rounded-full px-2 py-0.5 text-[11px] font-medium ring-1', cfg.smtp ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-gray-100 text-gray-500 ring-gray-200']">{{ cfg.smtp ? 'Configuré' : 'Non connecté' }}</span></li>
+                        </ul>
+                    </DashPanel>
+                </div>
+
+                <DashPanel title="Journal des suppressions" :subtitle="`${totalDeletionLogs ?? 0} entrée(s)`" :icon="IC.trash" tone="slate">
+                    <template #action><Link href="/superadmin/deletion-logs" class="text-xs font-medium text-primary-600 hover:underline">Tout le journal ›</Link></template>
+                    <ul v-if="cfg.audit.length" class="space-y-2.5 text-sm">
+                        <li v-for="(a, i) in cfg.audit" :key="i" class="flex items-start justify-between gap-3"><span><b class="text-gray-900 dark:text-white">{{ a.by || 'Système' }}</b> a supprimé un enregistrement de <b>{{ a.table }}</b><span v-if="a.reason" class="text-gray-400"> ({{ a.reason }})</span></span><span class="shrink-0 text-xs text-gray-400">{{ shortDate(a.at) }}</span></li>
+                    </ul>
+                    <p v-else class="rounded-xl bg-gray-50 p-4 text-sm text-gray-500 dark:bg-gray-700/40">Aucune suppression enregistrée : historique intact.</p>
+                </DashPanel>
+            </template>
+        </div>
     </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue';
-import AttendanceBadge from '@/Components/Dashboard/AttendanceBadge.vue';
-import MiniCard        from '@/Components/Dashboard/MiniCard.vue';
-import AlertCard       from '@/Components/Dashboard/AlertCard.vue';
-import KpiCard         from '@/Components/Dashboard/KpiCard.vue';
-import DashTabs        from '@/Components/Dashboard/DashTabs.vue';
-import DashHeader from '@/Components/Dashboard/DashHeader.vue';
-import PeriodFilter    from '@/Components/Dashboard/PeriodFilter.vue';
-import ProgressBar     from '@/Components/Dashboard/ProgressBar.vue';
-import ApexDonut       from '@/Components/Dashboard/ApexDonut.vue';
-import ApexBar         from '@/Components/Dashboard/ApexBar.vue';
-import ApexArea        from '@/Components/Dashboard/ApexArea.vue';
-import ApexRadial      from '@/Components/Dashboard/ApexRadial.vue';
-import NavIcon         from '@/Components/Layout/NavIcon.vue';
-import { AppCalendar, AppTableShell } from '@/Components/UI';
+import { computed, onMounted, ref } from 'vue';
+import { Link, usePage } from '@inertiajs/vue3';
+import type { PageProps } from '@/types';
+import { AppCalendar } from '@/Components/UI';
 import type { CalEvent } from '@/Components/UI';
+import DashPanel from '@/Components/Dashboard/DashPanel.vue';
+import TaskPanel from '@/Components/Dashboard/TaskPanel.vue';
+import type { DashTask } from '@/Components/Dashboard/TaskPanel.vue';
+import StatTile from '@/Components/Dashboard/StatTile.vue';
+import ProgressRing from '@/Components/Dashboard/ProgressRing.vue';
+import ApexDonut from '@/Components/Dashboard/ApexDonut.vue';
+import ApexArea from '@/Components/Dashboard/ApexArea.vue';
+import { IC } from '@/Utils/dashIcons';
 
 const props = defineProps<{
     totalUser: number; totalAdmin: number; totalTeacher: number; totalStudent: number; totalParent: number;
-    totalClass: number; totalSubject: number; totalExam: number; totalFeesCollections: number;
-    totalFeesCollectionsToday?: number; totalCommunicate?: number; totalNoticeBoard?: number;
-    totalHomework?: number; totalWork?: number; totalAttendance?: number;
-    totalAttendanceStudentPresent: number; totalAttendanceStudentLate: number;
-    totalAttendanceStudentAbsent: number; totalAttendanceStudentHalfDay: number;
-    totalWeek?: number; totalClassTimetable?: number;
-    totalRoles: number; totalPermissions: number;
-    totalStaff?: number; totalPendingLeaves?: number; totalPendingGrades?: number;
-    totalUpcomingEvents?: number; totalApprovedLeaves?: number;
-    totalOpenEvals?: number; totalDraftBulletins?: number; totalPublishedBulletins?: number;
-    totalSuperAdmin?: number; totalSuperAdminMale?: number; totalSuperAdminFemale?: number;
-    totalStudentMale?: number; totalStudentFemale?: number;
-    totalTeacherMale?: number; totalTeacherFemale?: number;
-    totalParentMale?: number; totalParentFemale?: number;
-    totalAdminMale?: number; totalAdminFemale?: number;
-    totalSchools?: number; totalDeletionLogs?: number; totalPermissionAssignments?: number;
-    totalClassSubject?: number;
-    evaluationsByType?: { label: string; count: number }[];
-    communicationActivity?: { labels: string[]; series: { name: string; data: number[] }[] };
-    attendanceByMonth?: { present: number[]; late: number[]; absent: number[]; halfday: number[] };
-    attendanceBySchool?: { school_id: number; school_name: string; present: number; late: number; absent: number; halfday: number }[];
-    schoolsStats?: { school_id: number; school_name: string; total_users: number; total_students: number; total_teachers: number; total_parents: number; total_admins: number; total_staff: number }[];
-    topAverage?: number | null; lowAverage?: number | null; successRate?: number | null;
-    staffRoleData?: Record<string, number>;
-    feesStats?: {
-        totalAmount: number; paidAmount: number; remainingAmount: number;
-        countPaid: number; countPending: number; countUnpaid: number;
-        collectionRate: number;
-        paymentTypes: { type: string; count: number; amount: number }[];
-        monthlyCount: number[]; monthlyPaid: number[];
-        monthlyByType: { name: string; data: number[] }[];
-    };
-    feesStatsBySchool?: {
-        bySchool: {
-            school_id: number; school_name: string;
-            total: number; paid_count: number; pending_count: number;
-            paid_amount: number; total_amount: number; remaining_amount: number;
-            collection_rate: number;
-            payment_types: { type: string; count: number; amount: number }[];
-        }[];
-        modeSchoolMap: Record<string, { school_id: number; school_name: string; count: number; amount: number }[]>;
-    };
-    currentLeaves?: any[]; upcomingEvents?: any[]; calendarEvents?: any[]; currentPeriod?: any;
+    totalClass?: number; totalSubject?: number; totalExam?: number; totalSchools?: number; totalStaff?: number;
+    totalStudentMale: number; totalStudentFemale: number; totalTeacherMale: number; totalTeacherFemale: number;
+    totalParentMale: number; totalParentFemale: number; totalAdminMale: number; totalAdminFemale: number;
+    totalSuperAdmin: number; totalSuperAdminMale: number; totalSuperAdminFemale: number;
+    totalFeesCollectionsToday?: number; feesStats?: any; schoolsStats?: any[];
+    totalPendingGrades?: number; totalPendingLeaves?: number; totalDraftBulletins?: number; totalUpcomingEvents?: number;
+    totalClassSubject?: number; totalWork?: number; totalRoles?: number; totalPermissions?: number;
+    totalPermissionAssignments?: number; totalDeletionLogs?: number; calendarEvents?: any[];
     [key: string]: unknown;
 }>();
 
-const today  = new Date();
-const months = ['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'];
+const page = usePage<PageProps>();
+const firstName = computed(() => { const u: any = page.props.auth?.user; return u?.last_name?.split(' ')[0] || u?.name || ''; });
+const hour = new Date().getHours();
+const greeting = hour < 12 ? 'Bonjour' : hour < 18 ? 'Bon après-midi' : 'Bonsoir';
+const todayLabel = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
-const attendancePeriod = ref('month');
-const hrPeriod         = ref('month');
-const financePeriod    = ref('month');
+const fmt1 = (n: number) => n.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const money = (n: number) => n.toLocaleString('fr-FR');
+const initials = (s: string) => s.split(/\s+/).filter(w => w.length > 2 || /^[A-Z]/.test(w)).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+const split = (m: number, f: number) => (m + f) ? Math.round(m / (m + f) * 100) : 50;
 
-// ── Helper calcul pourcentage ─────────────────────────────────────────────────
-const safePercent = (part: number | undefined | null, total: number | undefined | null): number => {
-    if (!part || !total) return 0;
-    return Math.round((part / total) * 100);
+// ── Onglets ──────────────────────────────────────────────────────────────────
+type TabId = 'overview' | 'attendance' | 'academic' | 'hr' | 'fees' | 'comm' | 'config';
+const board = computed<any>(() => (props as any).saBoard ?? null);
+const att = computed(() => board.value?.attendance ?? null);
+const acad = computed(() => board.value?.academic ?? null);
+const hr = computed(() => board.value?.hr ?? null);
+const fees = computed(() => board.value?.fees ?? null);
+const comm = computed(() => board.value?.comm ?? null);
+const cfg = computed(() => board.value?.config ?? null);
+
+const sections = computed(() => [
+    { id: 'overview' as TabId,   label: 'Vue générale',         icon: IC.chart,  count: 0 },
+    { id: 'attendance' as TabId, label: 'Présences',            icon: IC.check,  count: att.value?.callsPending ?? 0 },
+    { id: 'academic' as TabId,   label: 'Académique',           icon: IC.book,   count: acad.value?.pendingTotal ?? 0 },
+    { id: 'hr' as TabId,         label: 'Ressources humaines',  icon: IC.people, count: hr.value?.pending ?? 0 },
+    { id: 'fees' as TabId,       label: 'Contributions',        icon: IC.wallet, count: 0 },
+    { id: 'comm' as TabId,       label: 'Communication',        icon: IC.mega,   count: 0 },
+    { id: 'config' as TabId,     label: 'Configuration',        icon: IC.cog,    count: 0 },
+]);
+const SUBTITLES: Record<TabId, string> = {
+    overview: "Vue d'ensemble de la plateforme", attendance: 'Présences des écoles', academic: 'Académique & examens',
+    hr: 'Ressources humaines', fees: 'Contributions', comm: 'Communication · annonces et messages', config: 'Configuration système · sécurité et paramètres',
 };
+const valid = (h: string): h is TabId => h in SUBTITLES;
+const tab = ref<TabId>('overview');
+const subtitle = computed(() => SUBTITLES[tab.value]);
+const setTab = (id: TabId) => { tab.value = id; history.replaceState(null, '', id === 'overview' ? location.pathname + location.search : '#' + id); };
+onMounted(() => { const h = location.hash.slice(1); if (valid(h)) tab.value = h; });
 
-// ── Couleurs des écoles (palette cyclique) ───────────────────────────────────
-const schoolPalette = ['#7C3AED','#3B82F6','#10B981','#F59E0B','#EF4444','#06B6D4','#8B5CF6','#EC4899','#14B8A6','#F97316'];
-const schoolColor = (id: number) => schoolPalette[id % schoolPalette.length];
-
-const tabs = [
-    { key: 'overview',   label: 'Vue générale',       icon: 'chart-bar' },
-    { key: 'attendance', label: 'Présences',           icon: 'user-check',   badge: props.totalAttendanceStudentAbsent },
-    { key: 'academic',   label: 'Académique',          icon: 'academic-cap', badge: ((props.totalPendingGrades as number ?? 0) + (props.totalDraftBulletins ?? 0)) || undefined },
-    { key: 'hr',         label: 'Ressources humaines', icon: 'user-group',   badge: props.totalPendingLeaves },
-    { key: 'finance',    label: 'Contributions',       icon: 'banknotes' },
-    { key: 'comms',      label: 'Communication',       icon: 'megaphone' },
-    { key: 'config',     label: 'Configuration',       icon: 'cog-6-tooth' },
+// ── Aides d'affichage des onglets ────────────────────────────────────────────
+const shortDate = (d?: string | null) => d ? new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+const dayLabel = (d: string) => { const x = new Date(d + 'T00:00:00'); return x.toLocaleDateString('fr-FR', { weekday: 'short' }).slice(0, 1).toUpperCase() + ' ' + x.getDate(); };
+const rateBar = (r: number | null) => r === null ? 'bg-gray-300' : r >= 90 ? 'bg-emerald-500' : r >= 70 ? 'bg-amber-500' : 'bg-rose-500';
+const heatClass = (c: number | null) => c === null ? 'bg-gray-100 dark:bg-gray-700' : c < 70 ? 'bg-emerald-100 text-emerald-700' : c < 85 ? 'bg-emerald-300 text-emerald-900' : c < 100 ? 'bg-emerald-400 text-white' : 'bg-emerald-500 text-white';
+const avgClass = (a: number | null) => a === null ? 'bg-gray-100 text-gray-500' : a >= 14 ? 'bg-emerald-50 text-emerald-700' : a >= 12 ? 'bg-sky-50 text-sky-700' : a >= 10 ? 'bg-amber-50 text-amber-700' : 'bg-rose-50 text-rose-700';
+const ROLE_LABELS: Record<string, string> = { director: 'Directeur', teacher: 'Professeur', secretary: 'Secrétaire', accountant: 'Comptable', supervisor: 'Surveillant', guard: 'Gardien', cook: 'Cantinière', admin: 'Administrateur', librarian: 'Bibliothécaire', nurse: 'Infirmier(ère)', cleaner: 'Entretien', driver: 'Chauffeur' };
+const roleLabel = (r: string) => ROLE_LABELS[r] ?? (r ? r.charAt(0).toUpperCase() + r.slice(1) : '—');
+const roleColors = ['#8B4AE3', '#0EA5E9', '#F59E0B', '#10B981', '#F43F5E', '#6366F1', '#14B8A6', '#9CA3AF'];
+const statusLabel = (s: string) => ({ active: 'Actif', pending: 'Congé demandé', leave: 'En congé', inactive: 'Inactif' } as Record<string, string>)[s] ?? s;
+const statusClass = (s: string) => ({ active: 'bg-emerald-50 text-emerald-700 ring-emerald-200', pending: 'bg-amber-50 text-amber-700 ring-amber-200', leave: 'bg-sky-50 text-sky-700 ring-sky-200' } as Record<string, string>)[s] ?? 'bg-gray-100 text-gray-500 ring-gray-200';
+const roleName = (r: string) => ({ super_admin: 'Super Admin', admin: 'Admin', teacher: 'Professeur', student: 'Apprenant', parent: 'Parent' } as Record<string, string>)[r] ?? r;
+const levelLabel = (l: string) => ({ full: 'Complet', edit: 'Modifier', read: 'Lecture' } as Record<string, string>)[l] ?? '—';
+const levelClass = (l: string) => ({ full: 'bg-primary-600 text-white', edit: 'bg-primary-100 text-primary-700', read: 'bg-gray-100 text-gray-600' } as Record<string, string>)[l] ?? 'text-gray-300';
+const commLinks = [
+    { label: 'Nouvelle annonce', sub: 'Tableau d\'affichage', href: '/admin/communicate/noticeboard/list', icon: IC.mega, tone: 'bg-primary-50 text-primary-600' },
+    { label: 'Envoyer un e-mail', sub: 'Aux utilisateurs', href: '/admin/communicate/send_mail', icon: IC.mail, tone: 'bg-sky-50 text-sky-600' },
 ];
 
-// ── Super Admin count — toujours depuis le serveur (user_type=0) ──────────────
-const totalSuperAdmin = computed(() => props.totalSuperAdmin ?? 0);
-
-// ── Attendance ────────────────────────────────────────────────────────────────
-const attendanceSeries = computed(() => {
-    const att = props.attendanceByMonth;
-    if (att && att.present?.length === 12) {
-        return [
-            { name: 'Présents',     data: att.present },
-            { name: 'Retards',      data: att.late },
-            { name: 'Absents',      data: att.absent },
-            { name: 'Demi-journée', data: att.halfday },
-        ];
-    }
+// ── À traiter ────────────────────────────────────────────────────────────────
+const noEvents = computed(() => !(props.calendarEvents?.length));
+const tasks = computed<DashTask[]>(() => {
+    const g = props.totalPendingGrades ?? 0, l = props.totalPendingLeaves ?? 0, d = props.totalDraftBulletins ?? 0;
     return [
-        { name: 'Présents',     data: Array(12).fill(0) },
-        { name: 'Retards',      data: Array(12).fill(0) },
-        { name: 'Absents',      data: Array(12).fill(0) },
-        { name: 'Demi-journée', data: Array(12).fill(0) },
+        { key: 'grades', done: g === 0, title: g ? `Valider ${g} note${g > 1 ? 's' : ''}` : 'Notes à valider', sub: 'Saisies des enseignants, en attente de validation', cta: 'Valider', href: '/admin/evaluations/grades/pending', icon: IC.doc, primary: true, badge: g ? 'toutes écoles' : null },
+        { key: 'leaves', done: l === 0, title: l ? `Traiter ${l} demande${l > 1 ? 's' : ''} de congé` : 'Demandes de congé', sub: 'Ressources humaines', cta: 'Examiner', href: '/admin/staff/leaves/list', icon: IC.cal, tone: 'amber', badge: l ? 'RH' : null },
+        { key: 'types', done: !noEvents.value, title: "Configurer les types d'événements", sub: noEvents.value ? 'La légende du calendrier est vide' : 'Types configurés', cta: 'Configurer', href: '/admin/staff/events/list', icon: IC.cog, tone: 'sky' },
+        { key: 'plan', done: (props.totalUpcomingEvents ?? 0) > 0, title: 'Planifier les événements du trimestre', sub: (props.totalUpcomingEvents ?? 0) ? `${props.totalUpcomingEvents} événement(s) à venir` : 'Aucun événement à venir', cta: 'Planifier', href: '/admin/staff/events/list', icon: IC.mega, tone: 'rose' },
+        { key: 'bull', done: d === 0, title: 'Bulletins en brouillon', sub: d ? `${d} bulletin(s) à finaliser` : 'Aucun bulletin à finaliser', cta: 'Ouvrir', href: '/admin/bulletins/list', icon: IC.doc, tone: 'emerald' },
     ];
 });
-const totalAtt = computed(() =>
-    props.totalAttendanceStudentPresent + props.totalAttendanceStudentLate +
-    props.totalAttendanceStudentAbsent + props.totalAttendanceStudentHalfDay || 1
-);
-const attendanceRadial = computed(() => [
-    Math.round(props.totalAttendanceStudentPresent  / totalAtt.value * 100),
-    Math.round(props.totalAttendanceStudentLate     / totalAtt.value * 100),
-    Math.round(props.totalAttendanceStudentAbsent   / totalAtt.value * 100),
-    Math.round(props.totalAttendanceStudentHalfDay  / totalAtt.value * 100),
+const banner = computed(() => {
+    const g = props.totalPendingGrades ?? 0, l = props.totalPendingLeaves ?? 0;
+    const parts: string[] = [];
+    if (g) parts.push(`<b>${g} note${g > 1 ? 's' : ''}</b>`);
+    if (l) parts.push(`<b>${l} demande${l > 1 ? 's' : ''} de congé</b>`);
+    let t = parts.length ? `${parts.join(' et ')} attendent une décision.` : 'Aucune décision en attente.';
+    if (noEvents.value) t += " Le calendrier ne contient encore aucun événement : configurez les types d'événements pour que les écoles puissent planifier.";
+    return t;
+});
+
+// ── Contributions ────────────────────────────────────────────────────────────
+const rate = computed(() => Number(props.feesStats?.collectionRate ?? 0));
+const filesTotal = computed(() => (props.feesStats?.countPaid ?? 0) + (props.feesStats?.countPending ?? 0) + (props.feesStats?.countUnpaid ?? 0));
+
+// ── Rôles ────────────────────────────────────────────────────────────────────
+const roleRows = computed(() => [
+    { label: 'Super Admins', count: props.totalSuperAdmin, male: props.totalSuperAdminMale, female: props.totalSuperAdminFemale, color: '#9CA3AF' },
+    { label: 'Admins',       count: props.totalAdmin,      male: props.totalAdminMale,      female: props.totalAdminFemale,      color: '#F43F5E' },
+    { label: 'Professeurs',  count: props.totalTeacher,    male: props.totalTeacherMale,    female: props.totalTeacherFemale,    color: '#0EA5E9' },
+    { label: 'Apprenants',   count: props.totalStudent,    male: props.totalStudentMale,    female: props.totalStudentFemale,    color: '#8B4AE3' },
+    { label: 'Parents',      count: props.totalParent,     male: props.totalParentMale,     female: props.totalParentFemale,     color: '#F59E0B' },
+    { label: 'Personnel',    count: props.totalStaff ?? 0, male: null as number | null,     female: null as number | null,       color: '#10B981' },
+]);
+const pctOf = (n: number) => props.totalUser ? Math.round(n / props.totalUser * 100) : 0;
+
+// ── Écoles ───────────────────────────────────────────────────────────────────
+const schoolSegs = (s: any) => {
+    const items = [
+        { label: 'Apprenants', value: s.total_students, color: '#8B4AE3' }, { label: 'Professeurs', value: s.total_teachers, color: '#0EA5E9' },
+        { label: 'Parents', value: s.total_parents, color: '#F59E0B' },     { label: 'Admins', value: s.total_admins, color: '#F43F5E' },
+        { label: 'Personnel', value: s.total_staff, color: '#10B981' },
+    ];
+    const tot = items.reduce((a, i) => a + i.value, 0) || 1;
+    return items.map(i => ({ ...i, pct: i.value / tot * 100 }));
+};
+const ratio = (s: any) => s.total_teachers ? (s.total_students / s.total_teachers).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) : '—';
+
+// ── Académique / configuration ───────────────────────────────────────────────
+const academic = computed(() => [
+    { label: 'Classes',     value: props.totalClass ?? 0,       sub: 'toutes écoles', icon: IC.school, tone: 'bg-sky-50 text-sky-600 dark:bg-sky-900/20', href: '/admin/class/list' },
+    { label: 'Matières',    value: props.totalSubject ?? 0,     sub: 'enseignées', icon: IC.book, tone: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20', href: '/admin/subject/list' },
+    { label: 'Assignations', value: props.totalClassSubject ?? 0, sub: 'matières ↔ classes', icon: IC.layers, tone: 'bg-primary-50 text-primary-600 dark:bg-primary-900/20', href: '/admin/assign_subject/list' },
+    { label: 'Périodes',    value: props.totalExam ?? 0,        sub: 'trimestres / semestres', icon: IC.cal, tone: 'bg-amber-50 text-amber-500 dark:bg-amber-900/20', href: '/admin/examinations/period/list' },
+    { label: 'Devoirs',     value: props.totalWork ?? 0,        sub: 'publiés', icon: IC.pencil, tone: 'bg-rose-50 text-rose-500 dark:bg-rose-900/20', href: '/admin/practicalworks/homework/list' },
+]);
+const configRows = computed(() => [
+    { label: 'Rôles système', sub: 'Super Admin, Admin, Professeur, Parent, Apprenant', value: props.totalRoles ?? 0, icon: IC.shield, tone: 'bg-primary-50 text-primary-600 dark:bg-primary-900/20', href: '/superadmin/config/roles' },
+    { label: 'Permissions', sub: 'Définies dans la plateforme', value: props.totalPermissions ?? 0, icon: IC.key, tone: 'bg-sky-50 text-sky-600 dark:bg-sky-900/20', href: '/superadmin/config/permissions' },
+    { label: 'Attributions de permissions', sub: 'Rôles et utilisateurs', value: props.totalPermissionAssignments ?? 0, icon: IC.users, tone: 'bg-amber-50 text-amber-500 dark:bg-amber-900/20', href: '/superadmin/config/assign' },
+    { label: 'Écoles', sub: 'Établissements configurés', value: props.totalSchools ?? 0, icon: IC.bank, tone: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20', href: '/superadmin/schools' },
+    { label: 'Journaux supprimés', sub: "Historique d'audit", value: props.totalDeletionLogs ?? 0, icon: IC.trash, tone: 'bg-gray-100 text-gray-500 dark:bg-gray-700', href: '/superadmin/deletion-logs' },
 ]);
 
-// ── Évals ─────────────────────────────────────────────────────────────────────
-const evalTypeCategories = computed(() => (props.evaluationsByType ?? []).map(e => e.label));
-const evalTypeSeries     = computed(() => [{ name: 'Évaluations', data: (props.evaluationsByType ?? []).map(e => e.count) }]);
-const bulletinsTotal     = computed(() => ((props.totalPublishedBulletins ?? 0) + (props.totalDraftBulletins ?? 0)) || 1);
-
-// ── Finance ───────────────────────────────────────────────────────────────────
-const feesRate = computed(() => props.feesStats?.collectionRate ?? 0);
-
-const feesAreaSeries = computed(() => {
-    const fs = props.feesStats;
-    if (fs?.monthlyCount?.length === 12) {
-        return [
-            { name: 'Contributions', data: fs.monthlyCount },
-            { name: 'Montant payé',  data: fs.monthlyPaid  },
-        ];
-    }
-    return [
-        { name: 'Contributions', data: Array(12).fill(0) },
-        { name: 'Montant payé',  data: Array(12).fill(0) },
-    ];
-});
-
-const feesPaymentTypeSeries = computed(() => props.feesStats?.paymentTypes?.map(p => p.count) ?? []);
-const feesPaymentTypeLabels = computed(() => {
-    const labels: Record<string, string> = {
-        cash: 'Espèces', check: 'Chèque', transfer: 'Virement', virement: 'Virement',
-        kkiapay: 'Kkiapay', paypal: 'PayPal', stripe: 'Stripe', fedapay: 'FedaPay',
-    };
-    return props.feesStats?.paymentTypes?.map(p => labels[p.type] ?? p.type) ?? [];
-});
-const feesPaymentTypeColors = ['#7C3AED','#10B981','#3B82F6','#F59E0B','#EF4444','#06B6D4','#8B5CF6','#EC4899'];
-const feesMonthlyByTypeSeries = computed(() => props.feesStats?.monthlyByType ?? []);
-const fmtAmount = (n: number) => new Intl.NumberFormat('fr-FR').format(n);
-
-// ── Graphiques par école (SuperAdmin) ─────────────────────────────────────────
-// Série donut : un segment par mode × école (label = "Mode – École")
-const feesSchoolDonutSeries = computed(() => {
-    const map = props.feesStatsBySchool?.modeSchoolMap ?? {};
-    const series: number[] = [];
-    for (const mode of Object.keys(map)) {
-        for (const item of map[mode]) {
-            series.push(item.count);
-        }
-    }
-    return series;
-});
-const feesSchoolDonutLabels = computed(() => {
-    const map = props.feesStatsBySchool?.modeSchoolMap ?? {};
-    const modeLabels: Record<string, string> = {
-        cash: 'Espèces', check: 'Chèque', transfer: 'Virement', virement: 'Virement',
-        kkiapay: 'Kkiapay', paypal: 'PayPal', stripe: 'Stripe', fedapay: 'FedaPay',
-    };
-    const labels: string[] = [];
-    for (const mode of Object.keys(map)) {
-        for (const item of map[mode]) {
-            labels.push(`${modeLabels[mode] ?? mode} – ${item.school_name}`);
-        }
-    }
-    return labels;
-});
-const feesSchoolDonutColors = computed(() => {
-    const map = props.feesStatsBySchool?.modeSchoolMap ?? {};
-    const baseModeColors: Record<string, string> = {
-        cash: '#7C3AED', check: '#10B981', transfer: '#3B82F6', virement: '#3B82F6',
-        kkiapay: '#F59E0B', paypal: '#06B6D4', stripe: '#8B5CF6', fedapay: '#EF4444',
-    };
-    const allColors = ['#7C3AED','#10B981','#3B82F6','#F59E0B','#EF4444','#06B6D4','#8B5CF6','#EC4899','#14B8A6','#F97316'];
-    const colors: string[] = [];
-    let modeIdx = 0;
-    for (const mode of Object.keys(map)) {
-        const base = baseModeColors[mode] ?? allColors[modeIdx % allColors.length];
-        for (let i = 0; i < map[mode].length; i++) {
-            // Variation de luminosité par école
-            colors.push(i === 0 ? base : allColors[(modeIdx * 2 + i) % allColors.length]);
-        }
-        modeIdx++;
-    }
-    return colors;
-});
-
-// Bar chart : modes de paiement en séries, écoles en catégories
-const feesSchoolBarSeries = computed(() => {
-    const map = props.feesStatsBySchool?.modeSchoolMap ?? {};
-    const schools = props.feesStatsBySchool?.bySchool?.map(s => s.school_name) ?? [];
-    if (!schools.length) return [];
-    const modeLabels: Record<string, string> = {
-        cash: 'Espèces', check: 'Chèque', transfer: 'Virement', virement: 'Virement',
-        kkiapay: 'Kkiapay', paypal: 'PayPal', stripe: 'Stripe', fedapay: 'FedaPay',
-    };
-    return Object.keys(map).map(mode => ({
-        name: modeLabels[mode] ?? mode,
-        data: schools.map(schoolName => {
-            const item = map[mode]?.find(i => i.school_name === schoolName);
-            return item?.count ?? 0;
-        }),
-    }));
-});
-const feesSchoolBarCategories = computed(() => props.feesStatsBySchool?.bySchool?.map(s => s.school_name) ?? []);
-
-
-
-// ── Staff rôles ───────────────────────────────────────────────────────────────
-const staffRoleSeries = computed(() => Object.values(props.staffRoleData ?? { Professeurs: props.totalTeacher, Personnel: props.totalStaff ?? 0 }));
-const staffRoleLabels = computed(() => Object.keys(props.staffRoleData ?? { Professeurs: 'Professeurs', Personnel: 'Personnel' }));
-
-// ── Comms ─────────────────────────────────────────────────────────────────────
-const commSeries     = computed(() => props.communicationActivity?.series ?? []);
-const commCategories = computed(() => props.communicationActivity?.labels ?? []);
-
-// ── Quick links ───────────────────────────────────────────────────────────────
-const quickLinks = [
-    { href: '/superadmin/config/roles',       label: 'Gestion des rôles',       icon: 'shield-check' },
-    { href: '/superadmin/config/permissions', label: 'Gestion des permissions', icon: 'key' },
-    { href: '/superadmin/config/assign',      label: 'Attribution permissions', icon: 'user' },
-    { href: '/superadmin/users',              label: 'Tous les utilisateurs',   icon: 'users' },
-    { href: '/superadmin/deletion-logs',      label: 'Journaux de suppression', icon: 'document-text' },
-    { href: '/superadmin/config/settings',    label: 'Paramètres système',      icon: 'cog-6-tooth' },
-];
-
-// ── Calendar ──────────────────────────────────────────────────────────────────
-const typeColors: Record<string, string> = {
-    academic: '#3b82f6', cultural: '#8b5cf6', administrative: '#f59e0b',
-    exam: '#ef4444', ceremony: '#10b981', trip: '#06b6d4',
-};
-const typeLabels: Record<string, string> = {
-    academic: 'Académique', cultural: 'Culturel', administrative: 'Administratif',
-    exam: 'Examen', ceremony: 'Cérémonie', trip: 'Sortie',
-};
-const calendarEventsFormatted = computed<CalEvent[]>(() => {
-    if (props.calendarEvents?.length) {
-        return (props.calendarEvents as any[]).map(ev => ({
-            id: ev.id, title: ev.title, start: ev.start ?? ev.event_date,
-            color: ev.color ?? typeColors[ev.extendedProps?.type ?? ev.event_type] ?? '#8B4AE3',
-            start_time: ev.start_time ?? '', end_time: ev.end_time ?? '',
-            extendedProps: {
-                type_label: typeLabels[ev.extendedProps?.type ?? ev.event_type] ?? 'Événement',
-                description: ev.description ?? '', location: ev.location ?? '',
-                start_time: ev.start_time ?? '', end_time: ev.end_time ?? '',
-            },
-        }));
-    }
-    return [];
-});
-
-const fmtDay   = (d: string) => d ? new Date(d).getDate() : '';
-const fmtMonth = (d: string) => d ? months[new Date(d).getMonth()] : '';
-const eventTypeColor = (type: string) => typeColors[type] ?? '#6366f1';
-const eventTypeLabel = (type: string) => typeLabels[type] ?? type ?? '—';
+// ── Calendrier ───────────────────────────────────────────────────────────────
+const typeColors: Record<string, string> = { academic: '#3b82f6', cultural: '#8b5cf6', administrative: '#f59e0b', exam: '#ef4444', ceremony: '#10b981', trip: '#06b6d4' };
+const typeLabels: Record<string, string> = { academic: 'Académique', cultural: 'Culturel', administrative: 'Administratif', exam: 'Examen', ceremony: 'Cérémonie', trip: 'Sortie' };
+const calendarEventsFormatted = computed<CalEvent[]>(() => (props.calendarEvents ?? []).map((ev: any) => ({
+    id: ev.id, title: ev.title, start: ev.start ?? ev.event_date,
+    color: ev.color ?? typeColors[ev.extendedProps?.type ?? ev.event_type] ?? '#8B4AE3',
+    start_time: ev.start_time ?? '', end_time: ev.end_time ?? '',
+    extendedProps: { type_label: typeLabels[ev.extendedProps?.type ?? ev.event_type] ?? 'Événement', description: ev.description ?? '', location: ev.location ?? '', start_time: ev.start_time ?? '', end_time: ev.end_time ?? '' },
+})));
 </script>

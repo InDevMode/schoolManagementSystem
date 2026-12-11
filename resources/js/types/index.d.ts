@@ -8,6 +8,7 @@ export interface User {
     status: number;
     roles: string[];
     role_label: string;
+    profile_context?: string | null;
     permissions: string[];
     perm_refreshed?: boolean;
 }

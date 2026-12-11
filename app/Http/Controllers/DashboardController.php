@@ -126,6 +126,7 @@ class DashboardController extends Controller
                 $data['upcomingEvents']      = $upcomingEvents;
                 $data['calendarEvents']      = $calendarEvents;
                 $data['currentPeriod']       = $currentPeriod;
+                $data['saBoard'] = $this->safeStat(fn() => app(\App\Services\SuperAdminDashboardService::class)->build(), null);
                 return Inertia::render('Dashboard/SuperAdmin', $data);
 
             // ── Admin ────────────────────────────────────────────────────────
@@ -183,6 +184,8 @@ class DashboardController extends Controller
                 $data['upcomingEvents']      = $upcomingEvents;
                 $data['calendarEvents']      = $calendarEvents;
                 $data['currentPeriod']       = $currentPeriod;
+                $data['schoolBoard'] = $this->safeStat(fn() => app(\App\Services\SchoolDashboardService::class)->build($schoolId), null);
+                $data['tabsBoard'] = $this->safeStat(fn() => app(\App\Services\SuperAdminDashboardService::class)->build($schoolId), null);
                 return Inertia::render('Dashboard/Admin', $data);
 
             // ── Professeur ───────────────────────────────────────────────────
@@ -215,6 +218,7 @@ class DashboardController extends Controller
                 $data['myRecentEvaluations'] = $this->safeStat(
                     fn() => EvaluationModel::getByTeacher($teacher_id)->take(8)->values(), []
                 );
+                $data['teacherBoard'] = $this->safeStat(fn() => app(\App\Services\TeacherDashboardService::class)->build($teacher_id), null);
                 return Inertia::render('Dashboard/Teacher', $data);
 
             // ── apprenant ────────────────────────────────────────────────────────
@@ -241,6 +245,7 @@ class DashboardController extends Controller
                 $data['myBulletins']    = $this->safeStat(
                     fn() => BulletinModel::getByStudent($student_id)->values(), []
                 );
+                $data['studentBoard'] = $this->safeStat(fn() => app(\App\Services\StudentDashboardService::class)->build($student_id), null);
                 return Inertia::render('Dashboard/Student', $data);
 
             // ── Parent ───────────────────────────────────────────────────────
@@ -277,6 +282,7 @@ class DashboardController extends Controller
                     }
                 }
                 $data['childrenBulletins'] = $childrenBulletins;
+                $data['parentBoard'] = $this->safeStat(fn() => app(\App\Services\ParentDashboardService::class)->build(Auth::user()->id), null);
                 return Inertia::render('Dashboard/Parent', $data);
 
             // ── Rôle personnalisé (user_type >= 5) ──────────────────────────
