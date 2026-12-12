@@ -69,6 +69,11 @@ class DashboardDemoSeeder extends Seeder
             $this->noticeReads($school);
         }
 
+        foreach (DB::table('class')->where('is_delete', 0)->pluck('id') as $class) {
+            $this->upcomingExams($class);
+        }
+        $this->bulletins();
+
         foreach (DB::table('users')->where('user_type', 2)->where('is_delete', 0)->pluck('id') as $teacher) {
             $this->teacherGrades($teacher);
         }
@@ -124,6 +129,55 @@ class DashboardDemoSeeder extends Seeder
             DB::table('grades')->insert($this->row([
                 'school_id' => $course->school_id, 'student_id' => $student, 'evaluation_id' => $evaluation['id'], 'score' => 10 + ($k * 3) % 8,
                 'teacher_id' => $teacher, 'validated' => $status === 'validated', 'validated_at' => $status === 'validated' ? now() : null, 'is_delete' => 0,
+            ]));
+        }
+    }
+
+    /** Apprenants : deux examens à venir par classe (sans note). */
+    private function upcomingExams(string $class): void
+    {
+        $evaluations = DB::table('evaluations')->where('class_id', $class)->where('is_delete', 0);
+        if ((clone $evaluations)->whereDate('eval_date', '>=', today())->exists()) return;
+        $models = (clone $evaluations)->orderByDesc('eval_date')->get()->unique('subject_id')->take(2)->values();
+
+        foreach ($models as $k => $model) {
+            DB::table('evaluations')->insert($this->row([
+                'school_id' => $model->school_id, 'class_id' => $class, 'subject_id' => $model->subject_id, 'teacher_id' => $model->teacher_id,
+                'period_id' => DB::table('periods')->where('school_id', $model->school_id)->where('is_delete', 0)->where('is_current', true)->value('id') ?? $model->period_id,
+                'type' => 'devoir_surveille', 'coefficient' => 2, 'max_score' => 20, 'eval_date' => today()->addWeekdays($k ? 12 : 5)->toDateString(),
+                'title' => 'Devoir surveillé (démonstration)', 'status' => 'draft', 'is_delete' => 0, 'created_by' => $model->teacher_id,
+            ]));
+        }
+    }
+
+    /** Bulletin du trimestre précédent pour les apprenants qui n'en ont aucun, calculé sur les notes validées. */
+    private function bulletins(): void
+    {
+        $students = DB::table('users')->where('user_type', 3)->where('is_delete', 0)->whereNotNull('class_id')->get(['id', 'class_id', 'school_id']);
+        foreach ($students as $student) {
+            if (DB::table('bulletins')->where('student_id', $student->id)->where('is_delete', 0)->exists()) continue;
+            $current = DB::table('periods')->where('school_id', $student->school_id)->where('is_delete', 0)->where('is_current', true)->first();
+            $period = $current ? DB::table('periods')->where('school_id', $student->school_id)->where('is_delete', 0)
+                ->where('school_year', $current->school_year)->where('order_number', '<', $current->order_number)->orderByDesc('order_number')->first() : null;
+            if (!$period) continue;
+
+            // Moyenne pondérée sur 20 de chaque élève de la classe
+            $averages = DB::table('grades')->join('evaluations', 'evaluations.id', '=', 'grades.evaluation_id')
+                ->where('evaluations.class_id', $student->class_id)->where('evaluations.period_id', $period->id)->where('evaluations.is_delete', 0)
+                ->where('grades.is_delete', 0)->where('grades.validated', true)->whereNotNull('grades.score')
+                ->groupBy('grades.student_id')
+                ->selectRaw('grades.student_id, SUM(grades.score / NULLIF(evaluations.max_score, 0) * 20 * evaluations.coefficient) / NULLIF(SUM(evaluations.coefficient), 0) as a')
+                ->pluck('a', 'student_id')->map(fn($a) => round((float) $a, 2))->sortDesc();
+            if (!isset($averages[$student->id])) continue;
+
+            $average = $averages[$student->id];
+            DB::table('bulletins')->insert($this->row([
+                'school_id' => $student->school_id, 'student_id' => $student->id, 'period_id' => $period->id, 'average' => $average,
+                'rank' => $averages->keys()->search($student->id) + 1, 'total_students' => $averages->count(),
+                'class_success_rate' => round($averages->filter(fn($a) => $a >= 10)->count() / $averages->count() * 100, 2),
+                'appreciation' => $average >= 14 ? 'Très bien' : ($average >= 10 ? 'Assez bien' : 'Insuffisant'),
+                'teacher_comment' => 'Bulletin de démonstration.', 'status' => 'published',
+                'generated_by' => $this->admin($student->school_id), 'generated_at' => now(), 'is_delete' => 0,
             ]));
         }
     }

@@ -82,7 +82,7 @@
 
         <!-- ══ Aujourd'hui · Devoirs · Examens ═══════════════════════════════ -->
         <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
-            <DashPanel title="Aujourd'hui" :subtitle="scheduleSub" :icon="IC.cal">
+            <DashPanel :title="board?.scheduleIsToday === false ? 'Prochains cours' : 'Aujourd\'hui'" :subtitle="scheduleSub" :icon="IC.cal">
                 <template #action><Link href="/student/my_timetable" class="text-xs font-medium text-primary-600 hover:underline dark:text-primary-400">Semaine ›</Link></template>
                 <ul v-if="board?.schedule?.length" class="space-y-1.5">
                     <li v-for="(c, i) in board.schedule" :key="i" :class="['flex items-center gap-3 rounded-xl p-2.5', c.status === 'now' ? 'border border-primary-200 bg-primary-50/60 dark:border-primary-800 dark:bg-primary-900/10' : '']">
@@ -92,7 +92,7 @@
                             <p class="truncate text-xs text-gray-400">{{ [c.room ? 'Salle ' + c.room : null, c.teacher].filter(Boolean).join(' · ') }}</p></div>
                     </li>
                 </ul>
-                <p v-else class="rounded-xl bg-gray-50 p-4 text-sm text-gray-500 dark:bg-gray-700/40">Aucun cours aujourd'hui.</p>
+                <p v-else class="rounded-xl bg-gray-50 p-4 text-sm text-gray-500 dark:bg-gray-700/40">Aucun cours dans ton emploi du temps.</p>
             </DashPanel>
 
             <DashPanel title="Devoirs à rendre" :subtitle="`${board?.homework?.length ?? 0} à venir`" :icon="IC.pencil" tone="amber">
@@ -196,6 +196,7 @@ interface Board {
     attendance: { rate: number | null; late: number; absent: number; total: number };
     schedule: { start: string; end: string; subject: string; room: string | null; teacher: string | null; status: 'done' | 'now' | 'next' }[];
     homework: { id: string; subject: string; title: string; due: string; done: boolean }[];
+    scheduleDay: string; scheduleIsToday: boolean;
     exams: { title: string; subject: string; date: string; days: number }[];
     latest: { subject: string; title: string; date: string; score: number; delta: number }[];
     bySubject: { subject: string; mine: number; class: number | null }[];
@@ -211,7 +212,10 @@ const firstName = computed(() => { const u: any = page.props.auth?.user; return 
 const hour = new Date().getHours();
 const greeting = hour < 12 ? 'Bonjour' : hour < 18 ? 'Bon après-midi' : 'Bonsoir';
 const todayLabel = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-const scheduleSub = computed(() => `${board.value?.schedule?.length ?? 0} cours aujourd'hui`);
+const scheduleSub = computed(() => {
+    const b = board.value, n = b?.schedule?.length ?? 0;
+    return b?.scheduleIsToday === false ? `${n} cours · ${new Date(b.scheduleDay + 'T00:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}` : `${n} cours aujourd'hui`;
+});
 
 const fr = (n: number, d = 1) => n.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
 const shortDate = (d?: string | null) => d ? new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';

@@ -97,19 +97,24 @@ class StudentDashboardService
             'late' => (int) ($att['late'] ?? 0), 'absent' => (int) ($att['absent'] ?? 0), 'total' => $attTotal,
         ];
 
-        // Emploi du temps du jour
+        // Emploi du temps : aujourd'hui, sinon le prochain jour de cours
         $schedule = [];
+        $days = $classId ? DB::table('class_timetable')->join('week', 'week.id', '=', 'class_timetable.week_id')
+            ->where('class_timetable.class_id', $classId)->where('class_timetable.is_delete', 0)->distinct()->pluck('week.day')->map(fn($d) => (int) $d)->all() : [];
+        $shift = 0;
+        while ($days && $shift < 7 && !in_array(($now->isoWeekday() - 1 + $shift) % 7 + 1, $days, true)) $shift++;
+        $scheduleDay = $now->copy()->addDays($shift);
         if ($classId) {
             $nowHm = $now->format('H:i');
             $teachers = DB::table('users')->where('user_type', 2)->get(['id', 'name', 'last_name'])->keyBy('id');
             $schedule = DB::table('class_timetable')->join('week', 'week.id', '=', 'class_timetable.week_id')
-                ->where('class_timetable.class_id', $classId)->where('class_timetable.is_delete', 0)->where('week.day', (int) $now->isoWeekday())
+                ->where('class_timetable.class_id', $classId)->where('class_timetable.is_delete', 0)->where('week.day', (int) $scheduleDay->isoWeekday())
                 ->orderBy('class_timetable.start_time')
                 ->get(['class_timetable.start_time', 'class_timetable.end_time', 'class_timetable.subject_id', 'class_timetable.teacher_id', 'class_timetable.room_number', 'class_timetable.session_type', 'class_timetable.notes'])
-                ->map(function ($t) use ($subjects, $teachers, $nowHm) {
+                ->map(function ($t) use ($subjects, $teachers, $nowHm, $shift) {
                     $s = substr($t->start_time, 0, 5); $e = substr($t->end_time, 0, 5); $te = $teachers[$t->teacher_id] ?? null;
                     return ['start' => $s, 'end' => $e, 'subject' => $subjects[$t->subject_id] ?? '—', 'room' => $t->room_number, 'type' => $t->session_type,
-                            'teacher' => $te ? trim($te->name) : null, 'status' => $e <= $nowHm ? 'done' : ($s <= $nowHm ? 'now' : 'next')];
+                            'teacher' => $te ? trim($te->name) : null, 'status' => $shift ? 'next' : ($e <= $nowHm ? 'done' : ($s <= $nowHm ? 'now' : 'next'))];
                 })->all();
         }
 
@@ -134,7 +139,7 @@ class StudentDashboardService
             'className' => $className, 'period' => $period ? ['name' => $period->name, 'order' => $period->order_number] : null,
             'prevPeriod' => $prev?->name, 'average' => $r1($myAvg), 'prevAverage' => $r1($prevAvg), 'classAverage' => $r1($classAvg),
             'rank' => $rank, 'classSize' => $classmates->count(), 'ranked' => count($curAvgs),
-            'attendance' => $attendance, 'schedule' => $schedule, 'homework' => $homework, 'exams' => $exams,
+            'attendance' => $attendance, 'schedule' => $schedule, 'scheduleDay' => $scheduleDay->toDateString(), 'scheduleIsToday' => $shift === 0, 'homework' => $homework, 'exams' => $exams,
             'latest' => $latest, 'bySubject' => $bySubject, 'trend' => ['labels' => $labels, 'mine' => $mine, 'class' => $cls],
         ];
     }

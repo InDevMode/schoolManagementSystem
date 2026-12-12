@@ -174,7 +174,8 @@ class TeacherDashboardService
             $graded = $st ? (int) $st->graded : 0;
             $expected = max($total, $classSize);
             $pendingValidation += $st ? (int) $st->pending : 0;
-            if ($graded < $expected && in_array($e->status, ['open', 'closed', 'draft'], true)) {
+            if ($graded < $expected && in_array($e->status, ['open', 'closed', 'draft'], true)
+                && substr((string) $e->eval_date, 0, 10) <= $now->toDateString()) {
                 $toGrade[] = [
                     'id'     => $e->id,
                     'title'  => $e->title ?: ($typeLabels[$e->type] ?? $e->type),
