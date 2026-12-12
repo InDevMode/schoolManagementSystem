@@ -56,10 +56,10 @@ class ExportAttendance implements FromCollection, WithMapping, WithHeadings, Wit
         $studentName = $row->student_name . ' ' . $row->student_last_name;
 
         $attendanceType = match ($row->attendance_type) {
-            1, '1' => 'Présent',
-            2, '2' => 'Retard',
-            3, '3' => 'Absent',
-            4, '4' => 'Demi-Journée',
+            'present', 1, '1' => 'Présent',
+            'late', 2, '2' => 'Retard',
+            'absent', 3, '3' => 'Absent',
+            'half_day', 4, '4' => 'Demi-Journée',
             default => $row->attendance_type,
         };
 

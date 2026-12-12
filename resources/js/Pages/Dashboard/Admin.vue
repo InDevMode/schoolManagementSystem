@@ -13,9 +13,9 @@
                 </div>
             </div>
             <div class="flex items-center gap-2">
-                <Link href="/admin/attendance/report" class="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3.5 py-2 text-sm font-medium text-gray-700 shadow-sm transition hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700">
-                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" v-html="IC.chart"></svg>Rapport des présences
-                </Link>
+                <button type="button" @click="exportOverview" class="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3.5 py-2 text-sm font-medium text-gray-700 shadow-sm transition hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" v-html="IC.doc"></svg>Exporter
+                </button>
                 <Link href="/admin/communicate/noticeboard/list" class="inline-flex items-center gap-2 rounded-full bg-primary-600 px-3.5 py-2 text-sm font-medium text-white shadow-sm shadow-primary-600/30 transition hover:bg-primary-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 focus-visible:ring-offset-2">
                     <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" v-html="IC.plus"></svg>Nouvelle annonce
                 </Link>
@@ -42,7 +42,7 @@
                     <template #action><Link href="/admin/attendance/report" class="text-xs font-medium text-primary-600 hover:underline dark:text-primary-400">Détail ›</Link></template>
                     <div v-if="att.total" class="flex flex-wrap items-center gap-6">
                         <div class="relative shrink-0">
-                            <ApexDonut :series="[att.present, att.late, att.absent, att.half_day]" :labels="['Présents','En retard','Absents','Demi-journée']" :colors="['#10B981','#F59E0B','#F43F5E','#0EA5E9']" center-label="présents ou en retard" :center-value="presentPct + ' %'" :height="170" />
+                            <ApexDonut :series="[att.present, att.late, att.absent, att.half_day]" :labels="['Présents','En retard','Absents','Demi-journée']" :colors="['#10B981','#F59E0B','#F43F5E','#0EA5E9']" center-label="présence" :center-value="presentPct + ' %'" :height="170" />
                         </div>
                         <ul class="min-w-[180px] flex-1 space-y-2.5">
                             <li v-for="r in attRows" :key="r.label">
@@ -54,7 +54,7 @@
                     <p v-else class="py-10 text-center text-sm text-gray-400">Aucun appel enregistré aujourd'hui.</p>
                     <div class="mt-4 flex flex-wrap gap-2 border-t border-gray-100 pt-3 dark:border-gray-700">
                         <Link href="/admin/attendance/report" class="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700">Voir les absents</Link>
-                        <Link href="/admin/attendance/students/list" class="inline-flex items-center gap-1.5 rounded-xl bg-primary-50 px-3 py-1.5 text-xs font-semibold text-primary-700 hover:bg-primary-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 dark:bg-primary-900/20 dark:text-primary-300">Saisir les présences</Link>
+                        <Link :href="att.absent ? '/admin/communicate/send_mail' : '/admin/attendance/students/list'" class="inline-flex items-center gap-1.5 rounded-xl bg-primary-50 px-3 py-1.5 text-xs font-semibold text-primary-700 hover:bg-primary-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 dark:bg-primary-900/20 dark:text-primary-300">{{ att.absent ? 'Notifier les parents' : 'Saisir les présences' }}</Link>
                     </div>
                 </DashPanel>
             </div>
@@ -181,6 +181,7 @@ interface Board {
     schoolName: string | null; academicYear: string | null;
     attendanceToday: { present: number; late: number; absent: number; half_day: number; total: number };
     pendingEvals: number; draftBulletins: number; publishedBulletins: number; periods: number; pendingLeaves: number;
+    subjects: number; subjectsPerClass: number; works: number; worksDue: number; lateFrom: string | null; lateTo: string | null;
     classes: number; students: number; teachers: number; parents: number; feesFiles: number;
     gateways: { name: string; state: 'ok' | 'warn' | 'off'; label: string }[];
     steps: { label: string; done: boolean; href: string }[];
@@ -227,7 +228,7 @@ const setTab = (id: TabId) => { tab.value = id; history.replaceState(null, '', i
 onMounted(() => { const h = location.hash.slice(1); if (h in SUBTITLES) tab.value = h as TabId; });
 const tabStats = computed(() => ({
     totalTeacher: props.totalTeacher, totalTeacherMale: props.totalTeacherMale, totalTeacherFemale: props.totalTeacherFemale,
-    totalExam: board.value?.periods ?? 0, totalClassSubject: (props as any).totalClassSubject ?? 0, totalWork: props.totalWork ?? 0,
+    totalExam: board.value?.periods ?? 0, totalClassSubject: (props as any).totalClassSubject ?? 0, totalWork: board.value?.works ?? 0,
 }));
 
 // ── Présences du jour ────────────────────────────────────────────────────────
@@ -246,7 +247,7 @@ const tasks = computed<DashTask[]>(() => {
     return [
         { key: 'evals', done: ev === 0, title: ev ? `Valider ${ev} évaluation${ev > 1 ? 's' : ''}` : 'Évaluations à valider', sub: 'Saisie terminée par les enseignants', cta: 'Valider', href: '/admin/evaluations/grades/pending', icon: IC.doc, primary: true, badge: ev ? 'À valider' : null },
         { key: 'abs', done: a.absent === 0, title: a.absent ? `Prévenir les parents des ${a.absent} absent${a.absent > 1 ? 's' : ''}` : 'Absences du jour', sub: a.absent ? 'Absences signalées ce jour' : "Aucune absence aujourd'hui", cta: 'Prévenir', href: '/admin/communicate/send_mail', icon: IC.people, tone: 'rose', badge: a.absent ? "Aujourd'hui" : null },
-        { key: 'late', done: a.late === 0, title: a.late ? `Consulter les ${a.late} retard${a.late > 1 ? 's' : ''}` : 'Retards du jour', sub: a.late ? 'Signalés ce jour' : "Aucun retard aujourd'hui", cta: 'Voir', href: '/admin/attendance/report', icon: IC.cal, tone: 'amber' },
+        { key: 'late', done: a.late === 0, title: a.late ? `Consulter les ${a.late} retard${a.late > 1 ? 's' : ''}` : 'Retards du jour', sub: a.late ? (b?.lateFrom ? `Signalés entre ${b.lateFrom} et ${b.lateTo}` : 'Signalés ce jour') : "Aucun retard aujourd'hui", cta: 'Voir', href: '/admin/attendance/report', icon: IC.cal, tone: 'amber' },
         { key: 'leaves', done: lv === 0, title: 'Demandes de congé', sub: lv ? `${lv} demande(s) en attente` : 'Aucune demande en attente', cta: 'Ouvrir', href: '/admin/staff/leaves/list', icon: IC.cal, tone: 'emerald' },
         { key: 'bull', done: dr === 0, title: 'Bulletins en brouillon', sub: dr ? `${dr} bulletin(s) à finaliser` : 'Aucun bulletin à finaliser', cta: 'Ouvrir', href: '/admin/bulletins/list', icon: IC.doc, tone: 'sky' },
     ];
@@ -270,11 +271,24 @@ const stepsPct = computed(() => steps.value.length ? stepsDone.value / steps.val
 // ── Académique ───────────────────────────────────────────────────────────────
 const academic = computed(() => [
     { label: 'Classes',  value: board.value?.classes ?? 0, sub: `${board.value?.classes ? fmt1((board.value.students) / board.value.classes) : 0} élèves / classe`, icon: IC.school, tone: 'bg-sky-50 text-sky-600 dark:bg-sky-900/20', href: '/admin/class/list' },
-    { label: 'Matières', value: props.totalSubject ?? 0, sub: 'enseignées', icon: IC.book, tone: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20', href: '/admin/subject/list' },
-    { label: "Sessions d'examen", value: board.value?.periods ?? 0, sub: 'programmées', icon: IC.layers, tone: 'bg-amber-50 text-amber-500 dark:bg-amber-900/20', href: '/admin/examinations/period/list' },
-    { label: 'Devoirs',  value: props.totalWork ?? 0, sub: 'publiés', icon: IC.pencil, tone: 'bg-rose-50 text-rose-500 dark:bg-rose-900/20', href: '/admin/practicalworks/homework/list' },
-    { label: 'Bulletins', value: board.value?.publishedBulletins ?? 0, sub: 'publiés', icon: IC.doc, tone: 'bg-primary-50 text-primary-600 dark:bg-primary-900/20', href: '/admin/bulletins/list' },
+    { label: 'Matières', value: board.value?.subjects ?? 0, sub: `${board.value?.subjectsPerClass ?? 0} par classe`, icon: IC.book, tone: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20', href: '/admin/subject/list' },
+    { label: "Sessions d'examen", value: board.value?.periods ?? 0, sub: 'sur l\'année', icon: IC.layers, tone: 'bg-amber-50 text-amber-500 dark:bg-amber-900/20', href: '/admin/examinations/period/list' },
+    { label: 'Devoirs',  value: board.value?.works ?? 0, sub: `${board.value?.classes ? Math.round(board.value.works / board.value.classes) : 0} par classe`, icon: IC.pencil, tone: 'bg-rose-50 text-rose-500 dark:bg-rose-900/20', href: '/admin/practicalworks/homework/list' },
+    { label: 'Travaux', value: board.value?.worksDue ?? 0, sub: 'à rendre', icon: IC.doc, tone: 'bg-primary-50 text-primary-600 dark:bg-primary-900/20', href: '/admin/practicalworks/homework/list' },
 ]);
+
+// Export CSV des chiffres affichés : limité à l'école de l'administrateur
+const exportOverview = () => {
+    const rows: (string | number)[][] = [
+        ['Indicateur', 'Valeur'], ['Apprenants', props.totalStudent], ['Professeurs', props.totalTeacher], ['Parents', props.totalParent],
+        ['Administrateurs', props.totalAdmin], ['Personnel actif', props.totalStaff ?? 0], ['Dossiers de contribution', filesTotal.value],
+        ...attRows.value.map(r => [`${r.label} (aujourd'hui)`, r.value]), ...academic.value.map(a => [a.label, a.value]),
+    ];
+    const csv = '\ufeff' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\r\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    Object.assign(document.createElement('a'), { href: url, download: `tableau-de-bord-${new Date().toISOString().slice(0, 10)}.csv` }).click();
+    URL.revokeObjectURL(url);
+};
 const evalRows = computed(() => {
     const b = board.value;
     return [

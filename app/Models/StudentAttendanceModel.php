@@ -34,6 +34,16 @@ class StudentAttendanceModel extends Model
             ->first(); // Inclut is_delete=1 pour pouvoir le restaurer
     }
 
+    /** Hors super admin, un utilisateur ne voit que les présences des apprenants de son école (alias « student »). */
+    private static function limitToUserSchool($query): void
+    {
+        $user = Auth::user();
+        if ($user && (int) $user->user_type !== 0) {
+            // Compte sans école : aucune ligne plutôt que toutes les écoles
+            $user->school_id ? $query->where('student.school_id', $user->school_id) : $query->whereRaw('1 = 0');
+        }
+    }
+
     public static function getStudentAttendance(int $perpage)
     {
         $results = StudentAttendanceModel::select('attendances.*', 'class.name as class_name', 'student.name as student_name', 'student.last_name as student_last_name', 'created_by.name as created_by_name')
@@ -47,6 +57,8 @@ class StudentAttendanceModel extends Model
             ->where('created_by.status', '=', 1)
             ->where('class.is_delete', '=', 0)
             ->where('class.status', '=', 1);
+
+        self::limitToUserSchool($results);
 
         $filters = [
             'student.name' => strtolower(Request::get('student_name')),
@@ -262,6 +274,8 @@ class StudentAttendanceModel extends Model
             ->join('users as created_by', 'created_by.id', '=', 'attendances.created_by')
             ->where('attendances.is_delete', '=', 0);
 
+        self::limitToUserSchool($results);
+
         $filters = [
             'student.name' => strtolower(Request::get('student_name')),
             'student.last_name' => strtolower(Request::get('student_last_name')),
@@ -277,7 +291,7 @@ class StudentAttendanceModel extends Model
         }
 
         $attendanceType = Request::get('attendance_type');
-        if (in_array($attendanceType, ['1', '2', '3', '4'], true)) {
+        if (in_array($attendanceType, ['present', 'late', 'absent', 'half_day'], true)) {
             $results->where('attendances.attendance_type', $attendanceType);
         }
 

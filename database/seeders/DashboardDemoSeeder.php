@@ -23,7 +23,11 @@ class DashboardDemoSeeder extends Seeder
         }
 
         $students = DB::table('users')->where('user_type', 3)->where('is_delete', 0)->whereNotNull('class_id')
-            ->orderBy('school_id')->orderBy('id')->get(['id', 'class_id']);
+            ->orderBy('school_id')->orderBy('id')->get(['id', 'class_id', 'school_id']);
+
+        // Auteur de l'appel : sans lui, le rapport et l'export des présences ignorent la ligne
+        $authors = DB::table('users')->where('user_type', 1)->where('is_delete', 0)->pluck('id', 'school_id');
+        $fallback = DB::table('users')->where('user_type', 0)->where('is_delete', 0)->value('id');
 
         // Les 14 derniers jours ouvrés, aujourd'hui compris s'il n'est pas un week-end
         $days = [];
@@ -47,6 +51,7 @@ class DashboardDemoSeeder extends Seeder
                 DB::table('attendances')->insert([
                     'id' => (string) Str::uuid(), 'class_id' => $student->class_id, 'student_id' => $student->id,
                     'attendance_date' => $day, 'attendance_type' => $type, 'is_delete' => 0,
+                    'created_by' => $authors[$student->school_id] ?? $fallback,
                     'created_at' => $at, 'updated_at' => $at,
                 ]);
             }

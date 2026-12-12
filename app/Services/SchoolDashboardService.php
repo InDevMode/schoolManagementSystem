@@ -53,6 +53,18 @@ class SchoolDashboardService
         $students = DB::table('users')->where('school_id', $schoolId)->where('user_type', 3)->where('is_delete', 0)->count();
         $teachers = DB::table('users')->where('school_id', $schoolId)->where('user_type', 2)->where('is_delete', 0)->count();
 
+        // Matières et devoirs rattachés aux classes de l'école
+        $subjects = DB::table('class_subject')->join('class', 'class.id', '=', 'class_subject.class_id')
+            ->join('subject', 'subject.id', '=', 'class_subject.subject_id')
+            ->where('class.school_id', $schoolId)->where('class.is_delete', 0)
+            ->where('class_subject.is_delete', 0)->where('subject.is_delete', 0);
+        $works = DB::table('works')->join('class', 'class.id', '=', 'works.class_id')
+            ->where('class.school_id', $schoolId)->where('class.is_delete', 0)->where('works.is_delete', 0);
+        $lateTimes = DB::table('attendances')->join('users', 'users.id', '=', 'attendances.student_id')
+            ->where('users.school_id', $schoolId)->where('attendances.is_delete', 0)->where('attendances.attendance_type', 'late')
+            ->whereDate('attendances.attendance_date', $today)
+            ->selectRaw('MIN(attendances.created_at) as a, MAX(attendances.created_at) as b')->first();
+
         // ── Contributions ─────────────────────────────────────────────────────
         $fees = DB::table('feescollections')
             ->join('users', 'users.id', '=', 'feescollections.student_id')
@@ -104,6 +116,12 @@ class SchoolDashboardService
             'gateways'       => $gateways,
             'steps'          => $steps,
             'absentToday'    => $absentToday,
+            'subjects'       => (clone $subjects)->distinct()->count('class_subject.subject_id'),
+            'subjectsPerClass' => $classes ? (int) round((clone $subjects)->count() / $classes) : 0,
+            'works'          => (clone $works)->count(),
+            'worksDue'       => (clone $works)->whereDate('works.submission_date', '>=', $today)->count(),
+            'lateFrom'       => $lateTimes?->a ? substr($lateTimes->a, 11, 5) : null,
+            'lateTo'         => $lateTimes?->b ? substr($lateTimes->b, 11, 5) : null,
         ];
     }
 }
