@@ -14,11 +14,15 @@ class SchoolDashboardService
     {
         $today = now()->toDateString();
 
-        // ── Présences du jour ─────────────────────────────────────────────────
+        // ── Présences : aujourd'hui, sinon le dernier jour d'appel ───────────
+        $day = DB::table('attendances')->join('users', 'users.id', '=', 'attendances.student_id')
+            ->where('users.school_id', $schoolId)->where('attendances.is_delete', 0)
+            ->whereDate('attendances.attendance_date', '<=', $today)->max('attendances.attendance_date');
+        $day = $day ? substr($day, 0, 10) : $today;
         $att = DB::table('attendances')
             ->join('users', 'users.id', '=', 'attendances.student_id')
             ->where('users.school_id', $schoolId)->where('attendances.is_delete', 0)
-            ->whereDate('attendances.attendance_date', $today)
+            ->whereDate('attendances.attendance_date', $day)
             ->selectRaw('attendances.attendance_type as t, COUNT(*) as n')
             ->groupBy('attendances.attendance_type')->pluck('n', 't');
 
@@ -62,7 +66,7 @@ class SchoolDashboardService
             ->where('class.school_id', $schoolId)->where('class.is_delete', 0)->where('works.is_delete', 0);
         $lateTimes = DB::table('attendances')->join('users', 'users.id', '=', 'attendances.student_id')
             ->where('users.school_id', $schoolId)->where('attendances.is_delete', 0)->where('attendances.attendance_type', 'late')
-            ->whereDate('attendances.attendance_date', $today)
+            ->whereDate('attendances.attendance_date', $day)
             ->selectRaw('MIN(attendances.created_at) as a, MAX(attendances.created_at) as b')->first();
 
         // ── Contributions ─────────────────────────────────────────────────────
@@ -103,6 +107,8 @@ class SchoolDashboardService
             'schoolName'     => $school->school_name ?? null,
             'academicYear'   => $school->academic_year ?? null,
             'attendanceToday' => $attendance,
+            'attendanceDay'  => $day,
+            'attendanceIsToday' => $day === $today,
             'pendingEvals'   => $pendingEvals,
             'draftBulletins' => $draftBulletins,
             'publishedBulletins' => $publishedBulletins,

@@ -38,7 +38,7 @@
             <div class="grid grid-cols-1 gap-4 lg:grid-cols-[1.35fr_1fr]">
                 <TaskPanel :tasks="tasks" :banner="banner" />
 
-                <DashPanel title="Présences du jour" :subtitle="`${att.total} pointage${att.total > 1 ? 's' : ''} · ${todayShort}`" :icon="IC.check" tone="emerald">
+                <DashPanel :title="isToday ? 'Présences du jour' : 'Dernier appel'" :subtitle="`${att.total} pointage${att.total > 1 ? 's' : ''} · ${dayShort}`" :icon="IC.check" tone="emerald">
                     <template #action><Link href="/admin/attendance/report" class="text-xs font-medium text-primary-600 hover:underline dark:text-primary-400">Détail ›</Link></template>
                     <div v-if="att.total" class="flex flex-wrap items-center gap-6">
                         <div class="relative shrink-0">
@@ -51,10 +51,10 @@
                             </li>
                         </ul>
                     </div>
-                    <p v-else class="py-10 text-center text-sm text-gray-400">Aucun appel enregistré aujourd'hui.</p>
+                    <p v-else class="py-10 text-center text-sm text-gray-400">Aucun appel enregistré.</p>
                     <div class="mt-4 flex flex-wrap gap-2 border-t border-gray-100 pt-3 dark:border-gray-700">
                         <Link href="/admin/attendance/report" class="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-700">Voir les absents</Link>
-                        <Link :href="att.absent ? '/admin/communicate/send_mail' : '/admin/attendance/students/list'" class="inline-flex items-center gap-1.5 rounded-xl bg-primary-50 px-3 py-1.5 text-xs font-semibold text-primary-700 hover:bg-primary-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 dark:bg-primary-900/20 dark:text-primary-300">{{ att.absent ? 'Notifier les parents' : 'Saisir les présences' }}</Link>
+                        <Link :href="today.absent ? '/admin/communicate/send_mail' : '/admin/attendance/students/list'" class="inline-flex items-center gap-1.5 rounded-xl bg-primary-50 px-3 py-1.5 text-xs font-semibold text-primary-700 hover:bg-primary-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400 dark:bg-primary-900/20 dark:text-primary-300">{{ today.absent ? 'Notifier les parents' : 'Saisir les présences' }}</Link>
                     </div>
                 </DashPanel>
             </div>
@@ -181,6 +181,7 @@ interface Board {
     schoolName: string | null; academicYear: string | null;
     attendanceToday: { present: number; late: number; absent: number; half_day: number; total: number };
     pendingEvals: number; draftBulletins: number; publishedBulletins: number; periods: number; pendingLeaves: number;
+    attendanceDay: string; attendanceIsToday: boolean;
     subjects: number; subjectsPerClass: number; works: number; worksDue: number; lateFrom: string | null; lateTo: string | null;
     classes: number; students: number; teachers: number; parents: number; feesFiles: number;
     gateways: { name: string; state: 'ok' | 'warn' | 'off'; label: string }[];
@@ -233,6 +234,10 @@ const tabStats = computed(() => ({
 
 // ── Présences du jour ────────────────────────────────────────────────────────
 const att = computed(() => board.value?.attendanceToday ?? { present: 0, late: 0, absent: 0, half_day: 0, total: 0 });
+const isToday = computed(() => board.value?.attendanceIsToday ?? true);
+const dayShort = computed(() => board.value?.attendanceDay ? new Date(board.value.attendanceDay + 'T00:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) : todayShort);
+// Les tâches « à traiter » ne portent que sur l'appel d'aujourd'hui
+const today = computed(() => isToday.value ? att.value : { present: 0, late: 0, absent: 0, half_day: 0, total: 0 });
 const pctAtt = (n: number) => att.value.total ? Math.round(n / att.value.total * 100) : 0;
 const presentPct = computed(() => pctAtt(att.value.present + att.value.late));
 const attRows = computed(() => [
@@ -242,7 +247,7 @@ const attRows = computed(() => [
 
 // ── À traiter ────────────────────────────────────────────────────────────────
 const tasks = computed<DashTask[]>(() => {
-    const b = board.value, a = att.value;
+    const b = board.value, a = today.value;
     const ev = b?.pendingEvals ?? 0, lv = b?.pendingLeaves ?? 0, dr = b?.draftBulletins ?? 0;
     return [
         { key: 'evals', done: ev === 0, title: ev ? `Valider ${ev} évaluation${ev > 1 ? 's' : ''}` : 'Évaluations à valider', sub: 'Saisie terminée par les enseignants', cta: 'Valider', href: '/admin/evaluations/grades/pending', icon: IC.doc, primary: true, badge: ev ? 'À valider' : null },
@@ -253,7 +258,7 @@ const tasks = computed<DashTask[]>(() => {
     ];
 });
 const banner = computed(() => {
-    const b = board.value, a = att.value;
+    const b = board.value, a = today.value;
     const p: string[] = [];
     if (b?.pendingEvals) p.push(`<b>${b.pendingEvals} évaluation${b.pendingEvals > 1 ? 's' : ''}</b> attendent votre validation`);
     if (a.absent) p.push(`<b>${a.absent} élève${a.absent > 1 ? 's' : ''}</b> ${a.absent > 1 ? 'sont absents' : 'est absent'}`);
@@ -280,9 +285,9 @@ const academic = computed(() => [
 // Export CSV des chiffres affichés : limité à l'école de l'administrateur
 const exportOverview = () => {
     const rows: (string | number)[][] = [
-        ['Indicateur', 'Valeur'], ['Apprenants', props.totalStudent], ['Professeurs', props.totalTeacher], ['Parents', props.totalParent],
+        ['Indicateur', 'Valeur'], ['Date des présences', dayShort.value], ['Apprenants', props.totalStudent], ['Professeurs', props.totalTeacher], ['Parents', props.totalParent],
         ['Administrateurs', props.totalAdmin], ['Personnel actif', props.totalStaff ?? 0], ['Dossiers de contribution', filesTotal.value],
-        ...attRows.value.map(r => [`${r.label} (aujourd'hui)`, r.value]), ...academic.value.map(a => [a.label, a.value]),
+        ...attRows.value.map(r => [r.label, r.value]), ...academic.value.map(a => [a.label, a.value]),
     ];
     const csv = '\ufeff' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\r\n');
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));

@@ -72,8 +72,8 @@
                     <div class="flex items-center gap-3">
                         <span class="grid h-9 w-9 place-items-center rounded-xl bg-primary-50 text-primary-600 dark:bg-primary-900/20"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
                         <div>
-                            <h2 class="text-sm font-semibold text-gray-900 dark:text-white">Planning du jour</h2>
-                            <p class="text-xs capitalize text-gray-400">{{ todayLabel }}</p>
+                            <h2 class="text-sm font-semibold text-gray-900 dark:text-white">{{ board?.scheduleIsToday === false ? 'Prochains cours' : 'Planning du jour' }}</h2>
+                            <p class="text-xs capitalize text-gray-400">{{ board?.scheduleIsToday === false ? longDay(board.scheduleDay) : todayLabel }}</p>
                         </div>
                     </div>
                     <Link href="/teacher/my_calendar" class="text-xs font-medium text-primary-600 hover:underline dark:text-primary-400">Calendrier ›</Link>
@@ -97,11 +97,11 @@
                                 <template v-if="s.callDone"> · appel fait ✓ · {{ s.present }}/{{ s.total }} présents</template>
                             </p>
                         </div>
-                        <Link v-if="s.status !== 'done' && !s.callDone" href="/teacher/attendance/student/list"
+                        <Link v-if="board.scheduleIsToday && s.status !== 'done' && !s.callDone" href="/teacher/attendance/student/list"
                               :class="['rounded-xl px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400', s.status === 'now' ? 'bg-primary-600 text-white hover:bg-primary-700' : 'bg-primary-50 text-primary-700 hover:bg-primary-100 dark:bg-primary-900/20 dark:text-primary-300']">Appel</Link>
                     </li>
                 </ul>
-                <p v-else class="py-10 text-center text-sm text-gray-400">Aucun cours programmé aujourd'hui.</p>
+                <p v-else class="py-10 text-center text-sm text-gray-400">Aucun cours dans votre emploi du temps.</p>
             </section>
         </div>
 
@@ -161,7 +161,7 @@
                             <p class="truncate text-sm font-medium text-gray-900 dark:text-white">{{ s.name }} <span class="font-normal text-gray-400">· {{ s.class }}</span></p>
                             <p class="truncate text-xs text-gray-400">{{ s.reason }}</p>
                         </div>
-                        <span v-if="s.average !== null" class="text-base font-bold text-rose-600">{{ fmt1(s.average) }}</span>
+                        <span v-if="s.average !== null" :class="['text-base font-bold', s.average < 10 ? 'text-rose-600' : 'text-gray-500 dark:text-gray-400']">{{ fmt1(s.average) }}</span>
                     </li>
                 </ul>
                 <p v-else class="py-14 text-center text-sm text-gray-400">Aucun élève en difficulté détecté.</p>
@@ -274,6 +274,7 @@ interface Board {
     classes: { id: string; name: string; students: number; average: number | null; prevAverage: number | null; successRate: number | null }[];
     atRisk: { id: string; name: string; class: string; average: number | null; absences: number; reason: string }[];
     toGrade: { id: string; title: string; class: string; date: string; graded: number; total: number }[];
+    scheduleDay: string; scheduleIsToday: boolean; presenceDay: string;
     week: { days: string[]; rows: { class: string; cells: (number | null)[] }[] };
     alerts: { level: 'danger' | 'warning' | 'info'; title: string; text: string }[];
     activity: { text: string; strong: string; at: string }[];
@@ -291,12 +292,13 @@ const hour = new Date().getHours();
 const greeting = hour < 12 ? 'Bonjour' : hour < 18 ? 'Bon après-midi' : 'Bonsoir';
 const todayLabel = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
+const longDay = (d: string) => new Date(d + 'T00:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
 const tasksPct = computed(() => board.value?.tasks.length ? (board.value.tasksDone / board.value.tasks.length) * 100 : 0);
 
 const summary = computed(() => {
     const b = board.value; if (!b) return '';
     const parts: string[] = [];
-    if (b.schedule.length) parts.push(`<b>${b.schedule.length} cours</b> aujourd'hui`);
+    if (b.scheduleIsToday && b.schedule.length) parts.push(`<b>${b.schedule.length} cours</b> aujourd'hui`);
     if (b.kpis.copiesToGrade) parts.push(`<b>${b.kpis.copiesToGrade} note(s)</b> à saisir`);
     if (b.atRisk.length) parts.push(`<b>${b.atRisk.length} élève(s)</b> à surveiller`);
     const pending = b.schedule.filter(s => s.status !== 'next' && !s.callDone);
@@ -335,7 +337,7 @@ const kpis = computed(() => {
         { label: 'Classes actives',  value: k?.classes ?? 0,  unit: '', sub: `${k?.hoursPerWeek ?? 0} h / semaine`, icon: ICON.school, tone: 'bg-primary-50 text-primary-600 dark:bg-primary-900/20' },
         { label: 'Élèves suivis',    value: k?.students ?? 0, unit: '', sub: k?.average != null ? `moy. ${fmt1(k.average)}` : 'aucune moyenne', icon: ICON.people, tone: 'bg-sky-50 text-sky-600 dark:bg-sky-900/20' },
         { label: 'Notes à saisir',   value: k?.copiesToGrade ?? 0, unit: '', sub: `${k?.evaluationsToGrade ?? 0} évaluation(s)`, icon: ICON.pencil, tone: 'bg-amber-50 text-amber-500 dark:bg-amber-900/20' },
-        { label: 'Présence du jour', value: k?.presenceToday != null ? fmt1(k.presenceToday) : '—', unit: k?.presenceToday != null ? '%' : '', sub: k?.presenceToday != null ? 'appels du jour' : 'appel non fait', icon: ICON.check, tone: 'bg-emerald-50 text-emerald-500 dark:bg-emerald-900/20' },
+        { label: board.value && board.value.presenceDay !== new Date().toLocaleDateString('sv-SE') ? 'Présence · dernier appel' : 'Présence du jour', value: k?.presenceToday != null ? fmt1(k.presenceToday) : '—', unit: k?.presenceToday != null ? '%' : '', sub: k?.presenceToday != null && board.value ? longDay(board.value.presenceDay) : 'aucun appel', icon: ICON.check, tone: 'bg-emerald-50 text-emerald-500 dark:bg-emerald-900/20' },
         { label: 'Notes à valider',  value: k?.pendingValidation ?? 0, unit: '', sub: 'en attente administration', icon: ICON.doc, tone: 'bg-rose-50 text-rose-500 dark:bg-rose-900/20' },
     ];
 });

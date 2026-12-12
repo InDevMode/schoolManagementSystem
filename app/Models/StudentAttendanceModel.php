@@ -49,12 +49,10 @@ class StudentAttendanceModel extends Model
         $results = StudentAttendanceModel::select('attendances.*', 'class.name as class_name', 'student.name as student_name', 'student.last_name as student_last_name', 'created_by.name as created_by_name')
             ->join('class', 'class.id', '=', 'attendances.class_id')
             ->join('users as student', 'student.id', '=', 'attendances.student_id')
-            ->join('users as created_by', 'created_by.id', '=', 'attendances.created_by')
+            ->leftJoin('users as created_by', 'created_by.id', '=', 'attendances.created_by')
             ->where('student.is_delete', '=', 0)
-            ->where('created_by.is_delete', '=', 0)
             ->where('attendances.is_delete', '=', 0)
             ->where('student.status', '=', 1)
-            ->where('created_by.status', '=', 1)
             ->where('class.is_delete', '=', 0)
             ->where('class.status', '=', 1);
 
@@ -90,12 +88,10 @@ class StudentAttendanceModel extends Model
             $results = StudentAttendanceModel::select('attendances.*', 'class.name as class_name', 'student.name as student_name', 'student.last_name as student_last_name', 'created_by.name as created_by_name')
                 ->join('class', 'class.id', '=', 'attendances.class_id')
                 ->join('users as student', 'student.id', '=', 'attendances.student_id')
-                ->join('users as created_by', 'created_by.id', '=', 'attendances.created_by')
+                ->leftJoin('users as created_by', 'created_by.id', '=', 'attendances.created_by')
                 ->where('student.is_delete', '=', 0)
-                ->where('created_by.is_delete', '=', 0)
                 ->where('attendances.is_delete', '=', 0)
                 ->where('student.status', '=', 1)
-                ->where('created_by.status', '=', 1)
                 ->where('class.is_delete', '=', 0)
                 ->where('class.status', '=', 1)
                 ->whereIn('attendances.class_id', $class_ids);
@@ -271,7 +267,7 @@ class StudentAttendanceModel extends Model
         )
             ->join('class', 'class.id', '=', 'attendances.class_id')
             ->join('users as student', 'student.id', '=', 'attendances.student_id')
-            ->join('users as created_by', 'created_by.id', '=', 'attendances.created_by')
+            ->leftJoin('users as created_by', 'created_by.id', '=', 'attendances.created_by')
             ->where('attendances.is_delete', '=', 0);
 
         self::limitToUserSchool($results);

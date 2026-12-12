@@ -29,9 +29,11 @@ class TeacherDashboardService
         $studentsByClass = $students->groupBy('class_id');
 
         // ── Périodes ──────────────────────────────────────────────────────────
-        $period = DB::table('periods')->where('is_delete', 0)->where('is_current', true)->first();
+        $schoolId = DB::table('users')->where('id', $teacherId)->value('school_id');
+        $period = DB::table('periods')->where('is_delete', 0)->where('is_current', true)
+            ->when($schoolId, fn($q) => $q->where('school_id', $schoolId))->first();
         $prev   = $period
-            ? DB::table('periods')->where('is_delete', 0)->where('type', $period->type)->where('school_year', $period->school_year)
+            ? DB::table('periods')->where('is_delete', 0)->where('type', $period->type)->where('school_year', $period->school_year)->where('school_id', $period->school_id)
                 ->where('order_number', '<', $period->order_number)->orderByDesc('order_number')->first()
             : null;
 
@@ -105,24 +107,35 @@ class TeacherDashboardService
 
         // ── Emploi du temps du jour ───────────────────────────────────────────
         $subjects = DB::table('subject')->pluck('name', 'id');
+        $lastDay = $classIds->isEmpty() ? null : DB::table('attendances')->whereIn('class_id', $classIds)->where('is_delete', 0)
+            ->whereDate('attendance_date', '<=', $now->toDateString())->max('attendance_date');
+        $presenceDay = $lastDay ? substr($lastDay, 0, 10) : $now->toDateString();
         $todayAtt = $classIds->isEmpty() ? collect() : DB::table('attendances')
             ->whereIn('class_id', $classIds)->where('is_delete', 0)->whereDate('attendance_date', $now->toDateString())
             ->selectRaw('class_id, COUNT(*) as n, SUM(CASE WHEN attendance_type = \'present\' THEN 1 ELSE 0 END) as p')
             ->groupBy('class_id')->get()->keyBy('class_id');
 
+        // Jour sans cours : on montre le prochain jour qui en a
+        $teachingDays = DB::table('class_timetable')->join('week', 'week.id', '=', 'class_timetable.week_id')
+            ->where('class_timetable.teacher_id', $teacherId)->where('class_timetable.is_delete', 0)
+            ->distinct()->pluck('week.day')->map(fn($d) => (int) $d)->all();
+        $shift = 0;
+        while ($teachingDays && $shift < 7 && !in_array(($dow - 1 + $shift) % 7 + 1, $teachingDays, true)) $shift++;
+        $scheduleDay = $now->copy()->addDays($shift);
+
         $slots = DB::table('class_timetable')
             ->join('week', 'week.id', '=', 'class_timetable.week_id')
             ->where('class_timetable.teacher_id', $teacherId)->where('class_timetable.is_delete', 0)
-            ->where('week.day', $dow)
+            ->where('week.day', $scheduleDay->isoWeekday())
             ->orderBy('class_timetable.start_time')
             ->get(['class_timetable.id', 'class_timetable.class_id', 'class_timetable.subject_id', 'class_timetable.start_time',
                    'class_timetable.end_time', 'class_timetable.room_number', 'class_timetable.notes']);
 
         $nowHm = $now->format('H:i');
-        $schedule = $slots->map(function ($t) use ($classNames, $subjects, $todayAtt, $nowHm) {
+        $schedule = $slots->map(function ($t) use ($classNames, $subjects, $todayAtt, $nowHm, $shift) {
             $start = substr($t->start_time, 0, 5);
             $end   = substr($t->end_time, 0, 5);
-            $att   = $todayAtt[$t->class_id] ?? null;
+            $att   = $shift ? null : ($todayAtt[$t->class_id] ?? null);
             return [
                 'id'      => $t->id,
                 'classId' => $t->class_id,
@@ -131,7 +144,7 @@ class TeacherDashboardService
                 'class'   => $classNames[$t->class_id] ?? '—',
                 'subject' => $subjects[$t->subject_id] ?? '—',
                 'room'    => $t->room_number,
-                'status'  => $end <= $nowHm ? 'done' : ($start <= $nowHm ? 'now' : 'next'),
+                'status'  => $shift ? 'next' : ($end <= $nowHm ? 'done' : ($start <= $nowHm ? 'now' : 'next')),
                 'callDone' => (bool) $att,
                 'present' => $att ? (int) $att->p : null,
                 'total'   => $att ? (int) $att->n : null,
@@ -197,8 +210,10 @@ class TeacherDashboardService
         }
 
         // Présence du jour (toutes mes classes)
-        $dayN = $todayAtt->sum('n');
-        $presenceToday = $dayN ? round($todayAtt->sum('p') / $dayN * 100, 1) : null;
+        $dayRow = $classIds->isEmpty() ? null : DB::table('attendances')->whereIn('class_id', $classIds)->where('is_delete', 0)
+            ->whereDate('attendance_date', $presenceDay)
+            ->selectRaw('COUNT(*) as n, SUM(CASE WHEN attendance_type IN (\'present\',\'late\') THEN 1 ELSE 0 END) as p')->first();
+        $presenceToday = $dayRow && $dayRow->n ? round($dayRow->p / $dayRow->n * 100, 1) : null;
 
         // ── Alertes ───────────────────────────────────────────────────────────
         $alerts = [];
@@ -219,7 +234,7 @@ class TeacherDashboardService
 
         // ── Votre journée ─────────────────────────────────────────────────────
         $tasks = [];
-        foreach ($schedule as $s) {
+        foreach ($shift ? [] : $schedule as $s) {
             $tasks[] = [
                 'key' => 'call-' . $s['id'], 'type' => 'call', 'done' => $s['callDone'],
                 'title' => "Faire l'appel — {$s['class']}",
@@ -270,6 +285,9 @@ class TeacherDashboardService
             'tasks'      => $tasks,
             'tasksDone'  => $tasksDone,
             'schedule'   => $schedule,
+            'scheduleDay' => $scheduleDay->toDateString(),
+            'scheduleIsToday' => $shift === 0,
+            'presenceDay' => $presenceDay,
             'classes'    => $classes,
             'atRisk'     => $atRisk,
             'toGrade'    => $toGrade,
