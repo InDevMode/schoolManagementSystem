@@ -52,11 +52,9 @@
                         <div v-for="(r, i) in hr.planning.rows" :key="i" class="mt-2 flex items-center">
                             <span class="w-36 shrink-0 truncate pr-2 text-sm text-gray-700 dark:text-gray-200">{{ r.name }}</span>
                             <div class="relative h-7 flex-1 rounded-md bg-gray-50 dark:bg-gray-700/40">
-                                <!-- Barre : le libellé n'est écrit dedans que si elle est assez large -->
-                                <div :class="['absolute inset-y-1 rounded-full', r.status === 'pending' ? 'border border-dashed border-amber-500 bg-amber-100 dark:bg-amber-900/40' : 'bg-emerald-500']"
-                                     :style="{ left: r.left + '%', width: Math.max(r.width, 2) + '%' }" :title="`${shortDate(r.start)} → ${shortDate(r.end ?? r.start)}`"></div>
-                                <span :class="['pointer-events-none absolute top-1/2 -translate-y-1/2 whitespace-nowrap text-[11px] font-semibold', labelInside(r) ? (r.status === 'pending' ? 'text-amber-800 dark:text-amber-200' : 'text-white') : (r.status === 'pending' ? 'text-amber-700 dark:text-amber-300' : 'text-emerald-700 dark:text-emerald-300')]"
-                                      :style="labelStyle(r)">{{ r.status === 'pending' ? 'En attente' : 'Approuvé' }}</span>
+                                <!-- Une absence courte garde au moins la largeur de son libellé -->
+                                <div :class="['absolute inset-y-0.5 flex min-w-max items-center justify-center whitespace-nowrap rounded-full px-2.5 text-[11px] font-semibold', r.status === 'pending' ? 'border border-dashed border-amber-500 bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200' : 'bg-emerald-500 text-white']"
+                                     :style="barStyle(r)" :title="`${shortDate(r.start)} → ${shortDate(r.end ?? r.start)}`">{{ r.status === 'pending' ? 'En attente' : 'Approuvé' }}</div>
                             </div>
                         </div>
                         <p class="mt-3 text-xs text-gray-400">Barre en pointillés : demande non encore validée.</p>
@@ -142,12 +140,10 @@ const decide = (status: 'approved' | 'rejected') => {
 const addDays = (d: string, n: number) => { const x = new Date(d + 'T00:00:00'); x.setDate(x.getDate() + n); return x; };
 const day = (d: Date) => d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
 const planningRange = computed(() => { const p = props.hr.planning; return p ? `${day(addDays(p.from, 0))} → ${day(addDays(p.from, p.days - 1))} ${addDays(p.from, p.days - 1).getFullYear()}` : 'Congés du personnel'; });
-// Position du libellé : dans la barre si elle est large, sinon à droite (à gauche en fin de planning)
-const labelInside = (r: any) => r.width >= 16;
-const labelStyle = (r: any) => {
-    const end = r.left + Math.max(r.width, 2);
-    if (labelInside(r)) return { left: `calc(${r.left}% + 8px)` };
-    return end > 82 ? { right: `calc(${100 - r.left}% + 6px)` } : { left: `calc(${end}% + 6px)` };
+// En fin de planning, la barre est calée à droite pour ne pas déborder
+const barStyle = (r: any) => {
+    const width = Math.max(r.width, 2), end = r.left + width;
+    return end > 85 ? { right: `${Math.max(100 - end, 0)}%`, width: `${width}%` } : { left: `${r.left}%`, width: `${width}%` };
 };
 const ticks = computed(() => {
     const p = props.hr.planning; if (!p) return [];
