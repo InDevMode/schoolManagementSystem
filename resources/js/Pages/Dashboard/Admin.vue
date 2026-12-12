@@ -187,7 +187,7 @@ interface Board {
 }
 
 const props = defineProps<{
-    schoolBoard?: Board | null;
+    schoolBoard?: Board | null; tabsBoard?: any;
     totalAdmin: number; totalTeacher: number; totalStudent: number; totalParent: number;
     totalClass?: number; totalSubject?: number; totalWork?: number; totalStaff?: number;
     totalStudentMale: number; totalStudentFemale: number; totalTeacherMale: number; totalTeacherFemale: number;
@@ -207,14 +207,14 @@ const fmt1 = (n: number) => n.toLocaleString('fr-FR', { minimumFractionDigits: 1
 
 // ── Onglets ──────────────────────────────────────────────────────────────────
 type TabId = 'overview' | 'attendance' | 'academic' | 'hr' | 'fees' | 'comm' | 'config' | 'calendar';
-const tabsBoard = computed<any>(() => (props as any).tabsBoard ?? null);
+const tabsBoard = computed<any>(() => props.tabsBoard ?? null);
 const SUBTITLES: Record<TabId, string> = {
     overview: '', attendance: 'Présences', academic: 'Académique & examens', hr: 'Ressources humaines',
     fees: 'Contributions', comm: 'Communication', config: 'Configuration', calendar: 'Calendrier',
 };
 const sections = computed(() => [
     { id: 'overview' as TabId,   label: 'Vue générale',        icon: IC.chart,  count: 0 },
-    { id: 'attendance' as TabId, label: 'Présences',           icon: IC.check,  count: tabsBoard.value?.attendance?.callsPending ?? 0 },
+    { id: 'attendance' as TabId, label: 'Présences',           icon: IC.check,  count: tabsBoard.value?.attendance?.justifTotal ?? 0 },
     { id: 'academic' as TabId,   label: 'Académique',          icon: IC.book,   count: tabsBoard.value?.academic?.pendingTotal ?? 0 },
     { id: 'hr' as TabId,         label: 'Ressources humaines', icon: IC.people, count: tabsBoard.value?.hr?.pending ?? 0 },
     { id: 'fees' as TabId,       label: 'Contributions',       icon: IC.wallet, count: 0 },

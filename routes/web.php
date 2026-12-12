@@ -258,6 +258,7 @@ Route::group(['middleware' => 'admin'], function () {
 
     // Attendance url
     Route::get('admin/attendance/students/list',        [AttendanceController::class, 'attendanceStudent'])->middleware('check_perm:view.attendance.manage');
+    Route::post('admin/attendance/justification/{id}',   [\App\Http\Controllers\AttendanceJustificationController::class, 'review'])->middleware('check_perm:action.attendance.save');
     Route::post('admin/attendance/student/save',        [AttendanceController::class, 'attendanceStudentSave'])->middleware('check_perm:action.attendance.save');
     Route::get('admin/attendance/report',               [AttendanceController::class, 'attendanceReport'])->middleware('check_perm:view.attendance.report');
     Route::post('admin/attendance/report/export',       [AttendanceController::class, 'attendanceReportExport'])->middleware('check_perm:view.attendance.report');

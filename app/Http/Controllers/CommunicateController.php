@@ -29,7 +29,9 @@ class CommunicateController extends Controller
         try {
 
             $noticeBoard = new CommunicateModel;
-            $noticeBoard->school_id   = auth()->user()->school_id; // scoping multi-tenant
+            // Un admin d'école reste limité à la sienne ; le super admin peut en choisir une (null = toutes)
+            $schoolId = auth()->user()->school_id ?: ($request->school_id ?: null);
+            $noticeBoard->school_id   = $schoolId;
             $noticeBoard->title = $request->title;
             $noticeBoard->notice_date = $request->notice_date;
             $noticeBoard->publish_date = $request->publish_date;
@@ -48,14 +50,15 @@ class CommunicateController extends Controller
                     $noticeBoardMessage->save();
 
                     // Notification in-app pour chaque utilisateur du groupe ciblé
-                    $recipients = User::getUserByUserType((int) $message_to);
+                    $recipients = User::getUserByUserTypeAndSchool((int) $message_to, $schoolId);
                     foreach ($recipients as $recipient) {
                         $recipient->notify($notification);
                     }
                 }
             }
 
-            return redirect('admin/communicate/noticeboard/list')->with('success', 'Ce message de notification a été créé avec succès.');
+            $done = $request->boolean('stay') ? redirect()->back() : redirect('admin/communicate/noticeboard/list');
+            return $done->with('success', 'Ce message de notification a été créé avec succès.');
 
         } catch (\Exception $e) {
             Log::error("Erreur lors de la création d'un  message de notification : " . $e->getMessage());
@@ -209,7 +212,7 @@ class CommunicateController extends Controller
             $sender     = auth()->user();
             $senderName = $sender->name . ' ' . $sender->last_name;
             $notification = new MailSentNotification($request->subject, $senderName);
-            $schoolId   = $sender->school_id; // null = super admin (envoie à tous)
+            $schoolId   = $sender->school_id ?: ($request->school_id ?: null); // null = super admin, toutes les écoles
 
             // Envoi aux destinataires individuels
             if (!empty($request->user_ids)) {
